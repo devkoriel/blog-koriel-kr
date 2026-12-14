@@ -1,6 +1,6 @@
 # blog.koriel.kr redesign 2026: design
 
-Status: direction approved by Jinsoo on 2026-12-14. Open decisions are listed near the end. Findings that motivate this work are in `AUDIT.md`.
+Status: direction and all open decisions settled with Jinsoo on 2026-12-14 (see "Decided by Jinsoo"). Findings that motivate this work are in `AUDIT.md`.
 
 ## Why
 
@@ -98,7 +98,7 @@ Tokens live in Tailwind 4 `@theme` and switch on `html[data-theme]`. The initial
 ### Typography
 
 - Latin text and UI: Geist Variable (kept). Code and all metadata: Geist Mono Variable (kept). Both are already self-hosted through fontsource.
-- Hangul: Pretendard Variable, self-hosted as a dynamic subset (the browser fetches only the chunks a page uses), not preloaded. It stays only if the long Korean post keeps 100 on both presets; otherwise the system stack (Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR) is used with the same settings.
+- Hangul: the system stack (Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, then sans-serif) placed after Geist. Pretendard was measured and dropped: its dynamic subset would add 330 to 480 KB of font files to a Korean post (13 to 18 chunks of about 31 KB for `synology-nas-teslamate-guide`, `json-resume-pdf-automation`, `how-i-use-claude-code` and `where-vim-came-from`), several times the rest of the page.
 - Korean line breaking: `word-break: keep-all` plus `overflow-wrap: anywhere` on prose, titles and descriptions.
 - Line height: 1.75 for `:lang(ko)`, 1.65 for `:lang(en)`.
 - `text-wrap: balance` on headings, `text-wrap: pretty` on paragraphs.
@@ -189,13 +189,21 @@ About (`/about`): restyled; the content stays as written.
 | Reading time    | own function: Hangul syllables at 500 per minute, other words at 230 per minute             | none                                       |
 | Code blocks     | Shiki dual themes, file name tab (existing transformer), language label, diff and highlight | copy button, present but hidden without JS |
 | Callouts        | `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]` become styled asides       | none                                       |
-| Figures         | an image with a Markdown title becomes `figure` and `figcaption`                            | click to zoom in a `dialog`, Esc closes    |
+| Figures         | an image with a Markdown title becomes `figure` and `figcaption`                            | none                                       |
 | Footnotes       | GFM footnotes with styled back links                                                        | none                                       |
-| Prev and next   | by date, as today                                                                           | none                                       |
+| Prev and next   | by publish date                                                                             | none                                       |
 | Related posts   | three posts ranked by shared tags, then recency                                             | none                                       |
 | Comments        | Giscus, lazy as today                                                                        | theme follows the site theme               |
 
 The first content image keeps `loading="eager"` and `fetchpriority="high"`, and the LCP preload logic stays.
+
+No click-to-zoom: 35 of 36 content images are 720 px wide, about the column width, and phones already pinch-zoom. The ten Ghost-era italic captions in `visiting-us-army-cid-korea` become Markdown image titles with the same text, so they render as real captions.
+
+## Dates and order
+
+- Everything that lists posts sorts by `pubDatetime`: home, `/posts`, tag pages, archive, prev and next, the related-posts tie-break, the 404 list, RSS, `llms.txt` and `ai.txt`.
+- The post header shows "updated" only when `modDatetime` is at least one day after `pubDatetime`. JSON-LD `dateModified` and `article:modified_time` use `modDatetime` whenever it is set.
+- The 18 Ghost bulk-save dates (12 posts at 2018-08-22 08:32, 6 posts on 2023-03-18 between 18:36 and 18:39) are removed from frontmatter.
 
 ## Search
 
@@ -205,14 +213,15 @@ The first content image keeps `loading="eager"` and `fetchpriority="high"`, and 
 
 - Social cards (1200 x 630, satori and resvg) for posts and the site, in the dark palette: title up to three lines, mono tags and date, a small headshot with `blog.koriel.kr`, the dot grid, an accent edge.
 - Fonts are read from local files at build time, not fetched from Google.
-- The site card replaces `astropaper-og.jpg` on every non-post page.
+- The site card replaces `astropaper-og.jpg` on every non-post page, and `/astropaper-og.jpg` redirects to `/og.png` so cached cards keep resolving.
+- The 15 posts that hotlink Unsplash drop their `ogImage` and get generated cards.
 - Favicons stay the headshot set (koriel.kr uses the same). The unused Astro-logo `favicon.svg` goes. `site.webmanifest` takes the name `devkoriel` and the new theme colors.
 
 ## Budgets and quality bar
 
 - JS per page at most about 4 KB gzip, not counting the search chunk loaded on demand and Giscus.
 - CSS at most about 12 KB gzip.
-- Lighthouse 100 in all four categories on `/` and `/posts/modern-cpp-lambda-features` (long, code-heavy), mobile and desktop, light and dark. `/posts/where-vim-came-from` (long Korean prose) is the Pretendard check. CI keeps its existing thresholds for every page.
+- Lighthouse 100 in all four categories on `/` and `/posts/modern-cpp-lambda-features` (long, code-heavy), mobile and desktop, light and dark. CI keeps its existing thresholds for every page.
 - No layout shift on those pages, no console errors, AA contrast, every control reachable by keyboard with a visible focus ring.
 - Screenshots at 360, 768, 1024 and 1440 px of home, a post, tags, archive, search, about and 404, in both themes.
 
@@ -223,7 +232,7 @@ From `AUDIT.md`, done in the same branch as separate commits:
 - Astro 7 upgrade (`AUDIT.md` section 1), dependency cleanup, `format:check` passing.
 - Slashless URLs everywhere (canonical, `og:url`, JSON-LD, sitemap, RSS, internal links, Pagefind results). `_redirects` targets become slashless and the Ghost-era sources also match without a slash.
 - JSON-LD `BlogPosting` with `BreadcrumbList` on posts; RSS with full content and absolute image URLs, `dc:creator`, `atom:link rel="self"` and `<language>`.
-- `public/_headers`: long immutable caching for hashed assets, short for HTML and feeds; Referrer-Policy, Permissions-Policy, frame protection, and a CSP shipped as report-only first.
+- `public/_headers`: long immutable caching for hashed assets, short for HTML and feeds; Referrer-Policy, Permissions-Policy, frame protection, and an enforced CSP. There is no report endpoint (a Worker would change hosting), so the policy is verified with zero console violations on every page type locally and on the PR preview before merge.
 - `wrangler.toml` `compatibility_date`, `.node-version`, `packageManager`.
 - CI: a check job (lint, format, `astro check`), job-scoped permissions, pinned tool versions and action digests, timeouts. Renovate: drop the shiki hold, hold TypeScript 7, pnpm 12 and Node 26 with reasons.
 - Content formatting fixes from `AUDIT.md` section 3, without rewriting post bodies.
@@ -234,20 +243,21 @@ From `AUDIT.md`, done in the same branch as separate commits:
 - The direction in this document.
 - Defaults: slashless canonical URLs; JSON-LD job title "DevOps Engineer" (from the résumé data); remove `scripts/migrate-ghost.mjs`, turndown, dayjs, lodash.kebabcase, remark-toc and remark-collapse; pin Node 24 and pnpm 10; hold Node 26, pnpm 12 and TypeScript 7; add a CI lint and format job and narrow its permissions.
 - Build on the `redesign-2026` branch and review with screenshots (no Stitch round).
+- Delete the 34 unreferenced originals from the tree (no history rewrite).
+- Tags: give the C++ tags `cpp` slugs and merge near duplicates, with a 301 from every old tag URL (`/tags/<old>` and `/tags/<old>/*`).
+- Rewrite the 27 Ghost-excerpt descriptions as one or two sentence summaries in each post's language.
+- Generated social cards for the 15 Unsplash posts.
+- Featured: `how-i-use-claude-code`, `where-vim-came-from`, `synology-nas-teslamate-guide`.
+- Remove the 18 Ghost bulk-save `modDatetime` values.
+- Enforce the CSP after testing locally and on the PR preview.
+- `workers_dev = false` with `preview_urls = true`.
 
-## Open decisions
-
-1. Delete the 34 unreferenced originals in `public/images/blog`? Purging them from git history is a separate step that needs a force push.
-2. Tags: merge near duplicates and give `c++` its own slug with redirects for every old tag URL, or fix only the collision.
-3. Rewrite the 27 Ghost-excerpt descriptions (frontmatter only)?
-4. Generated cards for the 15 posts that hotlink Unsplash, or keep those images?
-5. Featured posts. Proposed: `how-i-use-claude-code`, `where-vim-came-from`, `synology-nas-teslamate-guide`.
-6. `workers_dev = false` with `preview_urls = true`.
+Calls made by the builder during review: publish-date ordering, the one-day rule for "updated", no zoom, the CID captions, system fonts for Hangul.
 
 ## Left to the builder
 
 - Component boundaries and file layout.
 - Library or small local plugin for anchors, callouts and figures (prefer a maintained library when it fits).
 - How slashless URLs are produced (Astro `trailingSlash`, a URL helper, or both), as long as every emitted URL is slashless and the `dist` layout still serves under `drop-trailing-slash`.
-- Pretendard loading details (`font-display`, metric overrides) within the budgets.
-- Which group each existing tag belongs to.
+- Fallback font metric tuning for Hangul and Latin within the budgets.
+- Which group each existing tag belongs to, and which tag survives each merge.
