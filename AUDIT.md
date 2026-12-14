@@ -119,6 +119,8 @@ Blocking bots but alive (leave as is): kr.godaddy.com (403), blog.plaid.com (403
 - `# ` headings inside the body, so those pages have several H1s: `mattermost-slack-alternative` 16, `run-code-without-any-compilers-or-interpreter` 5, `udp-tcp-communication-example` 4, and 1 each in `aws-lightsail-ghost-blog-3`, `fibonacci-sequence-with-fork`, `synology-nas-teslamate-guide`.
 - Backslash-escaped Markdown that shows up literally: `where-vim-came-from` 32, `aws-lightsail-ghost-blog-2` 4, `building-an-inclusive-code-review-culture` 4, `mattermost-slack-alternative` 2.
 - Dash lines left from Ghost: `aws-lightsail-ghost-blog-2` 6, `gcc-gpp-version-management` 1.
+
+Correction (2026-12-14, while planning): the three findings above came from a scan that did not skip code blocks. The `# ` lines are shell and YAML comments inside code, and each of those posts renders exactly one `<h1>`. The escapes that show are the Ghost footnote links in `where-vim-came-from` and `building-an-inclusive-code-review-culture` (see below); the rest are inside code and render correctly. The dash lines are certbot and update-alternatives output inside code. Only the footnotes need a fix.
 - `http://` links: `where-vim-came-from` 7, `think-50-minutes-code-10-minutes` 1.
 - 22 of 195 code blocks have no language (`mattermost-slack-alternative` 18, `json-resume-pdf-automation` 3, `how-i-use-claude-code` 1).
 - `aws-lightsail-ghost-blog-2` still mentions the old `blog.koriel.kr/ghost/` admin path (as history, fine).
