@@ -186,7 +186,7 @@ ALTER TABLE geofences ALTER COLUMN session_fee TYPE numeric(8,2);
 
 - TeslaMate는 테슬라 API를 통해 차량 데이터를 수집합니다. 따라서 TeslaMate가 데이터를 수집하려면 테슬라 인증 토큰이 필요합니다.
 
-**(1) https://github.com/adriankumpf/tesla_auth에 접속해서 다운로드하고 설치합니다.**
+**(1) <https://github.com/adriankumpf/tesla_auth>에 접속해서 다운로드하고 설치합니다.**
 
 **(2) tesla_auth를 통해 tesla.com에 로그인한 다음 토큰들을 생성합니다.**
 

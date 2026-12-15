@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { TAG_GROUPS } from "@/data/tag-groups";
 import { OTHER_TAGS, tagSlug } from "@/utils/tags";
 import {
+  bareUrls,
+  endsInHangul,
   listMarkdownFiles,
   loadPosts,
   locate,
@@ -138,5 +140,18 @@ describe("post bodies", () => {
     );
 
     expect(links).toEqual([]);
+  });
+
+  // A URL with no space before 에서 or 를 takes the particle into the link.
+  it("no bare URL swallows a Hangul particle", () => {
+    const swallowed = posts.flatMap(post =>
+      scanBody(post.body).outsideFences.flatMap((text, index) =>
+        bareUrls(text)
+          .filter(endsInHangul)
+          .map(url => `${locate(post, index + 1)} ${url}`)
+      )
+    );
+
+    expect(swallowed).toEqual([]);
   });
 });

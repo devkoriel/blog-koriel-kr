@@ -216,7 +216,7 @@ services:
        condition: on-failure
 ```
 
-위 코드는 GitHub Gist로 공유되어있다. [https://gist.github.com/devkoriel/9bf04f399b572e6ced4d78488aa0b73d에서](https://gist.github.com/devkoriel/9bf04f399b572e6ced4d78488aa0b73d%EC%97%90%EC%84%9C) 확인할 수 있다.
+위 코드는 GitHub Gist로 공유되어있다. <https://gist.github.com/devkoriel/9bf04f399b572e6ced4d78488aa0b73d>에서 확인할 수 있다.
 
 접속 후 코드의 오른쪽 위 “Raw”를 클릭하고 주소창의 URL을 복사한다. `curl -O` 명령어를 이용하여 바로 다운로드할 수 있다.
 
@@ -226,7 +226,7 @@ $ curl -O https://gist.githubusercontent.com/devkoriel/9bf04f399b572e6ced4d78488
 
 `mattermost-docker-compose.yml`에서 사용하는 파라미터는 총 3개이다.
 
-<POSTGRES_비밀번호>: 생성되는 Postgres DB의 비밀번호이다. 최소 16자 이상으로 설정할 것을 권장한다. [https://passwordsgenerator.net를](https://passwordsgenerator.xn--net-hw8m) 이용하면 간단하게 비밀번호를 자동 생성할 수 있다.  
+<POSTGRES_비밀번호>: 생성되는 Postgres DB의 비밀번호이다. 최소 16자 이상으로 설정할 것을 권장한다. <https://passwordsgenerator.net>를 이용하면 간단하게 비밀번호를 자동 생성할 수 있다.  
 <MATTERMOST_디렉토리>: Docker 컨테이너가 사용할 Host의 볼륨 위치이다.  
 <HOST_포트>: Host에 노출할 포트이다.
 
@@ -307,7 +307,7 @@ server {
 }
 ```
 
-위 코드는 GitHub Gist로 공유되어있다. [https://gist.github.com/devkoriel/8b789a65972733af7a4e7e799b49083c에서](https://gist.github.com/devkoriel/8b789a65972733af7a4e7e799b49083c%EC%97%90%EC%84%9C) 확인할 수 있다.
+위 코드는 GitHub Gist로 공유되어있다. <https://gist.github.com/devkoriel/8b789a65972733af7a4e7e799b49083c>에서 확인할 수 있다.
 
 접속 후 코드의 오른쪽 위 “Raw”를 클릭하고 주소창의 URL을 복사한다. `curl -O` 명령어를 이용하여 바로 다운로드할 수 있다.
 

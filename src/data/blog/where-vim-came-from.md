@@ -106,21 +106,21 @@ STEVIE는 이전에 Fred Fish의 디스크로 배포됐기 때문에 무레나�
 
 _이 글을 재밌게 읽었다면 2주에 한 번씩 더 찾아주세요! Twitter에서 [@TwoBitHistory](https://twitter.com/TwoBitHistory)를 팔로우하거나 [RSS 피드](https://twobithistory.org/feed.xml)를 구독하여 새 게시물이 언제 나오는지 확인하세요._
 
-[^1]: Butler Lampson, “Systems,” Butler Lampson, accessed August 5, 2018, [http://bwlampson.site/Systems.htm](http://bwlampson.site/Systems.htm).
+[^1]: Butler Lampson, “Systems,” Butler Lampson, accessed August 5, 2018, [https://bwlampson.site/Systems.htm](https://bwlampson.site/Systems.htm).
 
-[^2]: Dennis Ritchie, “An Incomplete History of the QED Editor,” accessed August 5, 2018, [https://www.bell-labs.com/usr/dmr/www/qed.html](https://www.bell-labs.com/usr/dmr/www/qed.html).
+[^2]: Dennis Ritchie, “An Incomplete History of the QED Editor,” accessed August 5, 2018, [https://web.archive.org/web/20180916060427/https://www.bell-labs.com/usr/dmr/www/qed.html](https://web.archive.org/web/20180916060427/https://www.bell-labs.com/usr/dmr/www/qed.html).
 
 [^3]: Peter Salus, “The Daemon, the GNU, and the Penguin,” Groklaw, April 14, 2005, accessed August 5, 2018, [http://www.groklaw.net/article.php?story=20050414215646742](http://www.groklaw.net/article.php?story=20050414215646742).
 
 [^4]: ibid.
 
-[^5]: Dennis Ritchie, “An Incomplete History of the QED Editor,” accessed August 5, 2018, [https://www.bell-labs.com/usr/dmr/www/qed.html](https://www.bell-labs.com/usr/dmr/www/qed.html).
+[^5]: Dennis Ritchie, “An Incomplete History of the QED Editor,” accessed August 5, 2018, [https://web.archive.org/web/20180916060427/https://www.bell-labs.com/usr/dmr/www/qed.html](https://web.archive.org/web/20180916060427/https://www.bell-labs.com/usr/dmr/www/qed.html).
 
 [^6]: Donald Norman, “The Truth about Unix: The User Interface Is Horrid,” Datamation, accessed August 5, 2018, [http://www.ceri.memphis.edu/people/smalley/ESCI7205_misc_files/The_truth_about_Unix_cleaned.pdf](http://www.ceri.memphis.edu/people/smalley/ESCI7205_misc_files/The_truth_about_Unix_cleaned.pdf).
 
-[^7]: George Coulouris, “George Coulouris: A Bit of History,” George Coulouris’ Homepage, September 1998, accessed August 5, 2018, [http://www.eecs.qmul.ac.uk/~gc/history/index.html](http://www.eecs.qmul.ac.uk/~gc/history/index.html).
+[^7]: George Coulouris, “George Coulouris: A Bit of History,” George Coulouris’ Homepage, September 1998, accessed August 5, 2018, [https://webspace.eecs.qmul.ac.uk/george.coulouris/history/index.html](https://webspace.eecs.qmul.ac.uk/george.coulouris/history/index.html).
 
-[^8]: “Second Berkeley Software Distribution Manual,” Roguelife, accessed August 5, 2018, [http://roguelife.org/~fujita/COOKIES/HISTORY/2BSD/vi.u.html](http://roguelife.org/~fujita/COOKIES/HISTORY/2BSD/vi.u.html).
+[^8]: “Second Berkeley Software Distribution Manual,” Roguelife, accessed August 5, 2018, [https://web.archive.org/web/20161118144837/http://roguelife.org/~fujita/COOKIES/HISTORY/2BSD/vi.u.html](https://web.archive.org/web/20161118144837/http://roguelife.org/~fujita/COOKIES/HISTORY/2BSD/vi.u.html).
 
 [^9]: Sven Guckes, “VIM Wishlist,” Vmunix, May 15, 1995, accessed August 5, 2018, [https://web.archive.org/web/20080520075925/http://www.vmunix.com/vim/wish.html](https://web.archive.org/web/20080520075925/http://www.vmunix.com/vim/wish.html).
 
@@ -130,10 +130,10 @@ _이 글을 재밌게 읽었다면 2주에 한 번씩 더 찾아주세요! Twitt
 
 [^12]: ibid. (?t=7m6s)
 
-[^13]: “Fish Disks 1 - 1120,” Amiga Stuff, accessed August 5, 2018, [http://www.amiga-stuff.com/pd/fish.html](http://www.amiga-stuff.com/pd/fish.html).
+[^13]: “Fish Disks 1 - 1120,” Amiga Stuff, accessed August 5, 2018, [https://www.amiga-stuff.com/pd/fish.html](https://www.amiga-stuff.com/pd/fish.html).
 
 [^14]: “2005 Linux Journal Reader’s Choice Awards,” Linux Journal, September 28, 2005, accessed August 5, 2018, [https://www.linuxjournal.com/article/8520#N0x850cd80.0x87983bc](https://www.linuxjournal.com/article/8520#N0x850cd80.0x87983bc).
 
-[^15]: “Stack Overflow Developer Survey 2018,” Stack Overflow, accessed August 5, 2018, [https://insights.stackoverflow.com/survey/2018/#development-environments-and-tools](https://insights.stackoverflow.com/survey/2018/#development-environments-and-tools).
+[^15]: “Stack Overflow Developer Survey 2018,” Stack Overflow, accessed August 5, 2018, [https://survey.stackoverflow.co/2018/#development-environments-and-tools](https://survey.stackoverflow.co/2018/#development-environments-and-tools).
 
-[^16]: Bruce Byfield, “The End of the Editor Wars,” Linux Magazine, May 11, 2015, accessed August 5, 2018, [http://www.linux-magazine.com/Online/Blogs/Off-the-Beat-Bruce-Byfield-s-Blog/The-End-of-the-Editor-Wars](http://www.linux-magazine.com/Online/Blogs/Off-the-Beat-Bruce-Byfield-s-Blog/The-End-of-the-Editor-Wars).
+[^16]: Bruce Byfield, “The End of the Editor Wars,” Linux Magazine, May 11, 2015, accessed August 5, 2018, [https://www.linux-magazine.com/Online/Blogs/Off-the-Beat-Bruce-Byfield-s-Blog/The-End-of-the-Editor-Wars](https://www.linux-magazine.com/Online/Blogs/Off-the-Beat-Bruce-Byfield-s-Blog/The-End-of-the-Editor-Wars).

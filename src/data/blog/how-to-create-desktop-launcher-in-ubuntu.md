@@ -113,7 +113,7 @@ StartupWMClass=qgroundcontrol
 
 > Tips for Desktop Entry Specification
 >
-> See [Desktop Entry Specification](https://specifications.freedesktop.org/desktop-entry-spec/desktop-entry-spec-latest.html) for official specifications for .desktop entries and that page also includes a link to [Registered Categories](https://specifications.freedesktop.org/menu-spec/menu-spec-1.0.html#category-registry).
+> See [Desktop Entry Specification](https://specifications.freedesktop.org/desktop-entry-spec/desktop-entry-spec-latest.html) for official specifications for .desktop entries and that page also includes a link to [Registered Categories](https://specifications.freedesktop.org/menu/latest/category-registry.html).
 
 ### 3. Make .desktop executable
 
