@@ -1,6 +1,7 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { imageSize } from "image-size";
 import { describe, expect, it } from "vitest";
 import { TAG_GROUPS } from "@/data/tag-groups";
 import { OTHER_TAGS, tagSlug } from "@/utils/tags";
@@ -10,6 +11,7 @@ import {
   isRemoteImage,
   publicPathOf,
 } from "./frontmatter";
+import { BLOG_IMAGES, imageProblems, imageUses } from "./images";
 import {
   altProblem,
   bareUrls,
@@ -28,6 +30,7 @@ import {
 const GHOST_BULK_SAVE_DAYS = ["2018-08-22", "2023-03-18"];
 
 const PUBLIC_DIR = fileURLToPath(new URL("../../public", import.meta.url));
+const BLOG_IMAGE_DIR = join(PUBLIC_DIR, BLOG_IMAGES);
 
 // Headings that stand over nothing, each for a reason of its own, quoted as
 // the post writes them.
@@ -100,6 +103,28 @@ function sectionsOf(post: SourcePost): Section[] {
       hasCode: fences.some(fence => fence.line > line && fence.line < end),
     };
   });
+}
+
+/** The files under public/images/blog, each by its path inside that folder. */
+function listBlogImages(): string[] {
+  return readdirSync(BLOG_IMAGE_DIR, { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile() && !entry.name.startsWith("."))
+    .map(entry =>
+      relative(BLOG_IMAGE_DIR, join(entry.parentPath, entry.name))
+        .split(sep)
+        .join("/")
+    )
+    .sort();
+}
+
+/** The format and width of an image file. */
+function measure(file: string): { type?: string; width: number } {
+  try {
+    return imageSize(readFileSync(join(BLOG_IMAGE_DIR, file)));
+  } catch {
+    // Not an image at all. Without a type, the format check reports it.
+    return { width: 0 };
+  }
 }
 
 /** The headings of a post that stand over nothing, as the post writes them. */
@@ -361,5 +386,33 @@ describe("post bodies", () => {
     });
 
     expect(missing).toEqual([]);
+  });
+});
+
+describe("images", () => {
+  const files = listBlogImages();
+  const uses = imageUses(posts, SITE_ORIGIN);
+
+  // A file that no post uses still ships with every deploy.
+  it("every image file is referenced by a post", () => {
+    expect(files.filter(file => !uses.has(file))).toEqual([]);
+  });
+
+  it("every image a post uses is in public/images/blog", () => {
+    expect([...uses.keys()].filter(file => !files.includes(file))).toEqual([]);
+  });
+
+  // public/ is served as it is, so nothing resizes or converts these files.
+  it("images are WebP and small enough", () => {
+    const problems = files.flatMap(file => {
+      const use = uses.get(file);
+      if (!use) return [];
+      const { type, width } = measure(file);
+      return imageProblems({ file, type, width, ...use }).map(
+        problem => `${file}: ${problem}`
+      );
+    });
+
+    expect(problems).toEqual([]);
   });
 });
