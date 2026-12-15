@@ -1,5 +1,5 @@
 ---
-import { type CollectionEntry, getCollection } from "astro:content";
+import type { CollectionEntry } from "astro:content";
 import PostDetails from "@/layouts/PostDetails.astro";
 import { getPublishedPosts } from "@/utils/collection";
 
@@ -7,8 +7,10 @@ type Props = {
   post: CollectionEntry<"blog">;
 };
 
+// A post gets its page once the lists show it, so one dated ahead is not
+// published at its address, in the sitemap or in search before its time.
 export async function getStaticPaths() {
-  const posts = await getCollection("blog", ({ data }) => !data.draft);
+  const posts = await getPublishedPosts();
   const postResult = posts.map(post => ({
     params: { slug: post.id },
     props: { post },
