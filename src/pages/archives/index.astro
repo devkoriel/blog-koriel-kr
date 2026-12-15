@@ -39,7 +39,7 @@ const summary =
     : `${counted(posts.length, "post")} since ${firstYear}.`;
 ---
 
-<Layout title={`Archive | ${SITE.title}`}>
+<Layout title="Archive">
   <PageHeader title="Archive" description={summary} />
   <div class="mb-12 flex flex-col gap-12">
     {years.map(({ year, count, months }) => (

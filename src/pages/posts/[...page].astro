@@ -16,7 +16,7 @@ const { page } = Astro.props;
 const rows = await withReadingMinutes(page.data);
 ---
 
-<Layout title={`Posts | ${SITE.title}`}>
+<Layout title="Posts" pageNumber={page.currentPage}>
   <PageHeader
     title="Posts"
     description={`${page.total} posts, newest first.`}

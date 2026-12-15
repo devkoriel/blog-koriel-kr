@@ -37,7 +37,7 @@ Most recent posts cover: ${sortedPosts
 - Blog posts: ${baseUrl}/posts
 - About the author: ${baseUrl}/about
 - All tags: ${baseUrl}/tags
-- Archives: ${baseUrl}/archives
+- Archive: ${baseUrl}/archives
 - RSS feed: ${baseUrl}/rss.xml
 - LLM context: ${baseUrl}/llms.txt
 - Search: ${baseUrl}/search
@@ -48,7 +48,7 @@ This site does not provide API documentation, SaaS services, or commercial produ
 
 ## Author
 
-Jinsoo Heo (허진수) — DevOps Engineer with 8+ years of experience. Previously at PUBG, Dunamu (Upbit), and Karrot (Danggeun Market). Currently at Chronicle Labs building decentralized oracle infrastructure.
+Jinsoo Heo (허진수), a DevOps Engineer with 8+ years of experience. Previously at PUBG, Dunamu (Upbit), and Karrot (Danggeun Market). Currently at Chronicle Labs building decentralized oracle infrastructure.
 
 - Homepage: https://koriel.kr
 - GitHub: https://github.com/devkoriel

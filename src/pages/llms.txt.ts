@@ -19,7 +19,7 @@ export const GET: APIRoute = async () => {
 
 > ${SITE.desc}
 
-Personal technical blog by ${SITE.author} — DevOps Engineer based in Seoul, Korea. Writing about DevOps, Kubernetes, Web3, and infrastructure engineering.
+Personal technical blog by ${SITE.author}, a DevOps Engineer based in Seoul, Korea. Writing about DevOps, Kubernetes, Web3, and infrastructure engineering.
 
 ## Blog Posts
 
@@ -27,10 +27,10 @@ ${postLines}
 
 ## Pages
 
-- [About](${baseUrl}/about): About Jinsoo Heo — background, expertise, and contact information
+- [About](${baseUrl}/about): About Jinsoo Heo: background, expertise, and contact information
 - [Search](${baseUrl}/search): Full-text search across all posts
 - [Tags](${baseUrl}/tags): Browse posts by topic
-- [Archives](${baseUrl}/archives): All posts grouped by year and month
+- [Archive](${baseUrl}/archives): All posts grouped by year and month
 - [RSS](${baseUrl}/rss.xml): RSS feed for all posts
 
 ## Optional

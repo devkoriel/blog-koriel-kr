@@ -2,7 +2,6 @@
 import PageHeader from "@/components/PageHeader.astro";
 import RuleHeading from "@/components/RuleHeading.astro";
 import TagChip from "@/components/TagChip.astro";
-import { SITE } from "@/config";
 import Layout from "@/layouts/Layout.astro";
 import { getPublishedPosts } from "@/utils/collection";
 import { counted } from "@/utils/plural";
@@ -17,7 +16,7 @@ const groups = groupTags(tags).map(group => ({
 const summary = `${counted(tags.length, "tag")} across ${counted(posts.length, "post")}.`;
 ---
 
-<Layout title={`Tags | ${SITE.title}`}>
+<Layout title="Tags">
   <PageHeader title="Tags" description={summary} />
   <div class="mb-12 flex flex-col gap-10">
     {groups.map(({ id, name, tags: tagsOfGroup }) => (

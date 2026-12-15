@@ -27,10 +27,8 @@ interface Props {
 const { post, posts } = Astro.props;
 const {
   title,
-  author,
   description,
   ogImage: ownOgImage,
-  canonicalURL,
   pubDatetime,
   modDatetime,
   tags,
@@ -44,25 +42,18 @@ const { older, newer } = getAdjacentPosts(posts, post.id);
 const related = await withReadingMinutes(getRelatedPosts(post, posts));
 
 // The card of the post: the image its frontmatter names, a remote address or
-// a local file, or else the one that is generated for it.
+// a local file, or else the one that is drawn for it.
 const ownImage = typeof ownOgImage === "string" ? ownOgImage : ownOgImage?.src;
-const ogImagePath =
+const ogImage =
   ownImage ||
   (SITE.dynamicOgImage ? `${postPath(post.id)}/index.png` : undefined);
-const ogImage = ogImagePath
-  ? new URL(ogImagePath, Astro.url.origin).href
-  : undefined;
 
 const layoutProps = {
-  title: `${title} | ${SITE.title}`,
-  author,
+  title,
   description,
-  pubDatetime,
-  modDatetime,
-  canonicalURL,
   ogImage,
   lang,
-  tags,
+  article: { published: pubDatetime, modified: modDatetime, tags },
   lcpImage: leadImage(post.body ?? ""),
 };
 

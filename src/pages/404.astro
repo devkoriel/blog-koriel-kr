@@ -3,7 +3,6 @@ import PageHeader from "@/components/PageHeader.astro";
 import PostRow from "@/components/PostRow.astro";
 import RuleHeading from "@/components/RuleHeading.astro";
 import SearchButton from "@/components/SearchButton.astro";
-import { SITE } from "@/config";
 import Layout from "@/layouts/Layout.astro";
 import { getPublishedPosts } from "@/utils/collection";
 import { withReadingMinutes } from "@/utils/reading";
@@ -16,7 +15,7 @@ const recent = await withReadingMinutes(
 );
 ---
 
-<Layout title={`Page not found | ${SITE.title}`}>
+<Layout title="Page not found">
   <PageHeader
     kicker="404"
     title="Page not found"

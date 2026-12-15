@@ -1,6 +1,7 @@
 import { Resvg } from "@resvg/resvg-js";
 import satori from "satori";
 import { loadOgFonts } from "./fonts";
+import { CARD_HEIGHT, CARD_WIDTH } from "./size";
 
 /** A style as satori reads it: CSS properties, named in camelCase. */
 export type OgStyle = Record<string, string | number>;
@@ -20,10 +21,6 @@ export interface SatoriNode {
 
 /** What an element holds: more elements, or text. */
 export type SatoriChild = SatoriNode | string;
-
-/** The size of a card, as Open Graph and X ask for it. */
-const CARD_WIDTH = 1200;
-const CARD_HEIGHT = 630;
 
 /** Text on a card that none of the fonts can draw. */
 export class OgGlyphError extends Error {

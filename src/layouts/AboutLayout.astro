@@ -1,7 +1,6 @@
 ---
 import type { MarkdownLayoutProps } from "astro";
 import PageHeader from "@/components/PageHeader.astro";
-import { SITE } from "@/config";
 import Layout from "./Layout.astro";
 
 type Props = MarkdownLayoutProps<{ title: string }>;
@@ -9,7 +8,7 @@ type Props = MarkdownLayoutProps<{ title: string }>;
 const { frontmatter } = Astro.props;
 ---
 
-<Layout title={`${frontmatter.title} | ${SITE.title}`}>
+<Layout title={frontmatter.title}>
   <PageHeader title={frontmatter.title} />
   <div class="app-prose mb-12 max-w-none">
     <slot />

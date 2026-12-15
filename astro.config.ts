@@ -80,11 +80,6 @@ export default defineConfig({
         context: "client",
         optional: true,
       }),
-      PUBLIC_CF_ANALYTICS_TOKEN: envField.string({
-        access: "public",
-        context: "client",
-        optional: true,
-      }),
     },
   },
 });

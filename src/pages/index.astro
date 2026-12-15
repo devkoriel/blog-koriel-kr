@@ -31,43 +31,9 @@ const profileLinks = [
   ...SOCIALS.map(({ name, href }) => ({ name, href })),
   { name: "RSS", href: "/rss.xml" },
 ];
-
-const websiteSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: SITE.title,
-  description: SITE.desc,
-  url: SITE.website,
-  inLanguage: ["en", "ko"],
-  author: {
-    "@type": "Person",
-    name: SITE.author,
-    url: SITE.profile,
-    jobTitle: "Senior Site Reliability Engineer",
-    sameAs: [
-      "https://github.com/devkoriel",
-      "https://www.linkedin.com/in/devkoriel/",
-      "https://x.com/devkoriel",
-    ],
-  },
-  potentialAction: {
-    "@type": "SearchAction",
-    target: {
-      "@type": "EntryPoint",
-      urlTemplate: `${SITE.website}search?q={search_term_string}`,
-    },
-    "query-input": "required name=search_term_string",
-  },
-};
 ---
 
-<Layout>
-  <script
-    slot="head"
-    type="application/ld+json"
-    is:inline
-    set:html={JSON.stringify(websiteSchema)}
-  />
+<Layout title={SITE.title}>
   {/* No ancestor is positioned, so this spans the window from the top of
        the page, behind the header and the intro. */}
   <div
