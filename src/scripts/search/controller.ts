@@ -139,10 +139,17 @@ export function mountSearch(
     option.scrollIntoView({ block: "nearest" });
   };
 
-  const fail = (): void => {
-    failed = true;
+  const sayUnavailable = (): void => {
     show([]);
     say(import.meta.env.DEV ? INDEX_MISSING : UNAVAILABLE);
+  };
+
+  // Without the search code or the index nothing on this page can search,
+  // and a reload tries again. A search that fails, as when one result does
+  // not load, says so, and the next input searches again.
+  const fail = (): void => {
+    failed = true;
+    sayUnavailable();
   };
 
   const keepInAddress = (term: string): void => {
@@ -174,7 +181,7 @@ export function mountSearch(
       show(results);
       say(matchStatus(response.results.length, results.length));
     } catch {
-      if (mine === ticket) fail();
+      if (mine === ticket) sayUnavailable();
     }
   };
 

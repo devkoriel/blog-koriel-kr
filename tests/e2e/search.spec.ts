@@ -41,6 +41,8 @@ const NOT_FOUND = /status of 404/;
 const PAGEFIND_SCRIPT = "**/pagefind/pagefind.js";
 /** The worker in which Pagefind searches when the browser lets it start. */
 const PAGEFIND_WORKER = "**/pagefind/pagefind-worker.js";
+/** The files that hold what a result shows: its title, address and excerpt. */
+const PAGEFIND_FRAGMENT = "**/pagefind/fragment/*.pf_fragment";
 
 const dialogOf = (page: Page): Locator => page.locator("#search-dialog");
 const boxOf = (scope: Locator): Locator =>
@@ -313,6 +315,33 @@ test.describe("the search dialog", () => {
       await page.keyboard.press("Escape");
       await expect(dialog).toBeHidden();
       await expect(trigger).toBeFocused();
+    });
+  });
+
+  // A phone can lose a request on a train while the index is fine.
+  test.describe("when a result fails to load", () => {
+    // Chrome logs each request that the test makes fail.
+    test.use({
+      allowConsoleErrors: [/net::ERR_FAILED \(.*\/pagefind\/fragment\/.*\)$/],
+    });
+
+    test("says so, and the next search tries again", async ({ page }) => {
+      let failing = true;
+      await page.route(PAGEFIND_FRAGMENT, route =>
+        failing ? route.abort("failed") : route.continue()
+      );
+      await page.goto("/");
+      const dialog = await searchFor(page, QUERY);
+
+      await expect(statusOf(dialog)).toHaveText(UNAVAILABLE);
+      await expect(optionsOf(dialog)).toHaveCount(0);
+
+      failing = false;
+      await boxOf(dialog).fill(OTHER_QUERY);
+      await expect(optionsOf(dialog).first()).toHaveAttribute(
+        "href",
+        OTHER_FIRST_RESULT
+      );
     });
   });
 
