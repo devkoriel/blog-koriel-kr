@@ -17,7 +17,6 @@
 /favicon-32x32.png
 /favicon-512x512.png
 /favicon.ico
-/favicon.svg
 /fork-hamsureul-iyonghayeo-pibonaci-suyeoleul-culryeoghaeboja/
 /gcc-g-dareun-beojeon-cugahago-paekiji-gwanrihagi/
 /gnomeeul-wihan-deurobdaun-teomineol-guake/
@@ -268,7 +267,6 @@
 /tags/주한미군
 /teseulra-daesi-kaem-senteuri-kaem-yeongsang-nasro-silsigan-baegeobhagi-teslausb-wanbyeog-gaideu/
 /tessie-apiwa-telegrameuro-sonswibge-mandeuneun-teseulra-jeeo-bos/
-/toggle-theme.js
 /udp-tcp-tongsin-yeje/
 /where-vim-came-from/
 /yeonsedaehaggyo-yscec-gongjisahang-fetch-tool/

@@ -1,10 +1,11 @@
 {
-  "name": "astro-paper",
+  "name": "blog-koriel-kr",
   "type": "module",
-  "version": "5.5.1",
+  "version": "1.0.0",
+  "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build && pagefind --site dist --force-language en && cp -r dist/pagefind public/",
+    "build": "astro check && astro build && pagefind --site dist --force-language en",
     "preview": "wrangler dev --port 8788",
     "sync": "astro sync",
     "astro": "astro",
