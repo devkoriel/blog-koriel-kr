@@ -1,8 +1,7 @@
 import { defineConfig, envField } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
-import remarkToc from "remark-toc";
-import remarkCollapse from "remark-collapse";
+import { unified } from "@astrojs/markdown-remark";
 import { remarkReadingTime } from "./src/utils/remark-reading-time";
 import rehypeExternalLinks from "rehype-external-links";
 import rehypeImgSize from "rehype-img-size";
@@ -24,19 +23,19 @@ export default defineConfig({
     }),
   ],
   markdown: {
-    remarkPlugins: [
-      remarkReadingTime,
-      remarkToc,
-      [remarkCollapse, { test: "Table of contents" }],
-    ],
-    rehypePlugins: [
-      [
-        rehypeExternalLinks,
-        { target: "_blank", rel: ["nofollow", "noopener", "noreferrer"] },
+    // Astro 7 runs remark and rehype plugins only through this processor.
+    // Shiki is configured beside it, not inside it.
+    processor: unified({
+      remarkPlugins: [remarkReadingTime],
+      rehypePlugins: [
+        [
+          rehypeExternalLinks,
+          { target: "_blank", rel: ["nofollow", "noopener", "noreferrer"] },
+        ],
+        [rehypeImgSize, { dir: "public" }],
+        rehypeLazyImages,
       ],
-      [rehypeImgSize, { dir: "public" }],
-      rehypeLazyImages,
-    ],
+    }),
     shikiConfig: {
       // Single dark theme — eliminates unused light-theme CSS custom properties
       theme: "github-dark-dimmed",
@@ -50,10 +49,6 @@ export default defineConfig({
     },
   },
   vite: {
-    // eslint-disable-next-line
-    // @ts-ignore
-    // This will be fixed in Astro 6 with Vite 7 support
-    // See: https://github.com/withastro/astro/issues/14030
     plugins: [tailwindcss()],
     optimizeDeps: {
       exclude: ["@resvg/resvg-js"],
@@ -76,8 +71,5 @@ export default defineConfig({
         optional: true,
       }),
     },
-  },
-  experimental: {
-    preserveScriptOrder: true,
   },
 });
