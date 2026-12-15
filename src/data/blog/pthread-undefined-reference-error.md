@@ -7,7 +7,7 @@ tags:
   - linux
   - gcc
   - c
-description: "pthread.h를 include했는데도 undefined reference 에러로 컴파일이 안 될 때, gcc 옵션에 -lpthread를 추가해서 해결하는 방법."
+description: "pthread.h를 include했는데도 undefined reference 에러로 컴파일이 안 될 때, gcc에 pthread 링크 옵션을 추가해서 해결하는 방법."
 lang: ko
 ---
 
