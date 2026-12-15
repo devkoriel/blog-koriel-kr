@@ -270,15 +270,18 @@ const lettersOf = (text: string): string =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]/gu, "");
 
+/** Percent-decodes a path. Text whose "%" encodes nothing comes back as it is. */
+export function percentDecoded(text: string): string {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+}
+
 /** The last segment of a URL path, decoded, without query or fragment. */
 function fileNameOf(src: string): string {
-  const name = src.split(/[?#]/)[0].split("/").pop() ?? "";
-  try {
-    return decodeURIComponent(name);
-  } catch {
-    // A "%" that encodes nothing: the name is already plain text.
-    return name;
-  }
+  return percentDecoded(src.split(/[?#]/)[0].split("/").pop() ?? "");
 }
 
 /**
