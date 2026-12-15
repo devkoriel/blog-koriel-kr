@@ -1,4 +1,5 @@
 import type { APIRequestContext } from "@playwright/test";
+import { imageAddresses } from "../dist/site";
 import { expect, readLegacyUrls, readRedirectRules, test } from "./fixtures";
 
 const PERMANENT_REDIRECTS = [301, 308];
@@ -100,6 +101,26 @@ test("page URLs published with a trailing slash still reach the page", async ({
   }
 
   expect(pages.length).toBeGreaterThan(0);
+  expect(failures, failures.join("\n")).toEqual([]);
+});
+
+// A page that names an image by another spelling than Cloudflare's costs the
+// reader a round trip, to the redirect, before the image.
+test("every image a page names is served at that address", async ({
+  request,
+}) => {
+  test.setTimeout(180_000);
+  const addresses = imageAddresses();
+  const failures: string[] = [];
+
+  for (const address of addresses) {
+    const { status, location } = await fetchOnce(request, address);
+    if (status !== 200) {
+      failures.push(`${address} -> ${status} ${location ?? ""}`);
+    }
+  }
+
+  expect(addresses.length).toBeGreaterThan(0);
   expect(failures, failures.join("\n")).toEqual([]);
 });
 

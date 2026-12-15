@@ -15,7 +15,6 @@ import rehypeAutolinkHeadings, {
   type Options as AutolinkOptions,
 } from "rehype-autolink-headings";
 import rehypeExternalLinks from "rehype-external-links";
-import rehypeImgSize from "rehype-img-size";
 import { remarkAlert } from "remark-github-blockquote-alert";
 // Relative imports, because astro.config.ts loads this file before the "@/"
 // alias exists.
@@ -24,6 +23,7 @@ import {
   rehypeEnglishLabels,
 } from "./rehype-english-labels";
 import { rehypeFigure } from "./rehype-figure";
+import { rehypeImageSize } from "./rehype-image-size";
 import { rehypeLazyImages } from "./rehype-lazy-images";
 import { rehypeTableScroll } from "./rehype-table-scroll";
 import { remarkReadingTime } from "./remark-reading-time";
@@ -73,7 +73,7 @@ export const rehypePlugins: RehypePlugins = [
     rehypeExternalLinks,
     { target: "_blank", rel: ["nofollow", "noopener", "noreferrer"] },
   ],
-  [rehypeImgSize, { dir: "public" }],
+  [rehypeImageSize, { dir: "public" }],
   rehypeLazyImages,
   rehypeEnglishLabels,
 ];

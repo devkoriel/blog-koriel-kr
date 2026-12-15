@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { markdownConfigDefaults, unified } from "@astrojs/markdown-remark";
 import { imageSize } from "image-size";
 import { parse, type HTMLElement } from "node-html-parser";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { rehypePlugins, remarkPlugins, shikiConfig } from "@/markdown/plugins";
 import { readableStyle } from "@/markdown/shiki-readable-colors";
 import { elementsIn, tagOf } from "../html";
@@ -17,6 +17,9 @@ const renderer = await unified({
 const PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
 /** A real image, because the pipeline reads the size of the file. */
 const IMAGE = "/images/blog/code-review-chat.webp";
+/** A file whose name has a character that a URL may spell as an escape. */
+const AT_FILE = "/images/blog/code-review-github@2x@2x.webp";
+const AT_ADDRESS = "/images/blog/code-review-github%402x%402x.webp";
 const FENCE = "```";
 
 interface Rendered {
@@ -454,6 +457,70 @@ describe("images", () => {
       String(height),
       String(height),
     ]);
+  });
+
+  it("an address that spells a character as an escape finds its file", async () => {
+    const { width, height } = imageSize(readFileSync(`${PUBLIC}${AT_FILE}`));
+    const { root } = await render(`![A review](${AT_ADDRESS})`);
+
+    const image = only(root, "img");
+    expect(width).toBeGreaterThan(0);
+    expect(image.getAttribute("width")).toBe(String(width));
+    expect(image.getAttribute("height")).toBe(String(height));
+    // The page names the image as the post does, escape and all.
+    expect(image.getAttribute("src")).toBe(AT_ADDRESS);
+  });
+
+  it("an address with a query or a fragment finds its file", async () => {
+    const { width } = imageSize(readFileSync(`${PUBLIC}${IMAGE}`));
+    const { root } = await render(
+      `![One](${IMAGE}?v=2)`,
+      "",
+      `![Two](${IMAGE}#top)`
+    );
+
+    expect(attributesOf(root, "img", "width")).toEqual([
+      String(width),
+      String(width),
+    ]);
+    expect(attributesOf(root, "img", "src")).toEqual([
+      `${IMAGE}?v=2`,
+      `${IMAGE}#top`,
+    ]);
+  });
+
+  it("an image from another site gets no size", async () => {
+    const { root } = await render(
+      "![One](https://example.com/one.png)",
+      "",
+      "![Two](//example.com/two.png)"
+    );
+
+    expect(attributesOf(root, "img", "width")).toEqual([undefined, undefined]);
+    expect(attributesOf(root, "img", "height")).toEqual([undefined, undefined]);
+  });
+
+  it("an image beside its post is left to Astro", async () => {
+    const { root } = await render("![A diagram](./diagram.webp)");
+
+    const image = only(root, "img");
+    expect(image.getAttribute("src")).toBe("./diagram.webp");
+    expect(image.hasAttribute("width")).toBe(false);
+  });
+
+  it("an image without a file stops the build and says where the file should be", async () => {
+    // Astro logs the error before it passes it on.
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    try {
+      await expect(
+        render("![Gone](/images/blog/no-such-file.webp)")
+      ).rejects.toThrow(
+        'Cannot read the size of the image "/images/blog/no-such-file.webp" from public/images/blog/no-such-file.webp'
+      );
+    } finally {
+      logged.mockRestore();
+    }
   });
 });
 

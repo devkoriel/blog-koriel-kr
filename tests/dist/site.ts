@@ -144,3 +144,26 @@ export function existsInDist(pathname: string): boolean {
   assertBuilt();
   return pageFile(pathname) !== null || isFile(toRelative(pathname));
 }
+
+/**
+ * The addresses on this site by which the pages name an image that they
+ * show or preload, each once.
+ */
+export function imageAddresses(): string[] {
+  const named = listPages().flatMap(({ path: pagePath }) => {
+    const page = loadPage(pagePath);
+    return [
+      ...page
+        .querySelectorAll("img[src]")
+        .map(image => image.getAttribute("src")),
+      ...page
+        .querySelectorAll('link[rel="preload"][as="image"]')
+        .map(link => link.getAttribute("href")),
+    ];
+  });
+  const own = named.filter(
+    (address): address is string =>
+      address !== undefined && /^\/(?!\/)/.test(address)
+  );
+  return [...new Set(own)].sort();
+}
