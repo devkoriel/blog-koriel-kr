@@ -5,6 +5,7 @@ import {
   altProblem,
   bareUrls,
   BLOG_DIR,
+  emptySections,
   endsInHangul,
   loadPosts,
   locate,
@@ -178,6 +179,63 @@ describe("scanBody", () => {
       { depth: 2, line: 5 },
     ]);
     expect(fences).toEqual([{ lang: "js", line: 2, closed: true }]);
+  });
+});
+
+describe("emptySections", () => {
+  /** The lines of the headings that stand over nothing. */
+  const empty = (...lines: string[]): number[] =>
+    emptySections(scanBody(md(...lines))).map(heading => heading.line);
+
+  it("lists a heading that the next heading of its depth follows", () => {
+    expect(empty("## One", "", "## Two", "", "text")).toEqual([1]);
+  });
+
+  it("lists a heading that a shallower heading follows", () => {
+    expect(empty("## One", "", "### Part", "", "## Two", "", "text")).toEqual([
+      3,
+    ]);
+  });
+
+  it("lists a heading at the end of the post", () => {
+    expect(empty("## One", "", "text", "", "## Video", "")).toEqual([5]);
+  });
+
+  it("takes a deeper heading for content", () => {
+    expect(empty("## One", "", "### Part", "", "text")).toEqual([]);
+  });
+
+  it.each([
+    "text",
+    "- item",
+    "> quote",
+    "![alt](/images/blog/a.webp)",
+    '<video src="/a.mp4"></video>',
+  ])("takes %s for content", line => {
+    expect(empty("## One", "", line, "", "## Two", "", "text")).toEqual([]);
+  });
+
+  it("takes a code block for content", () => {
+    expect(
+      empty("## One", "", "```c", "int x;", "```", "", "## Two", "", "text")
+    ).toEqual([]);
+  });
+
+  it("does not take a code block of the next section for content", () => {
+    expect(empty("## One", "", "## Two", "", "```c", "int x;", "```")).toEqual([
+      1,
+    ]);
+  });
+
+  it.each(["---", "***", "_ _ _", "<!-- 이미지 유실 -->", "   "])(
+    "does not take %j for content",
+    line => {
+      expect(empty("## One", "", line, "", "## Two", "", "text")).toEqual([1]);
+    }
+  );
+
+  it("gives an empty list for a post without headings", () => {
+    expect(empty("text", "", "more text")).toEqual([]);
   });
 });
 

@@ -231,6 +231,33 @@ export function scanBody(body: string): ScannedBody {
   return scanned;
 }
 
+// A blank line, a rule, or a comment that the page does not show.
+const SHOWS_NOTHING =
+  /^\s*(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,}|<!--.*-->)?\s*$/;
+
+/**
+ * The headings that stand over nothing: the post ends, or a heading as
+ * shallow or shallower comes next, with no text, image or code in between.
+ * A deeper heading counts as content, because it opens a part of the section.
+ */
+export function emptySections(scanned: ScannedBody): ScannedBody["headings"] {
+  const { headings, fences, outsideFences } = scanned;
+
+  return headings.filter((heading, index) => {
+    const next = headings.at(index + 1);
+    if (next && next.depth > heading.depth) return false;
+
+    const end = next ? next.line : outsideFences.length + 1;
+    const hasCode = fences.some(
+      fence => fence.line > heading.line && fence.line < end
+    );
+    const hasText = outsideFences
+      .slice(heading.line, end - 1)
+      .some(text => !SHOWS_NOTHING.test(text));
+    return !hasCode && !hasText;
+  });
+}
+
 // Inline code: a run of backticks up to the next run of the same length.
 const CODE_SPAN = /(`+).*?\1/g;
 // An autolink such as <https://example.com>, or an HTML tag.
