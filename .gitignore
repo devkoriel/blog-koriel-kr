@@ -30,3 +30,10 @@ public/pagefind
 # Lighthouse CI
 .lighthouseci/
 lighthouse-summary.md
+
+# test output
+test-results/
+playwright-report/
+
+# wrangler local state
+.wrangler/

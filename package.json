@@ -5,12 +5,16 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build && pagefind --site dist --force-language en && cp -r dist/pagefind public/",
-    "preview": "astro preview",
+    "preview": "wrangler dev --port 8788",
     "sync": "astro sync",
     "astro": "astro",
     "format:check": "prettier --check .",
     "format": "prettier --write .",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "vitest run --project unit",
+    "test:dist": "vitest run --project dist",
+    "test:e2e": "playwright test --project e2e",
+    "test:screens": "playwright test --project screens"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
@@ -41,7 +45,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
     "@pagefind/default-ui": "^1.6.0",
+    "@playwright/test": "^1.66.0",
     "@shikijs/transformers": "^3.23.0",
     "@tailwindcss/typography": "^0.5.20",
     "@types/hast": "^3.0.5",
@@ -49,13 +55,19 @@
     "@typescript-eslint/parser": "^8.73.0",
     "eslint": "^10.15.0",
     "eslint-plugin-astro": "^1.7.0",
+    "fast-xml-parser": "^5.12.1",
     "globals": "^17.14.0",
+    "image-size": "^2.3.0",
+    "node-html-parser": "^9.0.22",
     "pagefind": "^1.6.0",
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^0.14.1",
     "prettier-plugin-tailwindcss": "^0.7.4",
     "turndown": "^7.2.5",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.73.0"
+    "typescript-eslint": "^8.73.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1",
+    "yaml": "^2.9.1"
   }
 }
