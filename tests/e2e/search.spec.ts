@@ -39,6 +39,8 @@ const WINDOWS =
 // Chrome logs the 404 status of the document itself as a console error.
 const NOT_FOUND = /status of 404/;
 const PAGEFIND_SCRIPT = "**/pagefind/pagefind.js";
+/** The worker in which Pagefind searches when the browser lets it start. */
+const PAGEFIND_WORKER = "**/pagefind/pagefind-worker.js";
 
 const dialogOf = (page: Page): Locator => page.locator("#search-dialog");
 const boxOf = (scope: Locator): Locator =>
@@ -311,6 +313,30 @@ test.describe("the search dialog", () => {
       await page.keyboard.press("Escape");
       await expect(dialog).toBeHidden();
       await expect(trigger).toBeFocused();
+    });
+  });
+
+  test.describe("when the search worker cannot start", () => {
+    // Chrome names the worker file in the console error for its 404.
+    test.use({ allowConsoleErrors: [/\/pagefind\/pagefind-worker\.js\)$/] });
+
+    // Pagefind then searches on the page, as it also does when its worker
+    // is slow to start. Only there does the page's policy have to allow
+    // WebAssembly: a worker has the policy of its own response.
+    test("searches on the page instead", async ({ page }) => {
+      let blocked = false;
+      await page.route(PAGEFIND_WORKER, route => {
+        blocked = true;
+        return route.fulfill({ status: 404, body: "" });
+      });
+      await page.goto("/");
+      const dialog = await searchFor(page, QUERY);
+
+      await expect(optionsOf(dialog).first()).toHaveAttribute(
+        "href",
+        FIRST_RESULT
+      );
+      expect(blocked, "the page asked for the worker").toBe(true);
     });
   });
 

@@ -1,7 +1,13 @@
 import { gzipSync } from "node:zlib";
 import type { HTMLElement } from "node-html-parser";
 import { describe, expect, it } from "vitest";
-import { loadPage, ORIGIN, readDist, readDistBytes } from "./site";
+import {
+  isRunnableScript,
+  loadPage,
+  ORIGIN,
+  readDist,
+  readDistBytes,
+} from "./site";
 
 /** The pages the budgets hold on: one of each kind, and two long posts. */
 const PAGES = [
@@ -19,13 +25,6 @@ const PAGES = [
 const JS_BUDGET = 4096;
 /** Bytes of gzip of the styles that a page loads with it. */
 const CSS_BUDGET = 12288;
-
-/**
- * A script type that the browser runs: none, "module" or a JavaScript MIME
- * type. Any other type, such as JSON-LD, marks a block of data.
- */
-const SCRIPT_TYPE =
-  /^(?:module|(?:text|application)\/(?:x-)?(?:java|ecma)script)?$/i;
 
 /**
  * A module that a module names in an import or export statement, which loads
@@ -65,9 +64,9 @@ function scriptsOf(page: HTMLElement, pagePath: string): Load {
   const load: Load = { files: new Set(), inline: [] };
 
   for (const script of page.querySelectorAll("script")) {
-    const type = script.getAttribute("type")?.trim() ?? "";
-    if (!SCRIPT_TYPE.test(type)) continue;
-    const isModule = type.toLowerCase() === "module";
+    if (!isRunnableScript(script)) continue;
+    const isModule =
+      script.getAttribute("type")?.trim().toLowerCase() === "module";
     const src = script.getAttribute("src");
     if (src === undefined) {
       load.inline.push(script.rawText);

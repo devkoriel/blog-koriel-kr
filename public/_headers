@@ -1,8 +1,41 @@
+# Cloudflare adds these headers to the responses for the paths that match.
+# A header that two blocks set for one path gets both values, so each header
+# is set in one block only.
+
+# The policy for scripts, styles and the rest is in each page's meta element
+# (astro.config.ts). These are the rules a meta element cannot carry.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), microphone=(), payment=(), usb=()
+
+# Built files whose names change with their content.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Images keep their names when they are replaced.
+/images/*
+  Cache-Control: public, max-age=86400
+
+# Files the build writes again whenever a post is published.
+/rss.xml
+  Cache-Control: public, max-age=3600
+
+/sitemap-index.xml
+  Cache-Control: public, max-age=3600
+
+/sitemap-0.xml
+  Cache-Control: public, max-age=3600
+
 /llms.txt
   Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
 
 /ai.txt
   Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
 
 /robots.txt
   Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600

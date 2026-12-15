@@ -82,6 +82,18 @@ export function loadMain(pathname: string): HTMLElement {
 }
 
 /**
+ * A script type that the browser runs: none, "module" or a JavaScript MIME
+ * type. Any other type, such as JSON-LD, marks a block of data.
+ */
+const RUNNABLE_TYPE =
+  /^(?:module|(?:text|application)\/(?:x-)?(?:java|ecma)script)?$/i;
+
+/** Whether the browser runs a script element, rather than keeping it as data. */
+export function isRunnableScript(script: HTMLElement): boolean {
+  return RUNNABLE_TYPE.test(script.getAttribute("type")?.trim() ?? "");
+}
+
+/**
  * The last segment of a link to `/posts/<segment>` on this site, or undefined
  * for any other link. `/posts/2` fits too, so callers check for a known id.
  */

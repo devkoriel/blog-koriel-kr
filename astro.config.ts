@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig, envField } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
@@ -15,6 +17,14 @@ import { absoluteUrl } from "./src/utils/url";
 const SEARCH_CODE = "/src/scripts/search/controller.ts";
 /** The module through which the dialog learns where that code is served. */
 const SEARCH_CODE_ADDRESS = "virtual:search-code";
+
+/**
+ * The theme script, which Layout.astro writes inline as the file reads. Astro
+ * hashes the scripts that it bundles, not this one, so it is added here.
+ */
+const themeInitHash = `sha256-${createHash("sha256")
+  .update(readFileSync(new URL("./src/scripts/theme-init.js", import.meta.url)))
+  .digest("base64")}` as const;
 
 // https://astro.build/config
 export default defineConfig({
@@ -79,6 +89,41 @@ export default defineConfig({
         context: "client",
         optional: true,
       }),
+    },
+  },
+  // Each page carries this policy in a meta element. What a meta element
+  // cannot say, such as frame-ancestors, is in public/_headers.
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data: https:",
+        "font-src 'self'",
+        // The analytics beacon that Cloudflare adds to pages reports here.
+        "connect-src 'self' https://cloudflareinsights.com",
+        "frame-src https://giscus.app",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "object-src 'none'",
+        "manifest-src 'self'",
+        "upgrade-insecure-requests",
+      ],
+      scriptDirective: {
+        resources: [
+          "'self'",
+          // Pagefind searches its index in WebAssembly.
+          "'wasm-unsafe-eval'",
+          "https://giscus.app",
+          "https://static.cloudflareinsights.com",
+        ],
+        hashes: [themeInitHash],
+      },
+      styleDirective: {
+        // Shiki and Astro write style attributes, which no hash can allow.
+        // With 'unsafe-inline' Astro leaves out the style hashes, which would
+        // turn it off. Giscus adds its stylesheet from giscus.app.
+        resources: ["'self'", "'unsafe-inline'", "https://giscus.app"],
+      },
     },
   },
 });
