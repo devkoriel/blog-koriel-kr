@@ -1,0 +1,420 @@
+@plugin "@tailwindcss/typography";
+
+/*
+ * The body of a post and of the about page: everything the Markdown pipeline
+ * writes. The typography plugin spaces ordinary prose. Its colors are mapped
+ * to the tokens here, and what the design fixes comes after it.
+ */
+@layer base {
+  .app-prose {
+    @apply prose;
+
+    --tw-prose-body: var(--color-ink);
+    --tw-prose-headings: var(--color-ink);
+    --tw-prose-lead: var(--color-ink-2);
+    --tw-prose-links: var(--color-accent);
+    --tw-prose-bold: var(--color-ink);
+    --tw-prose-counters: var(--color-muted);
+    --tw-prose-bullets: var(--color-muted);
+    --tw-prose-hr: var(--color-line);
+    --tw-prose-quotes: var(--color-ink-2);
+    --tw-prose-quote-borders: var(--color-line);
+    --tw-prose-captions: var(--color-ink-2);
+    --tw-prose-kbd: var(--color-ink);
+    --tw-prose-code: var(--color-ink);
+    --tw-prose-pre-code: var(--color-ink);
+    --tw-prose-pre-bg: transparent;
+    --tw-prose-th-borders: var(--color-line);
+    --tw-prose-td-borders: var(--color-line);
+
+    /* The page column sets the measure, and the body the size and leading. */
+    max-width: none;
+    font-size: inherit;
+    line-height: inherit;
+
+    /* ===== Headings ===== */
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: var(--text-h2);
+      line-height: 1.3;
+    }
+
+    h3 {
+      font-size: var(--text-h3);
+      line-height: 1.4;
+    }
+
+    h4 {
+      font-size: inherit;
+      line-height: 1.5;
+    }
+
+    /* A heading and the link to it, side by side on one baseline. The space
+       around the heading belongs to the pair. */
+    .heading-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-block: 2.25rem 0.75rem;
+
+      &:has(> h2) {
+        margin-block: 3rem 1rem;
+      }
+
+      &:has(> h4) {
+        margin-block: 1.75rem 0.5rem;
+      }
+
+      > :is(h2, h3, h4) {
+        min-width: 0;
+        margin: 0;
+      }
+    }
+
+    .heading-anchor {
+      display: inline-flex;
+      flex: none;
+      justify-content: center;
+      min-width: 1.5rem;
+      border-radius: 0.25rem;
+      font-family: var(--font-mono);
+      color: var(--color-muted);
+      text-decoration-line: none;
+
+      &:hover {
+        color: var(--color-accent);
+      }
+    }
+
+    /* Where a pointer can hover, the link shows only for the heading under
+       the pointer and for the keyboard. A touch screen always shows it. */
+    @media (hover: hover) {
+      .heading-anchor:not(:focus-visible) {
+        opacity: 0;
+      }
+
+      .heading-wrap:hover .heading-anchor {
+        opacity: 1;
+      }
+    }
+
+    /* ===== Text ===== */
+
+    a {
+      font-weight: inherit;
+      text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.25em;
+
+      &:hover {
+        text-decoration-color: currentColor;
+      }
+    }
+
+    /* Bold has the weight of the titles. The stand-in fonts are fitted to
+       that weight and to plain text, and Geist is not as wide at any other. */
+    strong,
+    b,
+    dt,
+    th {
+      font-weight: 650;
+    }
+
+    :is(h1, h2, h3, h4, h5, h6) strong {
+      font-weight: inherit;
+    }
+
+    /* A raised number keeps the lines of its paragraph evenly spaced. */
+    sup {
+      line-height: 0;
+    }
+
+    blockquote {
+      border-inline-start-width: 3px;
+      font-style: normal;
+      font-weight: inherit;
+
+      p::before,
+      p::after {
+        content: none;
+      }
+    }
+
+    kbd {
+      border: 1px solid var(--color-line);
+      border-bottom-width: 2px;
+      box-shadow: none;
+      font-family: var(--font-mono);
+      font-weight: inherit;
+    }
+
+    /* ===== Images and tables ===== */
+
+    img {
+      margin-inline: auto;
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-box);
+    }
+
+    figcaption {
+      margin-top: 0.75rem;
+      font-size: var(--text-small);
+      line-height: 1.5;
+      text-align: center;
+      text-wrap: balance;
+    }
+
+    /* A table wider than the column scrolls inside its box, not the page. */
+    .table-scroll {
+      margin-block: 1.75rem;
+      overflow-x: auto;
+    }
+
+    table {
+      margin: 0;
+      font-size: var(--text-small);
+    }
+
+    :is(th, td)[align="center"] {
+      text-align: center;
+    }
+
+    :is(th, td)[align="right"] {
+      text-align: end;
+    }
+
+    /* ===== Code ===== */
+
+    :not(pre) > code {
+      border-radius: 0.25rem;
+      background-color: var(--color-surface);
+      padding: 0.125em 0.35em;
+      font-weight: inherit;
+
+      &::before,
+      &::after {
+        content: none;
+      }
+    }
+
+    .code-frame {
+      margin-block: 1.75rem;
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-box);
+      background-color: var(--color-surface);
+    }
+
+    /* The height is fixed, so the copy button can appear without moving
+       anything. */
+    .code-head {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      height: 2.25rem;
+      border-bottom: 1px solid var(--color-line);
+      padding-inline: 1rem 0.375rem;
+      font-family: var(--font-mono);
+      font-size: var(--text-meta);
+      line-height: 1;
+      color: var(--color-muted);
+    }
+
+    .code-file {
+      min-width: 0;
+      overflow: hidden;
+      color: var(--color-ink-2);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .code-copy {
+      margin-inline-start: auto;
+      border-radius: 0.25rem;
+      padding: 0.375rem 0.625rem;
+
+      &:hover {
+        color: var(--color-ink);
+      }
+    }
+
+    pre {
+      margin: 0;
+      border-radius: 0;
+      padding: 0.875rem 1rem;
+      font-size: var(--text-code);
+      line-height: 1.6;
+      tab-size: 4;
+
+      /* The ring stays inside the frame. */
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+
+      /* As wide as its longest line, so the tint of a marked line reaches
+         the far end of a block that scrolls. */
+      code {
+        display: block;
+        width: fit-content;
+        min-width: 100%;
+      }
+    }
+
+    /* Shiki writes the color of both themes into every token. */
+    .astro-code,
+    .astro-code span {
+      color: var(--shiki-light);
+      font-style: var(--shiki-light-font-style);
+      font-weight: var(--shiki-light-font-weight);
+      text-decoration: var(--shiki-light-text-decoration);
+    }
+
+    /* Lines marked in the Markdown: "[!code highlight]", "++" and "--". */
+    .line:is(.highlighted, .diff) {
+      display: inline-block;
+      width: calc(100% + 2rem);
+      margin-inline: -1rem;
+      padding-inline: 1rem;
+    }
+
+    .line.highlighted,
+    .highlighted-word {
+      background-color: var(--color-line);
+    }
+
+    .highlighted-word {
+      border-radius: 0.1875rem;
+      padding: 0.1em 0.2em;
+    }
+
+    .line.diff {
+      &::before {
+        display: inline-block;
+        width: 1rem;
+        margin-inline-start: -1rem;
+        text-align: center;
+      }
+
+      &.add {
+        background-color: color-mix(
+          in srgb,
+          var(--color-green) 10%,
+          transparent
+        );
+
+        &::before {
+          color: var(--color-green);
+          content: "+";
+        }
+      }
+
+      &.remove {
+        background-color: color-mix(in srgb, var(--color-red) 10%, transparent);
+
+        &::before {
+          color: var(--color-red);
+          content: "-";
+        }
+      }
+    }
+
+    /* ===== Callouts ===== */
+
+    .markdown-alert {
+      --callout: var(--color-muted);
+
+      margin-block: 1.75rem;
+      border-inline-start: 3px solid var(--callout);
+      padding-inline-start: 1rem;
+
+      > * {
+        margin-block: 0.5rem;
+      }
+    }
+
+    .markdown-alert-tip {
+      --callout: var(--color-green);
+    }
+
+    .markdown-alert-important {
+      --callout: var(--color-ink);
+    }
+
+    .markdown-alert-warning {
+      --callout: var(--color-yellow);
+    }
+
+    .markdown-alert-caution {
+      --callout: var(--color-red);
+    }
+
+    .markdown-alert-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: var(--text-meta);
+      letter-spacing: 0.08em;
+      color: var(--callout);
+
+      svg {
+        flex: none;
+        fill: currentColor;
+      }
+    }
+
+    /* ===== Footnotes ===== */
+
+    .footnotes {
+      margin-top: 3rem;
+      border-top: 1px solid var(--color-line);
+      padding-top: 1rem;
+      font-size: var(--text-small);
+      color: var(--color-ink-2);
+    }
+
+    #footnote-label {
+      @apply sr-only;
+    }
+
+    /* A little more to hit than one small character. */
+    [data-footnote-ref],
+    [data-footnote-backref] {
+      padding-inline: 0.2em;
+    }
+
+    /* ===== Edges =====
+       These come last: they take the outer margin off whatever block stands
+       in the place, a frame or a callout included. */
+
+    .heading-wrap + *,
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  /* The dark theme, chosen in the page or left to the system: the same two
+     conditions as the color tokens. */
+  :root[data-theme="dark"] .app-prose :is(.astro-code, .astro-code span) {
+    color: var(--shiki-dark);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .app-prose :is(.astro-code, .astro-code span) {
+      color: var(--shiki-dark);
+    }
+  }
+}

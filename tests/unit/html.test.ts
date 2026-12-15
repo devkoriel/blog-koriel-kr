@@ -1,11 +1,47 @@
 import { parse, type HTMLElement } from "node-html-parser";
 import { describe, expect, it } from "vitest";
-import { backslashEscapesIn, danglingFragments, proseOf } from "../html";
+import {
+  backslashEscapesIn,
+  danglingFragments,
+  elementsIn,
+  proseOf,
+  tagOf,
+} from "../html";
 
 /** Parses the way the tests of the build do. */
 function html(source: string): HTMLElement {
   return parse(source, { blockTextElements: { script: true, style: true } });
 }
+
+describe("elementsIn", () => {
+  it("lists the elements directly inside another, in order", () => {
+    const [list] = elementsIn(html("<ul><li>a</li><li>b <b>c</b></li></ul>"));
+
+    expect(elementsIn(list).map(item => item.text)).toEqual(["a", "b c"]);
+  });
+
+  it("leaves out text, comments and the elements further in", () => {
+    const [box] = elementsIn(
+      html("<div> one <p>two <em>three</em></p><!-- four --> five</div>")
+    );
+
+    expect(elementsIn(box).map(tagOf)).toEqual(["p"]);
+  });
+});
+
+describe("tagOf", () => {
+  it("names an element in lower case", () => {
+    const [heading] = elementsIn(html("<H2>Title</H2>"));
+
+    expect(tagOf(heading)).toBe("h2");
+  });
+
+  it("has no name for the root of a parsed page, or for nothing", () => {
+    expect(tagOf(html("<p>One</p>"))).toBeUndefined();
+    expect(tagOf(undefined)).toBeUndefined();
+    expect(tagOf(null)).toBeUndefined();
+  });
+});
 
 describe("proseOf", () => {
   it("returns the text of an element and of the elements inside it", () => {

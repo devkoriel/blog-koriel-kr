@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import "./fallback-fonts.css";
-@import "./typography.css";
+@import "./prose.css";
 
 /*
  * Design tokens. `static` writes every one of them into the page, used by a

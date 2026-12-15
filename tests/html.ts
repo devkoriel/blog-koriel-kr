@@ -6,6 +6,21 @@ const NOT_PROSE = new Set(["pre", "code", "script", "style"]);
 // A backslash before ASCII punctuation: what Markdown reads as an escape.
 const BACKSLASH_ESCAPE = /\\[!-/:-@[-`{-~]/g;
 
+/** The elements directly inside another, without the text between them. */
+export function elementsIn(parent: HTMLElement): HTMLElement[] {
+  return parent.childNodes.filter(node => node instanceof HTMLElement);
+}
+
+/**
+ * The tag of an element in lower case. The root of a parsed page is a node
+ * without a tag, so it has none.
+ */
+export function tagOf(
+  element: HTMLElement | null | undefined
+): string | undefined {
+  return element?.rawTagName?.toLowerCase();
+}
+
 /** The pieces of text a reader sees under an element, with code left out. */
 export function proseOf(root: HTMLElement): string[] {
   return root.childNodes.flatMap(node => {

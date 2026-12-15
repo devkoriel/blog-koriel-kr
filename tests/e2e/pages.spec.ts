@@ -1,8 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
+import { summarize, WCAG_TAGS } from "./axe";
 import { expect, test } from "./fixtures";
-
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 /** One page of every kind the site has. */
 const PAGE_TYPES = [
@@ -23,18 +22,6 @@ const PAGE_TYPES = [
 const MISSING_PAGE = "/no-such-page";
 // Chrome logs the 404 status of the document itself as a console error.
 const NOT_FOUND = /status of 404/;
-
-type AxeViolation = Awaited<
-  ReturnType<AxeBuilder["analyze"]>
->["violations"][number];
-
-/** A violation in one line, with the first elements it was found on. */
-function summarize({ id, help, nodes }: AxeViolation): string {
-  const where = nodes
-    .slice(0, 5)
-    .map(node => `${node.target.join(" ")} (${node.any[0]?.message ?? ""})`);
-  return `${id}: ${help}, ${nodes.length} time(s): ${where.join("; ")}`;
-}
 
 /** Waits for what a page builds after it has loaded. */
 async function settle(page: Page, path: string): Promise<void> {

@@ -2,17 +2,12 @@ import { defineConfig, envField } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
 import { unified } from "@astrojs/markdown-remark";
-import { remarkReadingTime } from "./src/markdown/remark-reading-time";
-import rehypeExternalLinks from "rehype-external-links";
-import rehypeImgSize from "rehype-img-size";
-import { rehypeLazyImages } from "./src/utils/rehype-lazy-images";
-import {
-  transformerNotationDiff,
-  transformerNotationHighlight,
-  transformerNotationWordHighlight,
-} from "@shikijs/transformers";
-import { transformerFileName } from "./src/utils/transformers/fileName";
 import { SITE } from "./src/config";
+import {
+  rehypePlugins,
+  remarkPlugins,
+  shikiConfig,
+} from "./src/markdown/plugins";
 import { absoluteUrl } from "./src/utils/url";
 
 // https://astro.build/config
@@ -35,28 +30,8 @@ export default defineConfig({
   markdown: {
     // Astro 7 runs remark and rehype plugins only through this processor.
     // Shiki is configured beside it, not inside it.
-    processor: unified({
-      remarkPlugins: [remarkReadingTime],
-      rehypePlugins: [
-        [
-          rehypeExternalLinks,
-          { target: "_blank", rel: ["nofollow", "noopener", "noreferrer"] },
-        ],
-        [rehypeImgSize, { dir: "public" }],
-        rehypeLazyImages,
-      ],
-    }),
-    shikiConfig: {
-      // Single dark theme — eliminates unused light-theme CSS custom properties
-      theme: "github-dark-dimmed",
-      wrap: false,
-      transformers: [
-        transformerFileName({ style: "v2", hideDot: false }),
-        transformerNotationHighlight(),
-        transformerNotationWordHighlight(),
-        transformerNotationDiff({ matchAlgorithm: "v3" }),
-      ],
-    },
+    processor: unified({ remarkPlugins, rehypePlugins }),
+    shikiConfig,
   },
   vite: {
     plugins: [tailwindcss()],
