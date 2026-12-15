@@ -1,0 +1,132 @@
+/*
+ * Stand-ins for Geist while the web font is on its way. Each is a font the
+ * system already has, sized so that text takes the room it will take in
+ * Geist and the swap moves nothing.
+ *
+ * One size does not fit. Next to Arial, Geist has a narrower space and wider
+ * lower-case letters, and Korean text is mostly spaces between Hangul words.
+ * So a family is several faces of one local font, split by unicode-range
+ * (the space, a to z, everything else), each with its own size-adjust, in
+ * two weight ranges fitted at 400 and 650, the weights the pages set text
+ * in.
+ *
+ * The sizes are a least-squares fit to the widths the browser gives the
+ * paragraphs and headings of the posts in Geist. ascent-override and
+ * descent-override are Geist's 100.5% and 29.5% divided by the size, so a
+ * line keeps its baseline too. tests/e2e/fonts.spec.ts fails when a stand-in
+ * drifts from Geist.
+ *
+ * "Geist Fallback" is Arial, or a font with Arial's widths, on macOS, iOS,
+ * Windows and Linux. "Geist Fallback Roboto" is for Android, where Roboto is
+ * close enough to Geist that two faces a weight will do.
+ */
+
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Arimo");
+  font-weight: 1 549;
+  unicode-range: U+20, U+A0;
+  size-adjust: 88%;
+  ascent-override: 114.2%;
+  descent-override: 33.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Arimo");
+  font-weight: 1 549;
+  unicode-range: U+61-7A;
+  size-adjust: 104.9%;
+  ascent-override: 95.8%;
+  descent-override: 28.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Arimo");
+  font-weight: 1 549;
+  unicode-range: U+21-60, U+7B-7E, U+A1-FF, U+2010-205E;
+  size-adjust: 96.2%;
+  ascent-override: 104.5%;
+  descent-override: 30.7%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial Bold"), local("Liberation Sans Bold"), local("Arimo Bold");
+  font-weight: 550 1000;
+  unicode-range: U+20, U+A0;
+  size-adjust: 82.5%;
+  ascent-override: 121.8%;
+  descent-override: 35.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial Bold"), local("Liberation Sans Bold"), local("Arimo Bold");
+  font-weight: 550 1000;
+  unicode-range: U+61-7A;
+  size-adjust: 103%;
+  ascent-override: 97.6%;
+  descent-override: 28.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial Bold"), local("Liberation Sans Bold"), local("Arimo Bold");
+  font-weight: 550 1000;
+  unicode-range: U+21-60, U+7B-7E, U+A1-FF, U+2010-205E;
+  size-adjust: 99.8%;
+  ascent-override: 100.7%;
+  descent-override: 29.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Geist Fallback Roboto";
+  src: local("Roboto");
+  font-weight: 1 549;
+  unicode-range: U+20, U+A0;
+  size-adjust: 99.5%;
+  ascent-override: 101%;
+  descent-override: 29.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Geist Fallback Roboto";
+  src: local("Roboto");
+  font-weight: 1 549;
+  unicode-range: U+21-7E, U+A1-FF, U+2010-205E;
+  size-adjust: 102.7%;
+  ascent-override: 97.9%;
+  descent-override: 28.7%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Geist Fallback Roboto";
+  src: local("Roboto Bold"), local("Roboto");
+  font-weight: 550 1000;
+  unicode-range: U+20, U+A0;
+  size-adjust: 89.6%;
+  ascent-override: 112.2%;
+  descent-override: 32.9%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Geist Fallback Roboto";
+  src: local("Roboto Bold"), local("Roboto");
+  font-weight: 550 1000;
+  unicode-range: U+21-7E, U+A1-FF, U+2010-205E;
+  size-adjust: 108.2%;
+  ascent-override: 92.9%;
+  descent-override: 27.3%;
+  line-gap-override: 0%;
+}
