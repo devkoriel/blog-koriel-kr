@@ -1,64 +1,56 @@
 ---
 import { render, type CollectionEntry } from "astro:content";
-import Layout from "@/layouts/Layout.astro";
-import Tag from "@/components/Tag.astro";
-import Datetime from "@/components/Datetime.astro";
 import EditPost from "@/components/EditPost.astro";
-import ShareLinks from "@/components/ShareLinks.astro";
 import Giscus from "@/components/Giscus.astro";
-import { readingMinutesOf } from "@/markdown/remark-reading-time";
-import { tagSlug } from "@/utils/tags";
-import { postPath } from "@/utils/url";
-import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
-import IconChevronRight from "@/assets/icons/IconChevronRight.svg";
+import PostHeader from "@/components/PostHeader.astro";
+import PostNav from "@/components/PostNav.astro";
+import ReadingProgress from "@/components/ReadingProgress.astro";
+import RelatedPosts from "@/components/RelatedPosts.astro";
+import ShareLinks from "@/components/ShareLinks.astro";
+import Toc from "@/components/Toc.astro";
 import { SITE } from "@/config";
+import Layout from "@/layouts/Layout.astro";
+import { readingMinutesOf } from "@/markdown/remark-reading-time";
+import { leadImage } from "@/utils/lead-image";
+import { getAdjacentPosts } from "@/utils/posts";
+import { withReadingMinutes } from "@/utils/reading";
+import { getRelatedPosts } from "@/utils/related";
+import { buildToc } from "@/utils/toc";
+import { absoluteUrl, postPath } from "@/utils/url";
 
-type Props = {
+interface Props {
   post: CollectionEntry<"blog">;
+  /** Every post the site shows, newest first. */
   posts: CollectionEntry<"blog">[];
-};
+}
 
 const { post, posts } = Astro.props;
-
 const {
   title,
   author,
   description,
-  ogImage: initOgImage,
+  ogImage: ownOgImage,
   canonicalURL,
   pubDatetime,
   modDatetime,
-  timezone,
   tags,
-  hideEditPost,
+  lang,
 } = post.data;
 
-const { Content, remarkPluginFrontmatter } = await render(post);
-const readingMinutes = readingMinutesOf(remarkPluginFrontmatter);
+const { Content, headings, remarkPluginFrontmatter } = await render(post);
+const minutes = readingMinutesOf(remarkPluginFrontmatter);
+const sections = buildToc(headings);
+const { older, newer } = getAdjacentPosts(posts, post.id);
+const related = await withReadingMinutes(getRelatedPosts(post, posts));
 
-// Extract first image from markdown for LCP preloading, only if it appears
-// near the top of the content (within first 100 chars after frontmatter)
-const bodyStart = post.body?.slice(0, 100) ?? "";
-const firstImageMatch = bodyStart.match(/!\[.*?\]\((\/[^\s)]+)\)/);
-const lcpImage = firstImageMatch?.[1];
-
-let ogImageUrl: string | undefined;
-
-// Determine OG image source
-if (typeof initOgImage === "string") {
-  ogImageUrl = initOgImage; // Remote OG image (absolute URL)
-} else if (initOgImage?.src) {
-  ogImageUrl = initOgImage.src; // Local asset
-}
-
-// Use dynamic OG image if enabled and no remote|local ogImage
-if (!ogImageUrl && SITE.dynamicOgImage) {
-  ogImageUrl = `${postPath(post.id)}/index.png`;
-}
-
-// Resolve OG image URL (or fallback to SITE.ogImage / default `og.png`)
-const ogImage = ogImageUrl
-  ? new URL(ogImageUrl, Astro.url.origin).href
+// The card of the post: the image its frontmatter names, a remote address or
+// a local file, or else the one that is generated for it.
+const ownImage = typeof ownOgImage === "string" ? ownOgImage : ownOgImage?.src;
+const ogImagePath =
+  ownImage ||
+  (SITE.dynamicOgImage ? `${postPath(post.id)}/index.png` : undefined);
+const ogImage = ogImagePath
+  ? new URL(ogImagePath, Astro.url.origin).href
   : undefined;
 
 const layoutProps = {
@@ -69,164 +61,59 @@ const layoutProps = {
   modDatetime,
   canonicalURL,
   ogImage,
-  lang: post.data.lang,
+  lang,
   tags,
-  lcpImage,
+  lcpImage: leadImage(post.body ?? ""),
 };
 
-/* ========== Prev/Next Posts ========== */
-
-const allPosts = posts.map(({ data: { title }, id }) => ({ id, title }));
-
-const currentPostIndex = allPosts.findIndex(a => a.id === post.id);
-
-const prevPost =
-  currentPostIndex !== allPosts.length - 1
-    ? allPosts[currentPostIndex + 1]
-    : null;
-const nextPost = currentPostIndex !== 0 ? allPosts[currentPostIndex - 1] : null;
+const firstTag = tags.at(0);
 ---
 
 <Layout {...layoutProps}>
-  <div class="mt-8 pb-12" data-pagefind-body>
-    <h1
-      style={`view-transition-name: post-${post.id}`}
-      class="inline-block text-2xl font-bold text-accent sm:text-3xl"
+  {/* A search reads the article and nothing else on the page, and knows the
+      post by its first tag. */}
+  <article
+    data-pagefind-body
+    data-pagefind-meta={firstTag && `tag:${firstTag}`}
+  >
+    <ReadingProgress />
+    <PostHeader post={post} minutes={minutes} />
+    {/* Positioned, for the table of contents that hangs in the margin. */}
+    <div class="relative">
+      <Toc sections={sections} lang={lang} />
+      <div class="app-prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+
+  <div class="mb-12">
+    {/* A copy button says here how the copy went, for a screen reader. */}
+    <p id="copy-status" class="sr-only" aria-live="polite" lang="en"></p>
+    <PostNav older={older} newer={newer} />
+    <RelatedPosts posts={related} />
+    <div
+      lang="en"
+      class="mt-10 flex flex-wrap items-baseline justify-between gap-x-6 border-t pt-3 font-mono text-meta text-muted"
     >
-      {title}
-    </h1>
-    <div class="my-2 flex items-center gap-2">
-      <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
-      <span aria-hidden="true" class="opacity-80">
-        |
-      </span>
-      <span class="text-sm opacity-80 sm:text-base">
-        {readingMinutes} min read
-      </span>
-      <span
-        aria-hidden="true"
-        class:list={[
-          "max-sm:hidden",
-          { hidden: !SITE.editPost.enabled || hideEditPost },
-        ]}
-      >
-        |
-      </span>
-      <EditPost {hideEditPost} {post} class="max-sm:hidden" />
+      <ShareLinks url={absoluteUrl(postPath(post.id))} />
+      <EditPost post={post} />
     </div>
-    <article id="article" class="app-prose mt-8 w-full max-w-none">
-      <Content />
-    </article>
-
-    <hr class="my-8 border-dashed" />
-
-    <EditPost class="sm:hidden" {hideEditPost} {post} />
-
-    <ul class="mt-4 mb-8 flex flex-wrap gap-4 sm:my-8">
-      {tags.map(tag => (
-        <Tag tag={tagSlug(tag)} tagName={tag} size="sm" />
-      ))}
-    </ul>
-
-    <ShareLinks />
-
     <Giscus />
-
-    <hr class="my-6 border-dashed" />
-
-    <!-- Previous/Next Post Buttons -->
-    <div data-pagefind-ignore class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-      {prevPost && (
-        <a
-          href={postPath(prevPost.id)}
-          class="flex w-full gap-1 hover:opacity-75"
-        >
-          <IconChevronLeft class="inline-block flex-none rtl:rotate-180" />
-          <div>
-            <span>Previous Post</span>
-            <div class="text-sm text-accent">{prevPost.title}</div>
-          </div>
-        </a>
-      )}
-      {nextPost && (
-        <a
-          href={postPath(nextPost.id)}
-          class="flex w-full justify-end gap-1 text-end hover:opacity-75 sm:col-start-2"
-        >
-          <div>
-            <span>Next Post</span>
-            <div class="text-sm text-accent">{nextPost.title}</div>
-          </div>
-          <IconChevronRight class="inline-block flex-none rtl:rotate-180" />
-        </a>
-      )}
-    </div>
   </div>
 </Layout>
 
-<script is:inline>
-  /** Create a progress indicator
-   *  at the top */
-  function createProgressBar() {
-    // Create the main container div
-    const progressContainer = document.createElement("div");
-    progressContainer.className =
-      "progress-container fixed top-0 z-10 h-1 w-full bg-background";
+<script>
+  import { initCopyButtons, initToc } from "@/scripts/post";
 
-    // Create the progress bar div
-    const progressBar = document.createElement("div");
-    progressBar.className = "progress-bar h-1 w-0 bg-accent";
-    progressBar.id = "myBar";
-
-    // Append the progress bar to the progress container
-    progressContainer.appendChild(progressBar);
-
-    // Append the progress container to the document body or any other desired parent element
-    document.body.appendChild(progressContainer);
-  }
-  createProgressBar();
-
-  /** Update the progress bar
-   *  when user scrolls */
-  function updateScrollProgress() {
-    document.addEventListener("scroll", () => {
-      const winScroll =
-        document.body.scrollTop || document.documentElement.scrollTop;
-      const height =
-        document.documentElement.scrollHeight -
-        document.documentElement.clientHeight;
-      const scrolled = (winScroll / height) * 100;
-      if (document) {
-        const myBar = document.getElementById("myBar");
-        if (myBar) {
-          myBar.style.width = scrolled + "%";
-        }
-      }
-    });
-  }
-  updateScrollProgress();
-
-  /** Shows the copy button of every code block and makes it copy the code. */
-  function initCopyButtons() {
-    const label = "Copy";
-
-    for (const button of document.querySelectorAll(".code-copy")) {
-      const code = button.closest(".code-frame")?.querySelector("pre code");
-      if (!code) continue;
-
-      button.hidden = false;
-      button.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(code.textContent ?? "");
-          button.textContent = "Copied";
-        } catch {
-          button.textContent = "Copy failed";
-        }
-        setTimeout(() => {
-          button.textContent = label;
-        }, 2000);
-      });
-    }
-  }
-  initCopyButtons();
+  initCopyButtons(document);
+  initToc();
 </script>
+
+<style>
+  /* How far the article has come up through the window. The reading
+     progress bar runs on this. */
+  article {
+    view-timeline: --article block;
+  }
+</style>

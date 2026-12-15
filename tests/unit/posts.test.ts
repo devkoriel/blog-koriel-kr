@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  getAdjacentPosts,
   getFeaturedPosts,
   groupByMonth,
   groupByYear,
@@ -153,6 +154,40 @@ describe("groupByMonth", () => {
       [11, ["b"]],
       [2, ["a", "c"]],
     ]);
+  });
+});
+
+describe("getAdjacentPosts", () => {
+  // Newest first, as every list of the site is.
+  const sorted = [
+    p("newest", "2026-01-01"),
+    p("middle", "2022-01-01"),
+    p("oldest", "2016-01-01"),
+  ];
+
+  it("gives a post the one before it as newer and the one after it as older", () => {
+    const { older, newer } = getAdjacentPosts(sorted, "middle");
+
+    expect(older?.id).toBe("oldest");
+    expect(newer?.id).toBe("newest");
+  });
+
+  it("gives the newest post only an older one", () => {
+    expect(getAdjacentPosts(sorted, "newest")).toEqual({ older: sorted[1] });
+  });
+
+  it("gives the oldest post only a newer one", () => {
+    expect(getAdjacentPosts(sorted, "oldest")).toEqual({ newer: sorted[1] });
+  });
+
+  it("gives the only post of a list no neighbours", () => {
+    expect(getAdjacentPosts([sorted[0]], "newest")).toEqual({});
+  });
+
+  // A post dated in the future has a page, and no list holds it yet.
+  it("gives a post that the list does not hold no neighbours", () => {
+    expect(getAdjacentPosts(sorted, "not-listed")).toEqual({});
+    expect(getAdjacentPosts([], "not-listed")).toEqual({});
   });
 });
 

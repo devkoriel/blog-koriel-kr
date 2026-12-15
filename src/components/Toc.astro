@@ -1,0 +1,66 @@
+---
+import TocList from "@/components/TocList.astro";
+import type { TocSection } from "@/utils/toc";
+
+interface Props {
+  /** The sections of the post. With none, there is no table. */
+  sections: TocSection[];
+  /** The language of the post, for its headings. */
+  lang: string;
+}
+
+const { sections, lang } = Astro.props;
+
+const TITLE = "On this page";
+const titleClass = "font-mono text-meta tracking-[0.08em] text-muted uppercase";
+---
+
+{/* The table comes twice, and the width of the window shows one of them:
+    folded above the text, or in the margin beside it where there is room.
+    It repeats the headings, so a search leaves both out. The parent has to
+    be positioned: the margin table hangs from its edge. */}
+{sections.length > 0 && (
+  <>
+    <nav
+      aria-label={TITLE}
+      lang="en"
+      data-toc
+      data-pagefind-ignore
+      class="mb-10 rounded-box border xl:hidden"
+    >
+      <details>
+        <summary class:list={[titleClass, "px-4 py-3 hover:text-ink"]}>
+          {TITLE}
+        </summary>
+        <div class="border-t p-2">
+          <TocList sections={sections} lang={lang} />
+        </div>
+      </details>
+    </nav>
+    <aside
+      data-pagefind-ignore
+      class="toc-margin absolute inset-y-0 start-full ms-8 hidden xl:block"
+    >
+      <nav
+        aria-label={TITLE}
+        lang="en"
+        data-toc
+        class="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto"
+      >
+        {/* The name of the nav already says this to a screen reader. */}
+        <p aria-hidden="true" class:list={[titleClass, "mb-2 ps-3.5"]}>
+          {TITLE}
+        </p>
+        <TocList sections={sections} lang={lang} />
+      </nav>
+    </aside>
+  </>
+)}
+
+<style>
+  /* What the window leaves beside the centered text column, less the gap to
+     the text and a gutter at the edge of the window. */
+  .toc-margin {
+    width: min(18rem, calc((100vw - var(--container-measure)) / 2 - 3rem));
+  }
+</style>

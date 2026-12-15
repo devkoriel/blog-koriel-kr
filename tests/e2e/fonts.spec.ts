@@ -199,48 +199,41 @@ for (const stack of STACKS) {
   });
 }
 
-interface WeightCase {
-  path: string;
-  /** The part of the page to read. */
-  scope: string;
-}
-
 /**
  * A stand-in is fitted at two weights, and Geist is a little narrower or
  * wider at any other, so text in another weight moves when the web font
- * comes in. A post is read inside its text only: the old layout around it
- * still sets the title and the row above it in other weights.
+ * comes in. Each page is read whole.
  */
-const WEIGHT_CASES: WeightCase[] = [
-  { path: "/", scope: "body" },
-  { path: "/posts", scope: "body" },
-  { path: "/tags", scope: "body" },
-  { path: "/archives", scope: "body" },
-  { path: "/about", scope: "body" },
+const WEIGHT_PATHS = [
+  "/",
+  "/posts",
+  "/tags",
+  "/archives",
+  "/about",
   // Bold text and a table.
-  { path: "/posts/how-i-use-claude-code", scope: ".app-prose" },
+  "/posts/how-i-use-claude-code",
   // A table with a head.
-  { path: "/posts/udp-tcp-communication-example", scope: ".app-prose" },
+  "/posts/udp-tcp-communication-example",
   // Footnotes, quotes and italics.
-  { path: "/posts/where-vim-came-from", scope: ".app-prose" },
-  // Bold text in lists.
-  { path: "/posts/synology-nas-teslamate-guide", scope: ".app-prose" },
+  "/posts/where-vim-came-from",
+  // Bold text in lists, and an update under the title.
+  "/posts/synology-nas-teslamate-guide",
 ];
 
-for (const { path, scope } of WEIGHT_CASES) {
+for (const path of WEIGHT_PATHS) {
   test(`${path} sets Geist only in the weights its stand-ins are fitted to`, async ({
     page,
   }) => {
     await page.goto(path);
 
     const report = await page.evaluate(
-      ({ scope, webFont, weights }) => {
-        const root = document.querySelector(scope);
-        if (!root) return { read: 0, others: [`no ${scope} on the page`] };
-
+      ({ webFont, weights }) => {
         let read = 0;
         const others = new Map<string, number>();
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const walker = document.createTreeWalker(
+          document.body,
+          NodeFilter.SHOW_TEXT
+        );
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
           const parent = node.parentElement;
           const length = node.textContent?.trim().length ?? 0;
@@ -261,7 +254,7 @@ for (const { path, scope } of WEIGHT_CASES) {
           ),
         };
       },
-      { scope, webFont: "Geist Variable", weights: WEIGHTS }
+      { webFont: "Geist Variable", weights: WEIGHTS }
     );
 
     expect(report.read, "characters read").toBeGreaterThan(0);

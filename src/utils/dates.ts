@@ -48,6 +48,21 @@ export function formatMonthDay(date: Date, timeZone: string): string {
   return `${twoDigits(month)}-${twoDigits(day)}`;
 }
 
+/**
+ * A date written next to an earlier one: `MM-DD` when both fall in the same
+ * year in the time zone, since the earlier date already names it, and
+ * `YYYY-MM-DD` otherwise.
+ */
+export function formatDateAfter(
+  date: Date,
+  earlier: Date,
+  timeZone: string
+): string {
+  const sameYear =
+    datePartsIn(date, timeZone).year === datePartsIn(earlier, timeZone).year;
+  return sameYear ? formatMonthDay(date, timeZone) : formatDate(date, timeZone);
+}
+
 /** The English name of a month from 1 to 12. */
 export function monthName(month: number): string {
   const name = MONTH_NAMES[month - 1];

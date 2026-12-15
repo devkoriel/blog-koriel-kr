@@ -1,24 +1,39 @@
 ---
 import { SHARE_LINKS } from "@/constants";
-import LinkButton from "./LinkButton.astro";
 
-const URL = Astro.url;
+interface Props {
+  /** The canonical address of the page to share. */
+  url: string;
+}
+
+const address = encodeURIComponent(Astro.props.url);
+
+/** Whether a link opens a mail program, and not a page of another site. */
+const isMail = (href: string): boolean => href.startsWith("mailto:");
 ---
 
-{SHARE_LINKS.length > 0 && (
-  <div class="flex flex-none flex-col items-center justify-center gap-1 md:items-start">
-    <span class="italic">Share this post on:</span>
-    <div class="text-center">
-      {SHARE_LINKS.map(social => (
-        <LinkButton
-          href={`${social.href + URL}`}
-          class="scale-90 p-2 hover:rotate-6 sm:p-1"
-          title={social.linkTitle}
+{/* Reads "Share X Telegram ...". A screen reader that jumps from link to
+    link hears "Share on X", since it may not hear the label. */}
+<div class="flex flex-wrap items-baseline gap-x-4">
+  <p id="share-title" class="py-1">
+    Share
+  </p>
+  <ul aria-labelledby="share-title" class="flex flex-wrap gap-x-4">
+    {SHARE_LINKS.map(({ name, href }) => (
+      <li>
+        <a
+          href={`${href}${address}`}
+          class="inline-block py-1 text-ink-2 underline-offset-[0.25em] hover:text-ink hover:underline"
+          {...(isMail(href)
+            ? {}
+            : { target: "_blank", rel: "noopener noreferrer" })}
         >
-          <social.icon class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110" />
-          <span class="sr-only">{social.linkTitle}</span>
-        </LinkButton>
-      ))}
-    </div>
-  </div>
-)}
+          <span class="sr-only">
+            {isMail(href) ? "Share by " : "Share on "}
+          </span>
+          {name}
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>

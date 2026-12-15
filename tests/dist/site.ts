@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
 import { parse, type HTMLElement } from "node-html-parser";
 
 /**
@@ -166,4 +167,31 @@ export function imageAddresses(): string[] {
       address !== undefined && /^\/(?!\/)/.test(address)
   );
   return [...new Set(own)].sort();
+}
+
+/** What the search index holds for one page. */
+export interface IndexedPage {
+  /** The path that a search result links to. */
+  url: string;
+  /** The text that a search runs over. */
+  content: string;
+  /** What a result can show beside that text, such as the title. */
+  meta: Record<string, string>;
+}
+
+/** The marker that Pagefind writes at the start of every file it packs. */
+const PAGEFIND_MARKER = "pagefind_dcd";
+
+/** Every page in the search index, as Pagefind stored it. */
+export function indexedPages(): IndexedPage[] {
+  assertBuilt();
+  const dir = path.join(DIST, "pagefind", "fragment");
+  return readdirSync(dir).map(name => {
+    const packed = gunzipSync(readFileSync(path.join(dir, name)));
+    const text = packed.toString("utf8");
+    if (!text.startsWith(PAGEFIND_MARKER)) {
+      throw new Error(`${name} is not a page of a Pagefind index.`);
+    }
+    return JSON.parse(text.slice(PAGEFIND_MARKER.length)) as IndexedPage;
+  });
 }

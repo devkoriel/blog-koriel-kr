@@ -57,6 +57,30 @@ export function getFeaturedPosts<T extends PostLike>(
   );
 }
 
+/** The posts on either side of one post in a list. */
+export interface AdjacentPosts<T> {
+  /** The next post back in time. */
+  older?: T;
+  /** The next post forward in time. */
+  newer?: T;
+}
+
+/**
+ * The neighbours of the post with this id in a list that runs newest first.
+ * A post that the list does not hold has none.
+ */
+export function getAdjacentPosts<T extends PostLike>(
+  sorted: readonly T[],
+  id: string
+): AdjacentPosts<T> {
+  const index = sorted.findIndex(post => post.id === id);
+  if (index < 0) return {};
+
+  const older = sorted[index + 1];
+  const newer = sorted[index - 1];
+  return { ...(older && { older }), ...(newer && { newer }) };
+}
+
 /**
  * True when a post changed at least a day after it was published. A fix made
  * within hours of publishing is not worth an "updated" label.

@@ -154,11 +154,12 @@ test.describe("focus is visible on every control", () => {
     await expect(page).toHaveURL(/#main$/);
 
     await page.keyboard.press("Tab");
+    // The header of the site. A post has one of its own around its title.
     const landed = await page.evaluate(() => ({
       inMain: document.activeElement?.closest("main") !== null,
-      inHeader: document.activeElement?.closest("header") !== null,
+      inSiteHeader: document.activeElement?.closest("body > header") !== null,
     }));
-    expect(landed).toEqual({ inMain: true, inHeader: false });
+    expect(landed).toEqual({ inMain: true, inSiteHeader: false });
   });
 });
 

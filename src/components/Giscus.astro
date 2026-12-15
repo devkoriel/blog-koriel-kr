@@ -1,80 +1,50 @@
 ---
+import RuleHeading from "@/components/RuleHeading.astro";
+import { SITE } from "@/config";
+
+/**
+ * The settings of Giscus. A thread belongs to a repository, a category and
+ * the path of its page, so another value here hides every comment so far.
+ * The theme is not among them: the script sets it when the comments load.
+ */
+const settings = {
+  "data-repo": "devkoriel/blog-koriel-kr",
+  "data-repo-id": "R_kgDORVH_1w",
+  "data-category": "General",
+  "data-category-id": "DIC_kwDORVH_184C247J",
+  "data-mapping": "pathname",
+  "data-strict": "0",
+  "data-reactions-enabled": "1",
+  "data-emit-metadata": "0",
+  "data-input-position": "top",
+  "data-lang": "en",
+};
 ---
 
-<section class="giscus-wrapper mt-8">
-  <div class="giscus"></div>
+<section id="comments" lang="en" aria-labelledby="comments-title" class="mt-14">
+  <RuleHeading id="comments-title">Comments</RuleHeading>
+  {/* The room is kept before the comments load, so the page under them
+      moves as little as it can. Giscus puts its frame in place of the line
+      below, which stays where scripts are off or cannot reach Giscus. It
+      also puts the id of the box on the address that a reader comes back to
+      after signing in, so the page opens here and the comments load. */}
+  <div id="discussion" class="giscus mt-6 min-h-80" {...settings}>
+    <p class="text-small text-muted">
+      Comments are kept in{" "}
+      <a
+        href={`${SITE.repo}/discussions`}
+        class="text-ink-2 underline underline-offset-[0.25em] hover:text-ink"
+      >
+        GitHub Discussions
+      </a>{" "}
+      and load here when JavaScript is on.
+    </p>
+  </div>
 </section>
 
-<script is:inline>
-  (function () {
-    const container = document.querySelector(".giscus");
-    if (!container) return;
+<script>
+  import { mountGiscus } from "@/scripts/giscus";
 
-    // Already loaded (e.g. bfcache restore)
-    if (container.querySelector("iframe.giscus-frame")) return;
-
-    container.innerHTML = "";
-
-    function loadGiscus() {
-      const theme =
-        document.documentElement.getAttribute("data-theme") === "dark"
-          ? "dark"
-          : "light";
-
-      const s = document.createElement("script");
-      s.src = "https://giscus.app/client.js";
-      s.setAttribute("data-repo", "devkoriel/blog-koriel-kr");
-      s.setAttribute("data-repo-id", "R_kgDORVH_1w");
-      s.setAttribute("data-category", "General");
-      s.setAttribute("data-category-id", "DIC_kwDORVH_184C247J");
-      s.setAttribute("data-mapping", "pathname");
-      s.setAttribute("data-strict", "0");
-      s.setAttribute("data-reactions-enabled", "1");
-      s.setAttribute("data-emit-metadata", "0");
-      s.setAttribute("data-input-position", "top");
-      s.setAttribute("data-theme", theme);
-      s.setAttribute("data-lang", "en");
-      s.crossOrigin = "anonymous";
-      s.async = true;
-      container.appendChild(s);
-    }
-
-    // Lazy-load: only fetch Giscus when user scrolls near the comments section
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(
-        function (entries) {
-          if (entries[0].isIntersecting) {
-            observer.disconnect();
-            loadGiscus();
-          }
-        },
-        { rootMargin: "200px" }
-      );
-      observer.observe(container);
-    } else {
-      loadGiscus();
-    }
-  })();
-
-  // Theme sync observer — register once globally
-  if (!window._giscusObs) {
-    window._giscusObs = new MutationObserver(function () {
-      const theme = document.documentElement.getAttribute("data-theme");
-      const frame = document.querySelector("iframe.giscus-frame");
-      if (frame) {
-        frame.contentWindow.postMessage(
-          {
-            giscus: {
-              setConfig: { theme: theme === "dark" ? "dark" : "light" },
-            },
-          },
-          "https://giscus.app"
-        );
-      }
-    });
-    window._giscusObs.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
-  }
+  const container = document.querySelector<HTMLElement>("#comments .giscus");
+  if (container) mountGiscus(container);
 </script>

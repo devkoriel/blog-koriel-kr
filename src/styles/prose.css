@@ -241,6 +241,11 @@
       margin-inline-start: auto;
       border-radius: 0.25rem;
       padding: 0.375rem 0.625rem;
+      /* Room for the longest label, "Copy failed", in this monospaced font,
+         so the button keeps its size when a copy changes what it says. The
+         pixel covers the rounding of the width of the text. */
+      min-inline-size: calc(11ch + 1.25rem + 1px);
+      text-align: end;
 
       &:hover {
         color: var(--color-ink);

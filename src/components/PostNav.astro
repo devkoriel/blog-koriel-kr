@@ -1,0 +1,57 @@
+---
+import type { CollectionEntry } from "astro:content";
+import IconArrowLeft from "@/assets/icons/IconArrowLeft.svg";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import { postPath } from "@/utils/url";
+
+interface Props {
+  /** The post published before this one. */
+  older?: CollectionEntry<"blog">;
+  /** The post published after this one. */
+  newer?: CollectionEntry<"blog">;
+}
+
+const { older, newer } = Astro.props;
+
+const labelClass =
+  "flex items-center gap-1.5 font-mono text-meta text-muted group-hover:text-ink";
+const titleClass =
+  "mt-1 block text-ink-2 underline-offset-[0.25em] group-hover:text-ink group-hover:underline";
+---
+
+{/* The titles carry no view-transition-name: a related post below may be
+    the same post, and a name used twice stops the transition. */}
+{(older || newer) && (
+  <nav
+    lang="en"
+    aria-label="More posts"
+    class="mt-16 grid gap-6 border-t pt-6 sm:grid-cols-2"
+  >
+    {older && (
+      <a href={postPath(older.id)} rel="prev" class="group block">
+        <span class={labelClass}>
+          <IconArrowLeft aria-hidden="true" class="size-4" />
+          Previous
+        </span>
+        <span lang={older.data.lang} class={titleClass}>
+          {older.data.title}
+        </span>
+      </a>
+    )}
+    {newer && (
+      <a
+        href={postPath(newer.id)}
+        rel="next"
+        class="group block sm:col-start-2 sm:text-end"
+      >
+        <span class:list={[labelClass, "sm:justify-end"]}>
+          Next
+          <IconArrowRight aria-hidden="true" class="size-4" />
+        </span>
+        <span lang={newer.data.lang} class={titleClass}>
+          {newer.data.title}
+        </span>
+      </a>
+    )}
+  </nav>
+)}

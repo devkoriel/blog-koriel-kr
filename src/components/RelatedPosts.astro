@@ -1,0 +1,29 @@
+---
+import PostRow from "@/components/PostRow.astro";
+import RuleHeading from "@/components/RuleHeading.astro";
+import type { TimedPost } from "@/utils/reading";
+
+interface Props {
+  /** The posts to list, the closest first, each with its reading time. */
+  posts: TimedPost[];
+}
+
+const { posts } = Astro.props;
+---
+
+{posts.length > 0 && (
+  <section lang="en" aria-labelledby="related-title" class="mt-14">
+    <RuleHeading id="related-title">Related posts</RuleHeading>
+    <ul class="mt-3">
+      {posts.map(({ post, minutes }) => (
+        <PostRow
+          post={post}
+          minutes={minutes}
+          dateStyle="full"
+          showDescription={false}
+          heading="h3"
+        />
+      ))}
+    </ul>
+  </section>
+)}

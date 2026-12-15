@@ -1,0 +1,45 @@
+{/* A bar along the top of the window that fills as the article is read. It
+    has to sit inside the element that names the `--article` timeline. */}
+<div class="reading-progress" aria-hidden="true"></div>
+
+<style>
+  /* A browser without scroll-driven animations shows no bar. */
+  .reading-progress {
+    display: none;
+  }
+
+  /* The bar is empty until the top of the article goes up past the top of
+     the window, and full once its last line is on the screen, whatever
+     follows the article. A short post opens with an empty bar too, though
+     most of it shows. It moves only as the reader scrolls, so it stays for
+     a reader who asked for less motion. */
+  @supports (animation-timeline: --article) and (animation-range: contain) {
+    .reading-progress {
+      display: block;
+      position: fixed;
+      inset-block-start: 0;
+      inset-inline: 0;
+      z-index: 40;
+      height: 2px;
+      background-color: var(--color-accent);
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+      /* One property each, and not the `animation` shorthand. The minifier
+         folds a timeline into the shorthand, where Chrome does not take
+         it, and the bar stays empty. Firefox applies an animation only
+         when it has a duration, of any length. */
+      animation-name: reading-progress;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --article;
+      animation-range: contain;
+    }
+  }
+
+  @keyframes reading-progress {
+    to {
+      transform: scaleX(1);
+    }
+  }
+</style>

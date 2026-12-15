@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   datePartsIn,
   formatDate,
+  formatDateAfter,
   formatMonthDay,
   monthName,
 } from "@/utils/dates";
@@ -32,6 +33,34 @@ describe("formatMonthDay", () => {
   it("gives the month and the day in the time zone", () => {
     expect(formatMonthDay(LATE_ON_THE_21ST_UTC, SEOUL)).toBe("02-22");
     expect(formatMonthDay(LATE_ON_THE_21ST_UTC, "UTC")).toBe("02-21");
+  });
+});
+
+describe("formatDateAfter", () => {
+  const published = new Date("2024-10-09T04:38:09Z");
+
+  it("leaves out the year that the earlier date already names", () => {
+    const sameYear = new Date("2024-10-23T13:51:25Z");
+
+    expect(formatDateAfter(sameYear, published, SEOUL)).toBe("10-23");
+  });
+
+  it("writes the full date in another year", () => {
+    const yearsLater = new Date("2026-01-05T00:00:00Z");
+
+    expect(formatDateAfter(yearsLater, published, SEOUL)).toBe("2026-01-05");
+  });
+
+  // 16:00 UTC on 31 December is already 1 January in Seoul.
+  it("compares the years in the time zone", () => {
+    const newYearInSeoul = new Date("2024-12-31T16:00:00Z");
+    const march = new Date("2025-03-01T03:00:00Z");
+    const december = new Date("2024-12-30T03:00:00Z");
+
+    expect(formatDateAfter(march, newYearInSeoul, SEOUL)).toBe("03-01");
+    expect(formatDateAfter(march, newYearInSeoul, "UTC")).toBe("2025-03-01");
+    expect(formatDateAfter(newYearInSeoul, december, SEOUL)).toBe("2025-01-01");
+    expect(formatDateAfter(newYearInSeoul, december, "UTC")).toBe("12-31");
   });
 });
 
