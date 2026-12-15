@@ -218,6 +218,8 @@ const WEIGHT_PATHS = [
   "/posts/where-vim-came-from",
   // Bold text in lists, and an update under the title.
   "/posts/synology-nas-teslamate-guide",
+  // The titles and the words of search results.
+  "/search?q=vim",
 ];
 
 for (const path of WEIGHT_PATHS) {
@@ -225,6 +227,9 @@ for (const path of WEIGHT_PATHS) {
     page,
   }) => {
     await page.goto(path);
+    if (path.startsWith("/search")) {
+      await page.locator('main [role="option"]').first().waitFor();
+    }
 
     const report = await page.evaluate(
       ({ webFont, weights }) => {

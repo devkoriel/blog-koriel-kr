@@ -67,15 +67,17 @@ const layoutProps = {
 };
 
 const firstTag = tags.at(0);
+// A search result shows the first tag, and marks its words with the
+// language of the post. Pagefind reads the language from the article's lang
+// attribute, and takes an inline key:value only at the end of the list.
+const searchMeta = ["lang[lang]", firstTag && `tag:${firstTag}`]
+  .filter(Boolean)
+  .join(", ");
 ---
 
 <Layout {...layoutProps}>
-  {/* A search reads the article and nothing else on the page, and knows the
-      post by its first tag. */}
-  <article
-    data-pagefind-body
-    data-pagefind-meta={firstTag && `tag:${firstTag}`}
-  >
+  {/* A search reads the article and nothing else on the page. */}
+  <article lang={lang} data-pagefind-body data-pagefind-meta={searchMeta}>
     <ReadingProgress />
     <PostHeader post={post} minutes={minutes} />
     {/* Positioned, for the table of contents that hangs in the margin. */}

@@ -16,3 +16,12 @@
     Ctrl K
   </kbd>
 </a>
+
+<style>
+  /* Only the script in the head sets data-theme. Without scripts the link
+     opens the search page and no shortcut works, so the hint hides and
+     keeps its place. */
+  :global(html:not([data-theme])) [data-search-kbd] {
+    visibility: hidden;
+  }
+</style>

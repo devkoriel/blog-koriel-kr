@@ -282,7 +282,9 @@ function sharedTags(a: string, b: string): number {
 }
 
 describe("post pages in the built site", () => {
-  it("each post has one article, filed in the search index under its first tag", () => {
+  // A search result shows the tag, and marks its words with the language of
+  // the post, inside a dialog in English.
+  it("each post has one article, filed in the search index under its first tag and its language", () => {
     const failures = posts.flatMap(post => {
       const articles = mainOf(post.id).querySelectorAll("article");
       if (articles.length !== 1) {
@@ -290,10 +292,15 @@ describe("post pages in the built site", () => {
       }
       const [article] = articles;
       const meta = article.getAttribute("data-pagefind-meta");
+      const lang = String(post.frontmatter.lang ?? DEFAULT_LANG);
+      // Pagefind takes an inline key:value only as the last item, and reads
+      // the rest of the list into it, so the language comes from the
+      // article's own lang attribute.
       return article.hasAttribute("data-pagefind-body") &&
-        meta === `tag:${postTags(post)[0]}`
+        article.getAttribute("lang") === lang &&
+        meta === `lang[lang], tag:${postTags(post)[0]}`
         ? []
-        : [`${post.id}: data-pagefind-meta is ${meta}`];
+        : [`${post.id}: lang=${article.getAttribute("lang")}, meta=${meta}`];
     });
 
     expect(failures).toEqual([]);
@@ -332,7 +339,7 @@ describe("post pages in the built site", () => {
     expect(failures).toEqual([]);
   });
 
-  it("the search index has the title, the first tag and the text of each post, without the page around it", () => {
+  it("the search index has the title, the first tag, the language and the text of each post, without the page around it", () => {
     const indexed = new Map(
       indexedPages().map(page => [page.url.replace(/\/$/, ""), page])
     );
@@ -352,6 +359,10 @@ describe("post pages in the built site", () => {
       }
       if (page.meta.tag !== postTags(post)[0]) {
         problems.push(`the tag is "${page.meta.tag}"`);
+      }
+      const lang = String(post.frontmatter.lang ?? DEFAULT_LANG);
+      if (page.meta.lang !== lang) {
+        problems.push(`the language is "${page.meta.lang}"`);
       }
       if (!content.includes(oneSpace(title))) {
         problems.push("the text lacks the title");

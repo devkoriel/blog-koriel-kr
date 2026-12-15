@@ -1,0 +1,25 @@
+---
+import SearchBox from "./SearchBox.astro";
+---
+
+{/* Opened by its script, from any link with data-search-open and by the
+    keyboard shortcuts. It has no padding of its own, so a click on the
+    dialog itself is a click on the backdrop. */}
+<dialog
+  id="search-dialog"
+  aria-label="Search"
+  lang="en"
+  class="mx-auto mt-3 max-h-[calc(100svh-1.5rem)] w-[min(40rem,calc(100%-1.5rem))] max-w-none flex-col overflow-hidden rounded-box border bg-bg p-0 text-ink shadow-2xl backdrop:bg-bg/80 open:flex motion-safe:transition-opacity starting:open:opacity-0 sm:mt-[12vh] sm:max-h-[76vh]"
+>
+  <SearchBox id="search-dialog" variant="dialog">
+    <form method="dialog" slot="end">
+      <button class="rounded-box border px-2 py-0.5 text-meta text-ink-2 hover:border-muted hover:text-ink">
+        Close
+      </button>
+    </form>
+  </SearchBox>
+</dialog>
+
+<script>
+  import "@/scripts/search/dialog";
+</script>

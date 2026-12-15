@@ -14,7 +14,11 @@ const STUB_CONTENT_TYPES: Record<string, string> = {
 };
 
 interface Options {
-  /** Problems a test expects, matched against the recorded message. */
+  /**
+   * Problems a test expects, matched against the recorded message. A console
+   * message ends with the address it came from, since Chrome names a failed
+   * request by its status alone.
+   */
   allowConsoleErrors: RegExp[];
 }
 
@@ -38,7 +42,8 @@ export const test = base.extend<Options>({
     );
     page.on("console", message => {
       if (message.type() === "error") {
-        problems.push(`console: ${message.text()}`);
+        const { url } = message.location();
+        problems.push(`console: ${message.text()}${url ? ` (${url})` : ""}`);
       }
     });
     page.on("pageerror", error => problems.push(`pageerror: ${error.message}`));

@@ -46,7 +46,6 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
-    "@pagefind/default-ui": "^1.6.0",
     "@playwright/test": "^1.66.0",
     "@shikijs/transformers": "^4.6.1",
     "@tailwindcss/typography": "^0.5.20",

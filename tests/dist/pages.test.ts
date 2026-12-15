@@ -6,7 +6,7 @@ import { TAG_GROUPS } from "@/data/tag-groups";
 import { readingMinutes } from "@/utils/reading-time";
 import { OTHER_TAGS, tagSlug } from "@/utils/tags";
 import { loadPublishedPosts, postTags } from "../content/scan";
-import { existsInDist, loadMain, postSlugOf, tagChips } from "./site";
+import { existsInDist, loadMain, loadPage, postSlugOf, tagChips } from "./site";
 
 const TIME_ZONE = "Asia/Seoul";
 /** How many featured posts the home page has room for. */
@@ -638,6 +638,45 @@ describe("404 offers search and the five newest posts", () => {
     expect(rows.flatMap(row => rowProblems(row, DATED_COMPACT_ROW))).toEqual(
       []
     );
+  });
+});
+
+describe("search page holds the search box, with a note for a reader without JavaScript", () => {
+  const page = loadPage("/search");
+  const main = loadMain("/search");
+
+  it("is titled Search and holds one search box like the dialog's", () => {
+    expect(main.querySelectorAll("h1").map(textOf)).toEqual(["Search"]);
+
+    const input = only(main, 'input[type="search"]');
+    const list = only(main, 'ul[role="listbox"]');
+    expect(input.getAttribute("role")).toBe("combobox");
+    expect(input.getAttribute("aria-label")).toBe("Search posts");
+    expect(list.id).not.toBe("");
+    expect(input.getAttribute("aria-controls")).toBe(list.id);
+    expect(textOf(only(main, '[role="status"]'))).toBe("Type to search.");
+  });
+
+  it("tells a reader without JavaScript that search needs it, and links the archive", () => {
+    // A plain paragraph, which the page hides once its head script has run:
+    // a browser driven with scripts off does not always show a noscript.
+    const notes = main
+      .querySelectorAll("p")
+      .filter(note => textOf(note).includes("needs JavaScript"));
+
+    expect(notes).toHaveLength(1);
+    expect(notes[0].closest("noscript")).toBeNull();
+    expect(notes[0].innerHTML).toContain('href="/archives"');
+  });
+
+  it("loads the style sheets of any other page, and nothing of Pagefind's own UI", () => {
+    const sheetsOf = (root: HTMLElement): (string | undefined)[] =>
+      root
+        .querySelectorAll('link[rel="stylesheet"]')
+        .map(link => link.getAttribute("href"));
+
+    expect(sheetsOf(page)).toEqual(sheetsOf(loadPage("/")));
+    expect(page.toString()).not.toMatch(/pagefind-ui|PagefindUI/);
   });
 });
 

@@ -80,12 +80,6 @@
 @layer base {
   :root {
     color-scheme: light;
-
-    /* Read by the styles of the search page. */
-    --background: var(--color-bg);
-    --foreground: var(--color-ink);
-    --accent: var(--color-accent);
-    --border: var(--color-line);
   }
 
   /* The script in the head sets data-theme before the page is drawn. */
@@ -164,6 +158,14 @@
   /* What a link in the page points at keeps some room above it. */
   :target {
     scroll-margin-block: 1rem;
+  }
+
+  /* The words of a search result that match the query. */
+  [role="option"] mark {
+    background: none;
+    color: var(--color-ink);
+    text-decoration: underline 2px var(--color-accent);
+    text-underline-offset: 0.2em;
   }
 }
 
