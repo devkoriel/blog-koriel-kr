@@ -2,6 +2,9 @@
 # and without its trailing slash. Targets have no trailing slash: a target
 # with one would be redirected a second time.
 
+# The social card of the old theme, which other sites may have cached.
+/astropaper-og.jpg /og.png 301
+
 # Ghost-era redirects -> new slugs (18 renamed posts)
 /synology-nasro-teslamate-unyeonghago-jeongica-raipeu-manreb-jjiggi-gunggeugyi-teslamate-gaideu-feat-weonhwa-ibryeog-oebu-jeobsog-tokeun-seoljeong/ /posts/synology-nas-teslamate-guide 301
 /synology-nasro-teslamate-unyeonghago-jeongica-raipeu-manreb-jjiggi-gunggeugyi-teslamate-gaideu-feat-weonhwa-ibryeog-oebu-jeobsog-tokeun-seoljeong /posts/synology-nas-teslamate-guide 301

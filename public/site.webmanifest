@@ -1,6 +1,6 @@
 {
-  "name": "Koriel's Blog",
-  "short_name": "Koriel",
+  "name": "devkoriel",
+  "short_name": "devkoriel",
   "icons": [
     {
       "src": "/favicon-192x192.png",
@@ -13,7 +13,7 @@
       "type": "image/png"
     }
   ],
-  "theme_color": "#fafafa",
-  "background_color": "#fafafa",
+  "theme_color": "#0c0e13",
+  "background_color": "#fbfbfa",
   "display": "standalone"
 }

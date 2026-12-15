@@ -15,7 +15,7 @@ export const GET: APIRoute = async () => {
 updated: ${today}
 ---
 
-# ${SITE.title} — Koriel's Blog
+# ${SITE.title}
 
 ${SITE.desc} Written by ${SITE.author}, a DevOps Engineer at Chronicle Labs, based in Seoul, Korea.
 

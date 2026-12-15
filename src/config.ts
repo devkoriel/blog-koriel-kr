@@ -4,7 +4,7 @@ export const SITE = {
   profile: "https://koriel.kr/",
   desc: "DevOps, Kubernetes, Web3, and infrastructure engineering notes by Jinsoo Heo.",
   title: "devkoriel",
-  ogImage: "astropaper-og.jpg",
+  ogImage: "og.png",
   postPerIndex: 10,
   postPerPage: 6,
   scheduledPostMargin: 15 * 60 * 1000, // 15 minutes

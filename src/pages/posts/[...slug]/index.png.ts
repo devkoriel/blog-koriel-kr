@@ -1,33 +1,31 @@
 import type { APIRoute } from "astro";
 import { getCollection, type CollectionEntry } from "astro:content";
-import { generateOgImageForPost } from "@/utils/generateOgImages";
 import { SITE } from "@/config";
+import { formatDate } from "@/utils/dates";
+import { postCard } from "@/utils/og/cards";
+import { renderOgPng } from "@/utils/og/render";
 
-export async function getStaticPaths() {
-  if (!SITE.dynamicOgImage) {
-    return [];
-  }
-
-  const posts = await getCollection("blog").then(p =>
-    p.filter(({ data }) => !data.draft && !data.ogImage)
-  );
-
-  return posts.map(post => ({
-    params: { slug: post.id },
-    props: post,
-  }));
+interface Props {
+  post: CollectionEntry<"blog">;
 }
 
-export const GET: APIRoute = async ({ props }) => {
-  if (!SITE.dynamicOgImage) {
-    return new Response(null, {
-      status: 404,
-      statusText: "Not found",
-    });
-  }
+/**
+ * A card for every post page that names no image of its own. The pages are
+ * built for every post that is not a draft, so the cards are too.
+ */
+export async function getStaticPaths() {
+  if (!SITE.dynamicOgImage) return [];
+  const posts = await getCollection(
+    "blog",
+    ({ data }) => !data.draft && !data.ogImage
+  );
+  return posts.map(post => ({ params: { slug: post.id }, props: { post } }));
+}
 
-  const buffer = await generateOgImageForPost(props as CollectionEntry<"blog">);
-  return new Response(new Uint8Array(buffer), {
+export const GET: APIRoute<Props> = async ({ props: { post } }) => {
+  const { title, tags, pubDatetime, timezone } = post.data;
+  const date = formatDate(pubDatetime, timezone ?? SITE.timezone);
+  return new Response(await renderOgPng(postCard({ title, tags, date })), {
     headers: { "Content-Type": "image/png" },
   });
 };

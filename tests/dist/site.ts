@@ -42,11 +42,17 @@ function pageFile(pathname: string): string | null {
   return [`${rel}/index.html`, `${rel}.html`].find(isFile) ?? null;
 }
 
-/** Every HTML page in the build with the path it is served at. */
-export function listPages(): { path: string; file: string }[] {
+/** Every file in the build, by its path relative to dist. */
+export function listDistFiles(): string[] {
   assertBuilt();
   return walk(DIST)
     .map(full => path.relative(DIST, full).split(path.sep).join("/"))
+    .sort();
+}
+
+/** Every HTML page in the build with the path it is served at. */
+export function listPages(): { path: string; file: string }[] {
+  return listDistFiles()
     .filter(file => file.endsWith(".html"))
     .map(file => ({
       path:
@@ -135,6 +141,12 @@ export function tagChips(root: HTMLElement): TagChip[] {
 export function readDist(rel: string): string {
   assertBuilt();
   return readFileSync(path.join(DIST, rel), "utf8");
+}
+
+/** The bytes of a file in dist, by its path relative to dist. */
+export function readDistBytes(rel: string): Uint8Array {
+  assertBuilt();
+  return readFileSync(path.join(DIST, rel));
 }
 
 /**
