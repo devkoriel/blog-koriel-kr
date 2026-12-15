@@ -230,3 +230,74 @@ export function scanBody(body: string): ScannedBody {
   }
   return scanned;
 }
+
+// Inline code: a run of backticks up to the next run of the same length.
+const CODE_SPAN = /(`+).*?\1/g;
+// An autolink such as <https://example.com>, or an HTML tag.
+const ANGLE_BRACKETS = /<[^<>\s][^<>]*>/g;
+// The (target "title") of a link or an image.
+const LINK_TARGET = /\]\([^)]*\)/g;
+const BARE_URL = /(?:https?:\/\/|www\.)[^\s[\]]+/gi;
+const HANGUL_THEN_PUNCTUATION = /\p{Script=Hangul}[\p{P}\p{S}]*$/u;
+
+/**
+ * The URLs that a line of Markdown leaves for the renderer to turn into
+ * links, each with everything up to the next white space. A URL in a code
+ * span or in `<...>` is left out, and so is the target of a link or an image.
+ * A URL written as the text of a link counts, because Ghost exported its
+ * autolinks that way.
+ */
+export function bareUrls(line: string): string[] {
+  const visible = line
+    .replace(CODE_SPAN, " ")
+    .replace(ANGLE_BRACKETS, " ")
+    .replace(LINK_TARGET, "] ");
+  return visible.match(BARE_URL) ?? [];
+}
+
+/**
+ * Whether a bare URL ends in Hangul, as "https://example.com에서" does. The
+ * renderer cannot tell where such a URL stops, so the particle becomes part
+ * of the link. Punctuation that closes the sentence after it does not count.
+ */
+export function endsInHangul(url: string): boolean {
+  return HANGUL_THEN_PUNCTUATION.test(url);
+}
+
+const lettersOf = (text: string): string =>
+  text
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, "");
+
+/** The last segment of a URL path, decoded, without query or fragment. */
+function fileNameOf(src: string): string {
+  const name = src.split(/[?#]/)[0].split("/").pop() ?? "";
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    // A "%" that encodes nothing: the name is already plain text.
+    return name;
+  }
+}
+
+/**
+ * Why an alt text tells a reader nothing, when it does not: it is empty, or
+ * it is one word that repeats the name of the file. Several words that match
+ * the file name pass, because a file can be named after what it shows.
+ */
+export function altProblem(image: {
+  alt: string;
+  src: string;
+}): "empty" | "file name" | undefined {
+  const alt = image.alt.trim();
+  const letters = lettersOf(alt);
+  if (letters === "") return "empty";
+  if (/\s/.test(alt)) return undefined;
+
+  const fileName = fileNameOf(image.src);
+  const stem = fileName.replace(/\.[^.]*$/, "");
+  return [fileName, stem].some(name => lettersOf(name) === letters)
+    ? "file name"
+    : undefined;
+}

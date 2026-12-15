@@ -2,7 +2,10 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  altProblem,
+  bareUrls,
   BLOG_DIR,
+  endsInHangul,
   loadPosts,
   locate,
   postTags,
@@ -219,5 +222,125 @@ describe("postTags", () => {
     ["tags that are not a list", { tags: "go" }],
   ])("rejects %s", (_case, frontmatter) => {
     expect(() => postTags(post(frontmatter))).toThrow(/a-post/);
+  });
+});
+
+describe("bareUrls", () => {
+  it("takes a bare URL with everything up to the next space", () => {
+    expect(bareUrls("가이드는 https://a.example/x에서 받는다")).toEqual([
+      "https://a.example/x에서",
+    ]);
+  });
+
+  it("sees a URL that begins with www", () => {
+    expect(bareUrls("www.example.com에 간다")).toEqual(["www.example.com에"]);
+  });
+
+  it("finds every URL on a line", () => {
+    expect(bareUrls("http://a.example 그리고 https://b.example/c.")).toEqual([
+      "http://a.example",
+      "https://b.example/c.",
+    ]);
+  });
+
+  // Ghost wrote a swallowed particle into both the text and the target.
+  it("takes a URL that is the text of a link", () => {
+    const line =
+      "[https://a.example에서](https://a.example%EC%97%90%EC%84%9C) 본다";
+
+    expect(bareUrls(line)).toEqual(["https://a.example에서"]);
+  });
+
+  it("keeps the text of a link apart from what follows the link", () => {
+    expect(bareUrls("[https://a.example](https://a.example)을 본다")).toEqual([
+      "https://a.example",
+    ]);
+  });
+
+  it.each([
+    ["in a code span", "`https://a.example에서` 본다"],
+    ["in a code span of two backticks", "``a ` https://a.example에서`` 본다"],
+    ["in angle brackets", "<https://a.example>에서 본다"],
+    ["that is the target of a link", "[글](https://a.example)에서 본다"],
+    ["that is the source of an image", "![그림](https://a.example/a.webp)을"],
+    ["in an HTML tag", '<a href="https://a.example">글</a>을 본다'],
+  ])("leaves out a URL %s", (_case, line) => {
+    expect(bareUrls(line)).toEqual([]);
+  });
+});
+
+describe("altProblem", () => {
+  const chat = (alt: string) => ({
+    alt,
+    src: "/images/blog/code-review-chat.webp",
+  });
+
+  it("accepts an alt that describes the image", () => {
+    expect(altProblem(chat("코드 리뷰 중에 나눈 대화"))).toBeUndefined();
+  });
+
+  it.each(["", "   ", "---"])("calls the alt %j empty", alt => {
+    expect(altProblem(chat(alt))).toBe("empty");
+  });
+
+  it("knows the file name whatever its case and punctuation", () => {
+    expect(altProblem(chat("Code_Review-chat"))).toBe("file name");
+  });
+
+  it("knows the file name with its extension", () => {
+    expect(altProblem(chat("code-review-chat.webp"))).toBe("file name");
+  });
+
+  // "TeslaMate web interface" says what teslamate-web-interface.webp shows.
+  it("accepts several words that match the file name", () => {
+    expect(altProblem(chat("Code review chat"))).toBeUndefined();
+  });
+
+  it("reads a file name that the URL percent-encodes", () => {
+    const image = {
+      alt: "code-review-github@2x@2x",
+      src: "/images/blog/code-review-github%402x%402x.webp",
+    };
+
+    expect(altProblem(image)).toBe("file name");
+  });
+
+  it("reads a file name that only looks percent-encoded", () => {
+    expect(altProblem({ alt: "100%", src: "/images/100%.webp" })).toBe(
+      "file name"
+    );
+  });
+
+  it.each([
+    ["a query", "https://example.com/a/photo.jpg?v=1.2"],
+    ["a fragment", "https://example.com/a/photo.jpg#part/two"],
+  ])("leaves %s out of the file name", (_part, src) => {
+    expect(altProblem({ alt: "photo", src })).toBe("file name");
+  });
+
+  it("accepts one word that is not the file name", () => {
+    expect(altProblem(chat("Diagram"))).toBeUndefined();
+  });
+});
+
+describe("endsInHangul", () => {
+  it.each([
+    "https://a.example에서",
+    "https://a.example/x에",
+    "www.a.example를",
+    "https://a.example에서.",
+    "https://a.example에서)",
+  ])("is true for %s", url => {
+    expect(endsInHangul(url)).toBe(true);
+  });
+
+  it.each([
+    "https://a.example",
+    "https://a.example/x.",
+    "https://a.example/한글/list",
+    // A placeholder host, not a particle: the port still follows it.
+    "http://NAS_IP_주소:4000",
+  ])("is false for %s", url => {
+    expect(endsInHangul(url)).toBe(false);
   });
 });

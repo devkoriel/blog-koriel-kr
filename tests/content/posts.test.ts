@@ -117,4 +117,15 @@ describe("post bodies", () => {
 
     expect(open).toEqual([]);
   });
+
+  // The layout gives each page its one h1, the title of the post.
+  it("posts have no H1 in the body", () => {
+    const h1s = posts.flatMap(post =>
+      scanBody(post.body)
+        .headings.filter(heading => heading.depth === 1)
+        .map(heading => locate(post, heading.line))
+    );
+
+    expect(h1s).toEqual([]);
+  });
 });
