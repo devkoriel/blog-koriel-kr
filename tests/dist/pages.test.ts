@@ -1,8 +1,12 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import type { HTMLElement } from "node-html-parser";
 import { describe, expect, it } from "vitest";
+import { TAG_GROUPS } from "@/data/tag-groups";
 import { readingMinutes } from "@/utils/reading-time";
+import { OTHER_TAGS, tagSlug } from "@/utils/tags";
 import { loadPublishedPosts, postTags } from "../content/scan";
-import { existsInDist, loadMain, postSlugOf } from "./site";
+import { existsInDist, loadMain, postSlugOf, tagChips } from "./site";
 
 const TIME_ZONE = "Asia/Seoul";
 /** How many featured posts the home page has room for. */
@@ -10,6 +14,29 @@ const FEATURED_SLOTS = 3;
 /** How many other posts the home page lists under their years. */
 const RECENT_ROWS = 10;
 const ROWS_PER_PAGE = 6;
+/** How many posts the page for a missing address offers. */
+const NOT_FOUND_ROWS = 5;
+/** A tag with more posts than one page holds. */
+const BUSY_TAG = "development";
+const NOT_FOUND_COPY =
+  "The page you asked for does not exist. Search the blog or pick a recent post.";
+const ABOUT_SOURCE = fileURLToPath(
+  new URL("../../src/pages/about.md", import.meta.url)
+);
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 
 const INTRO =
   "DevOps, Kubernetes, Web3, and infrastructure engineering notes by Jinsoo Heo. Currently building oracle infrastructure at Chronicle.";
@@ -33,6 +60,10 @@ const recent = posts
   .filter(post => !featuredIds.has(post.id))
   .slice(0, RECENT_ROWS);
 const pageCount = Math.ceil(posts.length / ROWS_PER_PAGE);
+const pagesFor = (count: number): number => Math.ceil(count / ROWS_PER_PAGE);
+/** The published posts that have the tag with this slug, newest first. */
+const taggedWith = (slug: string): typeof posts =>
+  posts.filter(post => postTags(post).some(name => tagSlug(name) === slug));
 
 interface Row {
   id: string;
@@ -48,6 +79,11 @@ interface RowRules {
 }
 
 const collapse = (text: string): string => text.replace(/\s+/g, " ").trim();
+// Jamo, compatibility jamo and whole syllables, by their code points.
+const HANGUL = /[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]/;
+/** The lang a short label has to carry on a page that is not in Korean. */
+const langOfLabel = (label: string): string | undefined =>
+  HANGUL.test(label) ? "ko" : undefined;
 const textOf = (element: HTMLElement): string => collapse(element.text);
 const escaped = (text: string): string =>
   text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -67,6 +103,8 @@ const seoulMonthDay = (date: Date): string => seoulDate(date).slice(5);
 
 const FULL_ROW: RowRules = { date: seoulDate, description: true };
 const COMPACT_ROW: RowRules = { date: seoulMonthDay, description: false };
+/** A compact row outside a year group, which has to say the year itself. */
+const DATED_COMPACT_ROW: RowRules = { date: seoulDate, description: false };
 
 function only(root: HTMLElement, selector: string): HTMLElement {
   const found = root.querySelectorAll(selector);
@@ -122,6 +160,8 @@ function rowProblems({ id, row, link }: Row, rules: RowRules): string[] {
     problems.push(`no link that reads #${firstTag}`);
   } else if (!existsInDist(tagLink.getAttribute("href") ?? "")) {
     problems.push(`the tag link goes to ${tagLink.getAttribute("href")}`);
+  } else if (tagLink.getAttribute("lang") !== langOfLabel(firstTag)) {
+    problems.push(`#${firstTag} is marked as ${tagLink.getAttribute("lang")}`);
   }
 
   const meta = new RegExp(
@@ -306,13 +346,16 @@ describe("posts pages show six rows in publish order", () => {
   });
 
   it("pagination of a tag stays under that tag", () => {
-    expect(existsInDist("/tags/development/2")).toBe(true);
-    expect(existsInDist("/tags/development/3")).toBe(false);
+    const base = `/tags/${BUSY_TAG}`;
+    const last = pagesFor(taggedWith(BUSY_TAG).length);
+    expect(last).toBeGreaterThan(1);
+    expect(existsInDist(pagePathOf(base, last))).toBe(true);
+    expect(existsInDist(pagePathOf(base, last + 1))).toBe(false);
 
-    expect([
-      ...paginationProblems("/tags/development", 1, 2),
-      ...paginationProblems("/tags/development", 2, 2),
-    ]).toEqual([]);
+    const problems = Array.from({ length: last }, (_, index) =>
+      paginationProblems(base, index + 1, last)
+    ).flat();
+    expect(problems).toEqual([]);
   });
 });
 
@@ -349,5 +392,318 @@ describe("row titles and post titles share a view-transition-name", () => {
     );
 
     expect(missing).toEqual([]);
+  });
+});
+
+describe("tags page groups tags in the defined order", () => {
+  const main = loadMain("/tags");
+  const sections = main.querySelectorAll("section[aria-labelledby]");
+  const chipsBySection = (): {
+    section: string;
+    path: string;
+    count: number;
+  }[] =>
+    sections.flatMap(section =>
+      tagChips(section).map(({ path, count }) => ({
+        section: textOf(only(section, "h2")),
+        path,
+        count,
+      }))
+    );
+
+  it("the sections come in the order of the design, with Other last", () => {
+    expect(main.querySelectorAll("h1").map(textOf)).toEqual(["Tags"]);
+    expect(main.querySelectorAll("h2").map(textOf)).toEqual([
+      "Infra and DevOps",
+      "Languages",
+      "Tools",
+      "AI",
+      "Life and career",
+      "Other",
+    ]);
+    expect(sections.map(section => textOf(only(section, "h2")))).toEqual(
+      main.querySelectorAll("h2").map(textOf)
+    );
+  });
+
+  it("every tag has one chip, in its section, with the number of its posts", () => {
+    // A tag that two groups list belongs to the first of them.
+    const sectionOf = new Map(
+      [...TAG_GROUPS]
+        .reverse()
+        .flatMap(({ name, slugs }) => slugs.map(slug => [slug, name] as const))
+    );
+    const slugs = [
+      ...new Set(posts.flatMap(post => postTags(post).map(tagSlug))),
+    ];
+    const byPath = (a: { path: string }, b: { path: string }): number =>
+      a.path < b.path ? -1 : a.path > b.path ? 1 : 0;
+
+    expect(slugs.length).toBeGreaterThan(0);
+    expect(chipsBySection().sort(byPath)).toEqual(
+      slugs
+        .map(slug => ({
+          section: sectionOf.get(slug) ?? OTHER_TAGS,
+          path: `/tags/${slug}`,
+          count: taggedWith(slug).length,
+        }))
+        .sort(byPath)
+    );
+  });
+
+  it("a chip spells its tag as the posts do and links to the page of that tag", () => {
+    const chips = tagChips(main);
+    const wrong = chips.filter(
+      ({ name, path }) =>
+        path !== `/tags/${tagSlug(name)}` || !existsInDist(path)
+    );
+    expect(wrong).toEqual([]);
+
+    // "c++" has its own page and count, apart from "c".
+    expect(chips.find(chip => chip.path === "/tags/cpp")).toEqual({
+      name: "c++",
+      path: "/tags/cpp",
+      count: taggedWith("cpp").length,
+    });
+    expect(taggedWith("cpp").length).not.toBe(taggedWith("c").length);
+  });
+
+  it("a section shows its most used tags first", () => {
+    expect(sections.length).toBeGreaterThan(0);
+
+    for (const section of sections) {
+      const counts = tagChips(section).map(chip => chip.count);
+      expect(counts, textOf(only(section, "h2"))).toEqual(
+        [...counts].sort((a, b) => b - a)
+      );
+    }
+  });
+});
+
+describe("tag pages show the tag, its count and rows", () => {
+  it("the heading names the tag and the page says how many posts have it", () => {
+    const chips = tagChips(loadMain("/tags"));
+    expect(chips.some(chip => chip.count === 1)).toBe(true);
+    expect(chips.some(chip => chip.count > 1)).toBe(true);
+
+    const problems = chips.flatMap(({ name, path, count }) => {
+      const last = pagesFor(count);
+      return Array.from({ length: last }, (_, index) => {
+        const pagePath = pagePathOf(path, index + 1);
+        const main = loadMain(pagePath);
+        const headings = main.querySelectorAll("h1").map(textOf);
+        // The line under the heading opens with the count: "12 posts, ...".
+        const lines = only(main, "header").querySelectorAll("p").map(textOf);
+        const says =
+          count === 1 ? /^1 post\b/ : new RegExp(`^${count} posts\\b`);
+        return [
+          ...(headings.length === 1 && headings[0] === `#${name}`
+            ? []
+            : [`h1 reads "${headings.join(" | ")}", not #${name}`]),
+          ...(lines.some(line => says.test(line))
+            ? []
+            : [`no line counts ${count}: "${lines.join(" | ")}"`]),
+        ].map(problem => `${pagePath}: ${problem}`);
+      }).flat();
+    });
+
+    expect(problems).toEqual([]);
+  });
+
+  it("the pages of a tag hold its posts six to a page, as the posts list shows them", () => {
+    const chips = tagChips(loadMain("/tags"));
+    const problems = chips.flatMap(({ path, count }) => {
+      const tagged = taggedWith(path.replace("/tags/", ""));
+      const last = pagesFor(count);
+      const pages = Array.from({ length: last }, (_, index) => {
+        const pagePath = pagePathOf(path, index + 1);
+        const rows = rowsOf(loadMain(pagePath));
+        const expected = tagged
+          .slice(index * ROWS_PER_PAGE, (index + 1) * ROWS_PER_PAGE)
+          .map(post => post.id);
+        return [
+          ...(idsOf(rows).join() === expected.join()
+            ? []
+            : [
+                `${pagePath}: lists ${idsOf(rows).join()}, not ${expected.join()}`,
+              ]),
+          ...rows
+            .flatMap(row => rowProblems(row, FULL_ROW))
+            .map(problem => `${pagePath}: ${problem}`),
+        ];
+      }).flat();
+      return existsInDist(pagePathOf(path, last + 1))
+        ? [...pages, `${path}: a page follows page ${last}`]
+        : pages;
+    });
+
+    expect(problems).toEqual([]);
+    // One tag at least fills a second page.
+    expect(pagesFor(taggedWith(BUSY_TAG).length)).toBeGreaterThan(1);
+  });
+});
+
+describe("archive groups by year then month", () => {
+  const main = loadMain("/archives");
+  const pad = (value: number): string => String(value).padStart(2, "0");
+
+  interface MonthOfPosts {
+    year: number;
+    month: number;
+    ids: string[];
+  }
+
+  /** The posts by Seoul year and month, in the order they come: newest first. */
+  const expectedMonths = posts.reduce<MonthOfPosts[]>((months, post) => {
+    const year = seoulYear(post.published);
+    const month = Number(seoulDate(post.published).slice(5, 7));
+    const last = months.at(-1);
+    return last && last.year === year && last.month === month
+      ? [...months.slice(0, -1), { ...last, ids: [...last.ids, post.id] }]
+      : [...months, { year, month, ids: [post.id] }];
+  }, []);
+
+  it("years come newest first under h2 headings", () => {
+    const years = [...new Set(expectedMonths.map(({ year }) => year))];
+    expect(years).toEqual([...years].sort((a, b) => b - a));
+
+    expect(main.querySelectorAll("h1").map(textOf)).toEqual(["Archive"]);
+    const headings = main.querySelectorAll("h2");
+    expect(headings.map(heading => Number(textOf(heading)))).toEqual(years);
+    expect(headings.map(heading => heading.id)).toEqual(
+      years.map(year => `year-${year}`)
+    );
+  });
+
+  it("months come newest first within a year, each with its posts", () => {
+    const shown = main
+      .querySelectorAll('section[aria-labelledby^="year-"]')
+      .flatMap(yearSection => {
+        const year = Number(textOf(only(yearSection, "h2")));
+        return yearSection
+          .querySelectorAll('section[aria-labelledby^="month-"]')
+          .map(monthSection => {
+            const heading = only(monthSection, "h3");
+            return {
+              year,
+              label: textOf(heading),
+              id: heading.id,
+              labelledBy: monthSection.getAttribute("aria-labelledby"),
+              ids: idsOf(rowsOf(monthSection)),
+            };
+          });
+      });
+
+    expect(shown).toEqual(
+      expectedMonths.map(({ year, month, ids }) => ({
+        year,
+        label: MONTHS[month - 1],
+        id: `month-${year}-${pad(month)}`,
+        labelledBy: `month-${year}-${pad(month)}`,
+        ids,
+      }))
+    );
+  });
+
+  it("every post has one compact row that shows its month and day", () => {
+    const rows = rowsOf(main);
+
+    expect(idsOf(rows)).toEqual(posts.map(post => post.id));
+    expect(rows.flatMap(row => rowProblems(row, COMPACT_ROW))).toEqual([]);
+  });
+});
+
+describe("404 offers search and the five newest posts", () => {
+  const main = loadMain("/404");
+
+  it("says in plain words that the page is not there", () => {
+    expect(main.querySelectorAll("h1").map(textOf)).toEqual(["Page not found"]);
+    expect(textOf(main)).toContain(NOT_FOUND_COPY);
+  });
+
+  it("links to search with the control that opens it", () => {
+    const link = only(main, 'a[href="/search"]');
+
+    expect(link.hasAttribute("data-search-open")).toBe(true);
+    expect(textOf(link)).not.toBe("");
+  });
+
+  it("lists the five newest posts, each with its full date", () => {
+    const rows = rowsOf(main);
+
+    expect(posts.length).toBeGreaterThan(NOT_FOUND_ROWS);
+    expect(idsOf(rows)).toEqual(
+      posts.slice(0, NOT_FOUND_ROWS).map(post => post.id)
+    );
+    expect(rows.flatMap(row => rowProblems(row, DATED_COMPACT_ROW))).toEqual(
+      []
+    );
+  });
+});
+
+describe("about keeps its content", () => {
+  const source = readFileSync(ABOUT_SOURCE, "utf8");
+  const main = loadMain("/about");
+
+  it("the headings of the page are the headings of about.md", () => {
+    const title = /^title: "(.+)"$/m.exec(source)?.[1];
+    const headings = [...source.matchAll(/^## (.+)$/gm)].map(([, heading]) =>
+      heading.trim()
+    );
+
+    expect(title).toBeDefined();
+    expect(headings.length).toBeGreaterThan(0);
+    expect(main.querySelectorAll("h1").map(textOf)).toEqual([title]);
+    expect(main.querySelectorAll("h2").map(textOf)).toEqual(headings);
+  });
+
+  it("every link of about.md is on the page", () => {
+    const targets = [...source.matchAll(/\]\(([^)\s]+)\)/g)].map(
+      ([, target]) => target
+    );
+    const hrefs = new Set(
+      main.querySelectorAll("a[href]").map(link => link.getAttribute("href"))
+    );
+
+    expect(targets.length).toBeGreaterThan(0);
+    expect(targets.filter(target => !hrefs.has(target))).toEqual([]);
+  });
+});
+
+describe("a tag in Hangul is marked as Korean on a page in English", () => {
+  it("the name in a chip is marked, and nothing else in a chip is", () => {
+    const main = loadMain("/tags");
+    const links = main.querySelectorAll('a[href^="/tags/"]');
+    const names = tagChips(main).map(chip => chip.name);
+    expect(names.some(name => HANGUL.test(name))).toBe(true);
+    expect(names.some(name => !HANGUL.test(name))).toBe(true);
+
+    const wrong = links.flatMap((link, index) => {
+      const name = names[index];
+      const marked = link
+        .querySelectorAll("[lang]")
+        .map(element => `${element.getAttribute("lang")}: ${textOf(element)}`);
+      const expected = HANGUL.test(name) ? [`ko: ${name}`] : [];
+      return marked.join() === expected.join()
+        ? []
+        : [`#${name} marks [${marked.join()}], not [${expected.join()}]`];
+    });
+    expect(wrong).toEqual([]);
+  });
+
+  it("the heading of its pages is marked, and no other tag's heading is", () => {
+    const wrong = tagChips(loadMain("/tags")).flatMap(({ name, path, count }) =>
+      Array.from({ length: pagesFor(count) }, (_, index) =>
+        pagePathOf(path, index + 1)
+      )
+        .map(pagePath => ({
+          pagePath,
+          lang: only(loadMain(pagePath), "h1").getAttribute("lang"),
+        }))
+        .filter(({ lang }) => lang !== langOfLabel(name))
+        .map(({ pagePath, lang }) => `${pagePath}: the h1 is marked as ${lang}`)
+    );
+
+    expect(wrong).toEqual([]);
   });
 });

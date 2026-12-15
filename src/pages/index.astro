@@ -2,6 +2,7 @@
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import FeaturedPost from "@/components/FeaturedPost.astro";
 import PostRow from "@/components/PostRow.astro";
+import RuleHeading from "@/components/RuleHeading.astro";
 import { SITE } from "@/config";
 import { SOCIALS } from "@/constants";
 import Layout from "@/layouts/Layout.astro";
@@ -120,13 +121,7 @@ const websiteSchema = {
 
   {years.map(({ year, rows }) => (
     <section aria-labelledby={`year-${year}`} class="mt-12">
-      <h2
-        id={`year-${year}`}
-        class="flex items-center gap-4 font-mono text-meta text-muted"
-      >
-        {year}
-        <span aria-hidden="true" class="h-px flex-1 bg-line" />
-      </h2>
+      <RuleHeading id={`year-${year}`}>{year}</RuleHeading>
       <ul class="mt-2">
         {rows.map(({ post, minutes }) => (
           <PostRow

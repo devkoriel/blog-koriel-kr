@@ -1,8 +1,8 @@
 ---
 import type { MarkdownLayoutProps } from "astro";
-import Breadcrumb from "@/components/Breadcrumb.astro";
-import Layout from "./Layout.astro";
+import PageHeader from "@/components/PageHeader.astro";
 import { SITE } from "@/config";
+import Layout from "./Layout.astro";
 
 type Props = MarkdownLayoutProps<{ title: string }>;
 
@@ -10,9 +10,8 @@ const { frontmatter } = Astro.props;
 ---
 
 <Layout title={`${frontmatter.title} | ${SITE.title}`}>
-  <Breadcrumb />
-  <section id="about" class="app-prose mb-28 max-w-none prose-img:border-0">
-    <h1 class="text-2xl tracking-wider sm:text-3xl">{frontmatter.title}</h1>
+  <PageHeader title={frontmatter.title} />
+  <div class="app-prose mb-12 max-w-none">
     <slot />
-  </section>
+  </div>
 </Layout>

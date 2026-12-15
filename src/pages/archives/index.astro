@@ -1,47 +1,71 @@
 ---
-import Main from "@/layouts/Main.astro";
+import PageHeader from "@/components/PageHeader.astro";
+import PostRow from "@/components/PostRow.astro";
+import RuleHeading from "@/components/RuleHeading.astro";
+import { SITE } from "@/config";
 import Layout from "@/layouts/Layout.astro";
-import Card from "@/components/Card.astro";
 import { getPublishedPosts } from "@/utils/collection";
 import { monthName } from "@/utils/dates";
+import { counted } from "@/utils/plural";
 import { groupByMonth, groupByYear } from "@/utils/posts";
-import { SITE } from "@/config";
+import { withReadingMinutes } from "@/utils/reading";
 
 // Redirect to 404 page if `showArchives` config is false
 if (!SITE.showArchives) {
   return Astro.redirect("/404");
 }
 
+const posts = await getPublishedPosts();
+
 // Grouped by the date in the site's time zone, not the build machine's.
-const years = groupByYear(await getPublishedPosts(), SITE.timezone).map(
-  ({ year, posts }) => ({
+const years = await Promise.all(
+  groupByYear(posts, SITE.timezone).map(async ({ year, posts: ofYear }) => ({
     year,
-    count: posts.length,
-    months: groupByMonth(posts, SITE.timezone),
-  })
+    count: ofYear.length,
+    months: await Promise.all(
+      groupByMonth(ofYear, SITE.timezone).map(async group => ({
+        id: `month-${year}-${String(group.month).padStart(2, "0")}`,
+        name: monthName(group.month),
+        rows: await withReadingMinutes(group.posts),
+      }))
+    ),
+  }))
 );
+
+const firstYear = years.at(-1)?.year;
+const summary =
+  firstYear === undefined
+    ? undefined
+    : `${counted(posts.length, "post")} since ${firstYear}.`;
 ---
 
-<Layout title={`Archives | ${SITE.title}`}>
-  <Main pageTitle="Archives" pageDesc="All the articles I've archived.">
+<Layout title={`Archive | ${SITE.title}`}>
+  <PageHeader title="Archive" description={summary} />
+  <div class="mb-12 flex flex-col gap-12">
     {years.map(({ year, count, months }) => (
-      <div>
-        <span class="text-2xl font-bold">{year}</span>
-        <sup class="text-sm">{count}</sup>
-        {months.map(({ month, posts }) => (
-          <div class="flex flex-col sm:flex-row">
-            <div class="mt-6 min-w-36 text-lg sm:my-6">
-              <span class="font-bold">{monthName(month)}</span>
-              <sup class="text-xs">{posts.length}</sup>
-            </div>
-            <ul>
-              {posts.map(data => (
-                <Card {...data} />
+      <section aria-labelledby={`year-${year}`}>
+        <RuleHeading id={`year-${year}`} note={counted(count, "post")}>
+          {year}
+        </RuleHeading>
+        {months.map(({ id, name, rows }) => (
+          <section aria-labelledby={id} class="mt-6">
+            <h3 id={id} class="text-small font-[650]">
+              {name}
+            </h3>
+            <ul class="mt-1">
+              {rows.map(({ post, minutes }) => (
+                <PostRow
+                  post={post}
+                  minutes={minutes}
+                  dateStyle="month-day"
+                  showDescription={false}
+                  heading="h4"
+                />
               ))}
             </ul>
-          </div>
+          </section>
         ))}
-      </div>
+      </section>
     ))}
-  </Main>
+  </div>
 </Layout>

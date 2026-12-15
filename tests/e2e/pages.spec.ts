@@ -179,10 +179,12 @@ test.describe("focus is visible on every control", () => {
 const NARROW_WIDTHS = [320, 360];
 const NARROW_HEIGHT = 740;
 
-/** The home page, a list, and the posts with the longest unbreakable content. */
+/** The home page, the lists, and the posts with the longest unbreakable content. */
 const OVERFLOW_PATHS = [
   "/",
   "/posts",
+  "/tags",
+  "/archives",
   "/posts/where-vim-came-from",
   "/posts/json-resume-pdf-automation",
   "/posts/mattermost-slack-alternative",

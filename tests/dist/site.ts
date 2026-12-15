@@ -96,6 +96,40 @@ export function linkedPostSlugs(root: HTMLElement): string[] {
   return [...new Set(slugs)];
 }
 
+/** A link to the page of a tag, as a list of tags shows it. */
+export interface TagChip {
+  /** The tag as the chip spells it, without the leading "#". */
+  name: string;
+  /** How many posts the chip says have the tag. */
+  count: number;
+  /** The path the chip links to, with nothing percent-encoded. */
+  path: string;
+}
+
+/**
+ * The tag chips in an element. A chip reads "#name 3 posts", or "#name 1 post"
+ * for a single post. One that reads anything else is an error.
+ */
+export function tagChips(root: HTMLElement): TagChip[] {
+  return root.querySelectorAll('a[href^="/tags/"]').map(link => {
+    const text = link.text.replace(/\s+/g, " ").trim();
+    const match = /^#(.+) (\d+) (posts?)$/.exec(text);
+    if (!match) {
+      throw new Error(`A tag chip reads "${text}", not "#name N posts".`);
+    }
+
+    const [, name, digits, noun] = match;
+    const count = Number(digits);
+    if ((count === 1) !== (noun === "post")) {
+      throw new Error(`The tag chip "${text}" counts in the wrong number.`);
+    }
+    const href = link.getAttribute("href") ?? "";
+    // A URL spells Hangul in percent escapes. A tag is compared as written.
+    const path = decodeURIComponent(new URL(href, ORIGIN).pathname);
+    return { name, count, path };
+  });
+}
+
 /** The text of a file in dist, by its path relative to dist. */
 export function readDist(rel: string): string {
   assertBuilt();

@@ -54,14 +54,6 @@ describe("backslashEscapesIn", () => {
   it("takes a backslash before a letter or a digit for part of the text", () => {
     expect(backslashEscapesIn("C:\\Users\\me, \\n and \\0")).toEqual([]);
   });
-
-  it("lets a shrug keep its arm", () => {
-    expect(backslashEscapesIn("Nothing here ¯\\_(ツ)_/¯")).toEqual([]);
-  });
-
-  it("finds an escape next to a shrug", () => {
-    expect(backslashEscapesIn("¯\\_(ツ)_/¯ and 2\\.")).toEqual(["\\."]);
-  });
 });
 
 describe("danglingFragments", () => {

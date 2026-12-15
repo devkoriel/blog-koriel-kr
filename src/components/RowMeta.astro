@@ -2,6 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import { SITE } from "@/config";
 import { formatDate, formatMonthDay } from "@/utils/dates";
+import { labelLang } from "@/utils/lang";
 import { tagSlug } from "@/utils/tags";
 import { tagPath } from "@/utils/url";
 
@@ -59,6 +60,7 @@ const firstTag = tags.at(0);
         {" · "}
         <a
           href={tagPath(tagSlug(firstTag))}
+          lang={labelLang(firstTag)}
           class="-mx-1.5 px-1.5 py-1 underline-offset-[0.25em] hover:text-ink hover:underline"
         >
           #{firstTag}

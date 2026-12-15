@@ -6,9 +6,9 @@ import {
   existsInDist,
   linkedPostSlugs,
   loadMain,
-  ORIGIN,
   postSlugOf,
   readDist,
+  tagChips,
 } from "./site";
 
 interface FeedItem {
@@ -70,12 +70,8 @@ function listedPostIds(basePath: string): string[] {
 
 /** The page that /tags links to for each tag, by the name it shows. */
 function tagPagesByName(): Map<string, string> {
-  const links = loadMain("/tags").querySelectorAll('a[href^="/tags/"]');
   return new Map(
-    links.map(link => [
-      link.text.replace(/^\s*Tag:\s*/, "").trim(),
-      new URL(link.getAttribute("href") ?? "", ORIGIN).pathname,
-    ])
+    tagChips(loadMain("/tags")).map(({ name, path }) => [name, path])
   );
 }
 

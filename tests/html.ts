@@ -5,8 +5,6 @@ const NOT_PROSE = new Set(["pre", "code", "script", "style"]);
 
 // A backslash before ASCII punctuation: what Markdown reads as an escape.
 const BACKSLASH_ESCAPE = /\\[!-/:-@[-`{-~]/g;
-// The one place where prose spells a backslash before punctuation on purpose.
-const SHRUG = "¯\\_(ツ)_/¯";
 
 /** The pieces of text a reader sees under an element, with code left out. */
 export function proseOf(root: HTMLElement): string[] {
@@ -19,7 +17,7 @@ export function proseOf(root: HTMLElement): string[] {
 
 /** The Markdown escapes, such as `\_`, that a piece of text still shows. */
 export function backslashEscapesIn(text: string): string[] {
-  return text.replaceAll(SHRUG, "").match(BACKSLASH_ESCAPE) ?? [];
+  return text.match(BACKSLASH_ESCAPE) ?? [];
 }
 
 function percentDecoded(text: string): string {

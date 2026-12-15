@@ -1,20 +1,37 @@
 ---
-import Main from "@/layouts/Main.astro";
-import Layout from "@/layouts/Layout.astro";
-import Tag from "@/components/Tag.astro";
-import { getPublishedPosts } from "@/utils/collection";
-import { getUniqueTags } from "@/utils/tags";
+import PageHeader from "@/components/PageHeader.astro";
+import RuleHeading from "@/components/RuleHeading.astro";
+import TagChip from "@/components/TagChip.astro";
 import { SITE } from "@/config";
+import Layout from "@/layouts/Layout.astro";
+import { getPublishedPosts } from "@/utils/collection";
+import { counted } from "@/utils/plural";
+import { getUniqueTags, groupTags, tagSlug } from "@/utils/tags";
 
-const tags = getUniqueTags(await getPublishedPosts());
+const posts = await getPublishedPosts();
+const tags = getUniqueTags(posts);
+const groups = groupTags(tags).map(group => ({
+  ...group,
+  id: `group-${tagSlug(group.name)}`,
+}));
+const summary = `${counted(tags.length, "tag")} across ${counted(posts.length, "post")}.`;
 ---
 
 <Layout title={`Tags | ${SITE.title}`}>
-  <Main pageTitle="Tags" pageDesc="All the tags used in posts.">
-    <ul class="flex flex-wrap gap-6">
-      {tags.map(({ slug, name }) => (
-        <Tag tag={slug} tagName={name} />
-      ))}
-    </ul>
-  </Main>
+  <PageHeader title="Tags" description={summary} />
+  <div class="mb-12 flex flex-col gap-10">
+    {groups.map(({ id, name, tags: tagsOfGroup }) => (
+      <section aria-labelledby={id}>
+        <RuleHeading id={id}>{name}</RuleHeading>
+        {/* Each item is a flex box, so a row is as tall as its chips. */}
+        <ul class="mt-4 flex flex-wrap gap-2">
+          {tagsOfGroup.map(tag => (
+            <li class="flex">
+              <TagChip {...tag} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
 </Layout>

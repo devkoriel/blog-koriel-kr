@@ -1,13 +1,16 @@
 ---
 import type { GetStaticPathsOptions } from "astro";
-import Main from "@/layouts/Main.astro";
-import Layout from "@/layouts/Layout.astro";
-import Card from "@/components/Card.astro";
+import PageHeader from "@/components/PageHeader.astro";
 import Pagination from "@/components/Pagination.astro";
+import PostRow from "@/components/PostRow.astro";
+import { SITE } from "@/config";
+import Layout from "@/layouts/Layout.astro";
 import { getPublishedPosts } from "@/utils/collection";
+import { labelLang } from "@/utils/lang";
+import { counted } from "@/utils/plural";
+import { withReadingMinutes } from "@/utils/reading";
 import { getPostsByTag, getUniqueTags } from "@/utils/tags";
 import { tagPath } from "@/utils/url";
-import { SITE } from "@/config";
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
   const posts = await getPublishedPosts();
@@ -22,20 +25,23 @@ export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
 }
 
 const { page, tagName, basePath } = Astro.props;
+const rows = await withReadingMinutes(page.data);
+// The order is worth a word only when there is more than one post.
+const summary = `${counted(page.total, "post")}${page.total > 1 ? ", newest first" : ""}.`;
 ---
 
 <Layout title={`Tag: ${tagName} | ${SITE.title}`}>
-  <Main
-    pageTitle={`Tag: ${tagName}`}
-    pageDesc={`All the articles with the tag "${tagName}".`}
-  >
-    <ul>
-      {page.data.map(data => (
-        <Card {...data} />
-      ))}
-    </ul>
-  </Main>
-
+  <PageHeader
+    kicker="Tag"
+    title={`#${tagName}`}
+    titleLang={labelLang(tagName)}
+    description={summary}
+  />
+  <ul>
+    {rows.map(({ post, minutes }) => (
+      <PostRow post={post} minutes={minutes} dateStyle="full" heading="h2" />
+    ))}
+  </ul>
   <Pagination
     current={page.currentPage}
     last={page.lastPage}

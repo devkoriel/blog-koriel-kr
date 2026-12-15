@@ -1,12 +1,14 @@
 ---
 interface Props {
   title: string;
+  /** The language of the title, where it is not the language of the page. */
+  titleLang?: string;
   description?: string;
   /** A short label above the title. */
   kicker?: string;
 }
 
-const { title, description, kicker } = Astro.props;
+const { title, titleLang, description, kicker } = Astro.props;
 ---
 
 <header class="pt-10 pb-8 sm:pt-14 sm:pb-10">
@@ -15,6 +17,11 @@ const { title, description, kicker } = Astro.props;
       {kicker}
     </p>
   )}
-  <h1 class="text-title leading-[1.15] font-[650] tracking-tight">{title}</h1>
+  <h1
+    lang={titleLang}
+    class="text-title leading-[1.15] font-[650] tracking-tight"
+  >
+    {title}
+  </h1>
   {description && <p class="mt-3 text-ink-2">{description}</p>}
 </header>

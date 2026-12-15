@@ -1,21 +1,44 @@
 ---
-import Layout from "@/layouts/Layout.astro";
-import LinkButton from "@/components/LinkButton.astro";
+import PageHeader from "@/components/PageHeader.astro";
+import PostRow from "@/components/PostRow.astro";
+import RuleHeading from "@/components/RuleHeading.astro";
+import SearchButton from "@/components/SearchButton.astro";
 import { SITE } from "@/config";
+import Layout from "@/layouts/Layout.astro";
+import { getPublishedPosts } from "@/utils/collection";
+import { withReadingMinutes } from "@/utils/reading";
+
+/** How many of the newest posts the page offers. */
+const RECENT_POSTS = 5;
+
+const recent = await withReadingMinutes(
+  (await getPublishedPosts()).slice(0, RECENT_POSTS)
+);
 ---
 
-<Layout title={`404 Not Found | ${SITE.title}`}>
-  <div class="flex flex-1 items-center justify-center">
-    <div class="mb-14 flex flex-col items-center justify-center">
-      <h1 class="text-9xl font-bold text-accent">404</h1>
-      <span aria-hidden="true">¯\_(ツ)_/¯</span>
-      <p class="mt-4 text-2xl sm:text-3xl">Page Not Found</p>
-      <LinkButton
-        href="/"
-        class="my-6 text-lg underline decoration-dashed underline-offset-8"
-      >
-        Go back home
-      </LinkButton>
-    </div>
+<Layout title={`Page not found | ${SITE.title}`}>
+  <PageHeader
+    kicker="404"
+    title="Page not found"
+    description="The page you asked for does not exist. Search the blog or pick a recent post."
+  />
+  {/* A row, so the control is as wide as its label and no wider. */}
+  <div class="flex">
+    <SearchButton />
   </div>
+  {recent.length > 0 && (
+    <section aria-labelledby="recent-title" class="my-12">
+      <RuleHeading id="recent-title">Recent posts</RuleHeading>
+      <ul class="mt-2">
+        {recent.map(({ post, minutes }) => (
+          <PostRow
+            post={post}
+            minutes={minutes}
+            dateStyle="full"
+            showDescription={false}
+          />
+        ))}
+      </ul>
+    </section>
+  )}
 </Layout>
