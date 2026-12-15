@@ -1,22 +1,74 @@
 import { expect, test } from "./fixtures";
 
-/**
- * How far the width of a line set in a stand-in font may be from its width
- * in the web font, as a share of that width.
- */
-const WIDTH_TOLERANCE = 0.02;
+/** The weight of body text. */
+const TEXT_WEIGHT = 400;
+/** The weight of titles and of bold text. */
+const TITLE_WEIGHT = 650;
+/** The weights the stand-ins are fitted to. */
+const WEIGHTS = [TEXT_WEIGHT, TITLE_WEIGHT];
 
-/** The weights the stand-ins are fitted to: body text and titles. */
-const WEIGHTS = [400, 650];
+interface FontStack {
+  /** The custom property that holds the stack. */
+  property: string;
+  webFont: string;
+  /** What the names of its stand-in families start with. */
+  standIn: string;
+  /**
+   * How far the width of a line set in a stand-in font may be from its width
+   * in the web font, as a share of that width.
+   */
+  tolerance: number;
+  /** Lines from the site, measured at both weights. */
+  samples: string[];
+  /** Lines the site never sets bold, measured as text only. */
+  textSamples?: string[];
+}
 
-/** Lines from the site: English, and Korean with Latin words in it. */
-const SAMPLES = [
-  "jinsoo's dev notes",
-  "DevOps, Kubernetes, Web3, and infrastructure engineering notes by Jinsoo Heo. Currently building oracle infrastructure at Chronicle.",
-  "Boosting Bot Protection with HAProxy and Stick Tables",
-  "Run code without any compilers or interpreters, but with ChatGPT (Golang)",
-  "현업 DevOps 엔지니어가 Claude Code로 일하는 실제 방법. 설정 구조, MCP 서버 16개, 커스텀 에이전트 30개, 규칙 2,000줄.",
-  "Synology NAS로 TeslaMate 운영하고 전기차 라이프 만렙 찍기: 궁극의 TeslaMate 가이드 (feat. 원화 입력, 외부 접속, 토큰 설정)",
+const STACKS: FontStack[] = [
+  {
+    property: "--font-sans",
+    webFont: "Geist Variable",
+    standIn: "Geist Fallback",
+    // A hundredth of a line is 3 px on a phone. More than that, and the
+    // lines of a post break at other words when the web font comes in.
+    tolerance: 0.01,
+    // English, and Korean with Latin words in it. Next to a system font,
+    // Geist differs most in its digits, its punctuation, and in t, f and
+    // the slash, so the lines have plenty of those.
+    samples: [
+      "jinsoo's dev notes",
+      "DevOps, Kubernetes, Web3, and infrastructure engineering notes by Jinsoo Heo. Currently building oracle infrastructure at Chronicle.",
+      "Boosting Bot Protection with HAProxy and Stick Tables",
+      "Run code without any compilers or interpreters, but with ChatGPT (Golang)",
+      "Rate limiting: You can use a stick table to count the number of requests made by each client IP address, and apply a rate limit to prevent excessive requests from the same IP.",
+      "Butler Lampson, “Systems,” Butler Lampson, accessed August 5, 2018, https://bwlampson.site/Systems.htm.",
+      "현업 DevOps 엔지니어가 Claude Code로 일하는 실제 방법. 설정 구조, MCP 서버 16개, 커스텀 에이전트 30개, 규칙 2,000줄.",
+      "Synology NAS로 TeslaMate 운영하고 전기차 라이프 만렙 찍기: 궁극의 TeslaMate 가이드 (feat. 원화 입력, 외부 접속, 토큰 설정)",
+      "테슬라 대시 캠, 센트리 캠 영상, NAS로 실시간 백업하기: TeslaUSB 완벽 가이드",
+      "지난 1월 11일부터 12일까지 CID에 다녀왔습니다. CID는 미군내 중범죄를 다루는 기관으로 MP와는 조금 다릅니다.",
+      "1. TeslaMate, 왜 써야 할까요?",
+      "Ken Thompson, 행 편집기를 만들다",
+    ],
+    // An address in a footnote. Nothing sets one bold, and the bold faces
+    // are not fitted to a line that is mostly slashes and digits.
+    textSamples: [
+      "https://web.archive.org/web/20080520075925/http://www.vmunix.com/vim/wish.html",
+    ],
+  },
+  {
+    property: "--font-mono",
+    webFont: "Geist Mono Variable",
+    standIn: "Geist Mono Fallback",
+    // Every character of a mono font is as wide as the next, so one size
+    // fits all of them. A third of a percent was enough to move a word of
+    // inline code to the next line.
+    tolerance: 0.001,
+    samples: [
+      "decltype",
+      "std::for_each(numbers.begin(), numbers.end(), [&sum](int& number) { sum += number; });",
+      "$ sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-4.8 20",
+    ],
+  },
 ];
 
 interface StandInReport {
@@ -28,101 +80,121 @@ interface StandInReport {
   problems: string[];
 }
 
-test("a stand-in font takes the room the web font takes", async ({
-  page,
-}, testInfo) => {
-  await page.goto("/");
+for (const stack of STACKS) {
+  test(`a stand-in font takes the room of ${stack.webFont}`, async ({
+    page,
+  }, testInfo) => {
+    await page.goto("/");
 
-  const report = await page.evaluate(
-    async ({ samples, weights, tolerance }): Promise<StandInReport> => {
-      const WEB_FONT = "Geist Variable";
-      const SIZE = 32;
+    const report = await page.evaluate(
+      async ({
+        property,
+        webFont,
+        standIn,
+        tolerance,
+        samples,
+        textSamples,
+        weights,
+        textWeight,
+      }): Promise<StandInReport> => {
+        const SIZE = 32;
+        const cases = [
+          ...samples.map(text => ({ text, weights })),
+          ...textSamples.map(text => ({ text, weights: [textWeight] })),
+        ];
+        const everyText = cases.map(({ text }) => text).join("");
 
-      const stack = getComputedStyle(document.documentElement)
-        .getPropertyValue("--font-sans")
-        .split(",")
-        .map(name => name.trim());
-      const families = stack
-        .map(name => /^"(Geist Fallback[^"]*)"$/.exec(name)?.[1])
-        .filter(name => name !== undefined);
-      // What draws the characters that neither font has, Hangul above all.
-      const others = stack.filter(name => !name.includes("Geist")).join(", ");
+        const names = getComputedStyle(document.documentElement)
+          .getPropertyValue(property)
+          .split(",")
+          .map(name => name.trim());
+        const families = names
+          .filter(name => name.startsWith(`"${standIn}`))
+          .map(name => name.slice(1, -1));
+        // What draws the characters that neither font has, Hangul above all.
+        const others = names.filter(name => !name.includes("Geist")).join(", ");
 
-      const box = document.createElement("div");
-      box.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font-size:${SIZE}px`;
-      document.body.append(box);
-      const widthOf = (
-        family: string,
-        weight: number,
-        text: string
-      ): number => {
-        const span = document.createElement("span");
-        span.style.fontFamily = `"${family}", ${others}`;
-        span.style.fontWeight = String(weight);
-        span.textContent = text;
-        box.append(span);
-        const { width } = span.getBoundingClientRect();
-        span.remove();
-        return width;
-      };
-      const isLoaded = async (family: string): Promise<boolean> => {
-        try {
-          const loads = weights.map(weight =>
-            document.fonts.load(
-              `${weight} ${SIZE}px "${family}"`,
-              samples.join("")
-            )
-          );
-          const faces = (await Promise.all(loads)).flat();
-          return (
-            faces.length > 0 && faces.every(face => face.status === "loaded")
-          );
-        } catch {
-          return false;
+        const box = document.createElement("div");
+        box.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font-size:${SIZE}px`;
+        document.body.append(box);
+        const widthOf = (
+          family: string,
+          weight: number,
+          text: string
+        ): number => {
+          const span = document.createElement("span");
+          span.style.fontFamily = `"${family}", ${others}`;
+          span.style.fontWeight = String(weight);
+          span.textContent = text;
+          box.append(span);
+          const { width } = span.getBoundingClientRect();
+          span.remove();
+          return width;
+        };
+        const isLoaded = async (family: string): Promise<boolean> => {
+          try {
+            const loads = weights.map(weight =>
+              document.fonts.load(`${weight} ${SIZE}px "${family}"`, everyText)
+            );
+            const faces = (await Promise.all(loads)).flat();
+            return (
+              faces.length > 0 && faces.every(face => face.status === "loaded")
+            );
+          } catch {
+            return false;
+          }
+        };
+
+        if (!(await isLoaded(webFont))) {
+          return { families, missing: [], problems: [`${webFont} is not in`] };
         }
-      };
 
-      if (!(await isLoaded(WEB_FONT))) {
-        return { families, missing: [], problems: [`${WEB_FONT} is not in`] };
-      }
-
-      const missing: string[] = [];
-      const problems: string[] = [];
-      for (const family of families) {
-        if (!(await isLoaded(family))) {
-          missing.push(family);
-          continue;
-        }
-        for (const weight of weights) {
-          for (const text of samples) {
-            const off =
-              widthOf(family, weight, text) / widthOf(WEB_FONT, weight, text) -
-              1;
-            if (Math.abs(off) > tolerance) {
-              const percent = `${off > 0 ? "+" : ""}${(off * 100).toFixed(2)}%`;
-              problems.push(
-                `${family} at ${weight}: ${percent} on "${text.slice(0, 32)}"`
-              );
+        const missing: string[] = [];
+        const problems: string[] = [];
+        for (const family of families) {
+          if (!(await isLoaded(family))) {
+            missing.push(family);
+            continue;
+          }
+          for (const { text, weights: textWeights } of cases) {
+            for (const weight of textWeights) {
+              const off =
+                widthOf(family, weight, text) / widthOf(webFont, weight, text) -
+                1;
+              if (Math.abs(off) > tolerance) {
+                const percent = `${off > 0 ? "+" : ""}${(off * 100).toFixed(2)}%`;
+                problems.push(
+                  `${family} at ${weight}: ${percent} on "${text.slice(0, 32)}"`
+                );
+              }
             }
           }
         }
+        box.remove();
+        return { families, missing, problems };
+      },
+      {
+        ...stack,
+        textSamples: stack.textSamples ?? [],
+        weights: WEIGHTS,
+        textWeight: TEXT_WEIGHT,
       }
-      box.remove();
-      return { families, missing, problems };
-    },
-    { samples: SAMPLES, weights: WEIGHTS, tolerance: WIDTH_TOLERANCE }
-  );
+    );
 
-  for (const family of report.missing) {
-    testInfo.annotations.push({
-      type: "not checked",
-      description: `${family}: this machine does not have its system font`,
-    });
-  }
+    for (const family of report.missing) {
+      testInfo.annotations.push({
+        type: "not checked",
+        description: `${family}: this machine does not have its system font`,
+      });
+    }
 
-  expect(report.families, "the stand-ins named in --font-sans").not.toEqual([]);
-  expect(report.missing, "a stand-in that this machine can draw").not.toEqual(
-    report.families
-  );
-  expect(report.problems).toEqual([]);
-});
+    expect(
+      report.families,
+      `the stand-ins named in ${stack.property}`
+    ).not.toEqual([]);
+    expect(report.missing, "a stand-in that this machine can draw").not.toEqual(
+      report.families
+    );
+    expect(report.problems).toEqual([]);
+  });
+}

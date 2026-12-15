@@ -24,8 +24,9 @@
     "Geist Variable", "Geist Fallback", "Geist Fallback Roboto",
     "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
   --font-mono:
-    "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas,
-    monospace;
+    "Geist Mono Variable", "Geist Mono Fallback",
+    "Geist Mono Fallback Consolas", ui-monospace, SFMono-Regular, Menlo,
+    Consolas, monospace;
 
   --text-display: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
   --text-title: clamp(2rem, 1.5rem + 2vw, 3rem);
