@@ -10,11 +10,6 @@ import { counted } from "@/utils/plural";
 import { groupByMonth, groupByYear } from "@/utils/posts";
 import { withReadingMinutes } from "@/utils/reading";
 
-// Redirect to 404 page if `showArchives` config is false
-if (!SITE.showArchives) {
-  return Astro.redirect("/404");
-}
-
 const posts = await getPublishedPosts();
 
 // Grouped by the date in the site's time zone, not the build machine's.
@@ -49,7 +44,7 @@ const summary =
         </RuleHeading>
         {months.map(({ id, name, rows }) => (
           <section aria-labelledby={id} class="mt-6">
-            <h3 id={id} class="text-small font-[650]">
+            <h3 id={id} class="text-small font-title">
               {name}
             </h3>
             <ul class="mt-1">

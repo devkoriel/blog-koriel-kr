@@ -25,7 +25,6 @@ export default defineConfig({
   build: { format: "directory" },
   integrations: [
     sitemap({
-      filter: page => SITE.showArchives || !page.endsWith("/archives"),
       // Only the root URL keeps its slash.
       serialize: item => ({
         ...item,

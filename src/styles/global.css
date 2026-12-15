@@ -7,6 +7,8 @@
  * utility or not, so component styles can read them with var().
  */
 @theme static {
+  /* These colors and no others: Tailwind's own palette is off. */
+  --color-*: initial;
   --color-bg: #fbfbfa;
   --color-surface: #f3f3f1;
   --color-line: #e1e1dc;
@@ -28,6 +30,9 @@
     "Geist Mono Fallback Consolas", ui-monospace, SFMono-Regular, Menlo,
     Consolas, monospace;
 
+  /* The weight of titles and headings, and of bold text beside them. */
+  --font-weight-title: 650;
+
   --text-display: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
   --text-title: clamp(2rem, 1.5rem + 2vw, 3rem);
   --text-h2: 1.5rem;
@@ -42,13 +47,6 @@
   --container-measure: 48rem;
 
   --radius-box: 0.375rem;
-}
-
-/* The names the old components use, until each of them is replaced. */
-@theme inline {
-  --color-background: var(--color-bg);
-  --color-foreground: var(--color-ink);
-  --color-border: var(--color-line);
 }
 
 /* The dark value of every color token. */

@@ -8,7 +8,6 @@ export const SITE = {
   postPerIndex: 10,
   postPerPage: 6,
   scheduledPostMargin: 15 * 60 * 1000, // 15 minutes
-  showArchives: true,
   repo: "https://github.com/devkoriel/blog-koriel-kr",
   editPost: {
     enabled: true,

@@ -17,7 +17,7 @@ const COMPOSING_KEY_CODE = 229;
 
 const OPTION_CLASS =
   "grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 rounded-box px-3 py-2 text-ink-2 hover:bg-surface aria-selected:bg-surface aria-selected:outline-2 aria-selected:-outline-offset-2 aria-selected:outline-accent";
-const TITLE_CLASS = "font-[650] text-ink";
+const TITLE_CLASS = "font-title text-ink";
 const TAG_CLASS = "font-mono text-meta text-muted";
 const EXCERPT_CLASS = "col-span-2 line-clamp-2 text-small";
 
