@@ -1,14 +1,10 @@
 ---
 import { render, type CollectionEntry } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
 import Tag from "@/components/Tag.astro";
 import Datetime from "@/components/Datetime.astro";
 import EditPost from "@/components/EditPost.astro";
 import ShareLinks from "@/components/ShareLinks.astro";
-import BackButton from "@/components/BackButton.astro";
-import BackToTopButton from "@/components/BackToTopButton.astro";
 import Giscus from "@/components/Giscus.astro";
 import { readingMinutesOf } from "@/markdown/remark-reading-time";
 import { tagSlug } from "@/utils/tags";
@@ -73,7 +69,6 @@ const layoutProps = {
   modDatetime,
   canonicalURL,
   ogImage,
-  scrollSmooth: true,
   lang: post.data.lang,
   tags,
   lcpImage,
@@ -93,15 +88,9 @@ const nextPost = currentPostIndex !== 0 ? allPosts[currentPostIndex - 1] : null;
 ---
 
 <Layout {...layoutProps}>
-  <Header />
-  <BackButton />
-  <main
-    id="main-content"
-    class:list={["app-layout pb-12", { "mt-8": !SITE.showBackButton }]}
-    data-pagefind-body
-  >
+  <div class="mt-8 pb-12" data-pagefind-body>
     <h1
-      transition:name={`post-${post.id}`}
+      style={`view-transition-name: post-${post.id}`}
       class="inline-block text-2xl font-bold text-accent sm:text-3xl"
     >
       {title}
@@ -125,7 +114,7 @@ const nextPost = currentPostIndex !== 0 ? allPosts[currentPostIndex - 1] : null;
       </span>
       <EditPost {hideEditPost} {post} class="max-sm:hidden" />
     </div>
-    <article id="article" class="app-prose mt-8 w-full max-w-app">
+    <article id="article" class="app-prose mt-8 w-full max-w-none">
       <Content />
     </article>
 
@@ -138,8 +127,6 @@ const nextPost = currentPostIndex !== 0 ? allPosts[currentPostIndex - 1] : null;
         <Tag tag={tagSlug(tag)} tagName={tag} size="sm" />
       ))}
     </ul>
-
-    <BackToTopButton />
 
     <ShareLinks />
 
@@ -174,11 +161,10 @@ const nextPost = currentPostIndex !== 0 ? allPosts[currentPostIndex - 1] : null;
         </a>
       )}
     </div>
-  </main>
-  <Footer />
+  </div>
 </Layout>
 
-<script is:inline data-astro-rerun>
+<script is:inline>
   /** Create a progress indicator
    *  at the top */
   function createProgressBar() {
@@ -267,7 +253,7 @@ const nextPost = currentPostIndex !== 0 ? allPosts[currentPostIndex - 1] : null;
         : "-top-3";
 
       const copyButton = document.createElement("button");
-      copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-muted border border-muted px-2 py-1 text-xs leading-4 text-foreground font-medium`;
+      copyButton.className = `copy-code absolute end-3 ${topClass} rounded border bg-surface px-2 py-1 text-xs leading-4 text-foreground font-medium`;
       copyButton.innerHTML = copyButtonLabel;
       codeBlock.setAttribute("tabindex", "0");
       codeBlock.appendChild(copyButton);
@@ -296,9 +282,4 @@ const nextPost = currentPostIndex !== 0 ? allPosts[currentPostIndex - 1] : null;
     }
   }
   attachCopyButtons();
-
-  /* Go to page start after page swap */
-  document.addEventListener("astro:after-swap", () =>
-    window.scrollTo({ left: 0, top: 0, behavior: "instant" })
-  );
 </script>

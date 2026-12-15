@@ -1,0 +1,62 @@
+---
+import IconMoon from "@/assets/icons/IconMoon.svg";
+import IconSun from "@/assets/icons/IconSun.svg";
+
+const ICON_SIZE = 18;
+---
+
+<button
+  type="button"
+  id="theme-toggle"
+  class="theme-toggle grid size-8 place-items-center rounded-box border text-ink-2 hover:border-muted hover:text-ink"
+  aria-label="Dark theme"
+  aria-pressed="false"
+>
+  <IconSun
+    class="sun"
+    width={ICON_SIZE}
+    height={ICON_SIZE}
+    aria-hidden="true"
+  />
+  <IconMoon
+    class="moon"
+    width={ICON_SIZE}
+    height={ICON_SIZE}
+    aria-hidden="true"
+  />
+</button>
+
+<script>
+  import { getTheme, setTheme, watchSystemTheme } from "@/scripts/theme";
+
+  const toggle = document.querySelector("#theme-toggle");
+
+  const reflect = (): void => {
+    toggle?.setAttribute("aria-pressed", String(getTheme() === "dark"));
+  };
+
+  reflect();
+  document.addEventListener("themechange", reflect);
+  toggle?.addEventListener("click", () => {
+    setTheme(getTheme() === "dark" ? "light" : "dark", true);
+  });
+  watchSystemTheme();
+</script>
+
+<style>
+  /* Only the script in the head sets data-theme. Without it nothing can
+     switch the theme, so the button hides and keeps its place. */
+  :global(html:not([data-theme])) .theme-toggle {
+    visibility: hidden;
+  }
+
+  /* The icon shows the theme that is on. */
+  .moon,
+  :global(html[data-theme="dark"]) .sun {
+    display: none;
+  }
+
+  :global(html[data-theme="dark"]) .moon {
+    display: block;
+  }
+</style>

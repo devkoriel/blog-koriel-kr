@@ -1,0 +1,18 @@
+---
+// A plain link, so search works before any script has run. The hint has a
+// fixed width: a script can change its text without moving the header.
+---
+
+<a
+  href="/search"
+  data-search-open
+  class="flex items-center gap-2 rounded-box border px-2 py-1 text-small whitespace-nowrap text-ink-2 hover:border-muted hover:text-ink"
+>
+  Search{" "}
+  <kbd
+    data-search-kbd
+    class="hidden w-[6ch] text-center font-mono text-meta text-muted sm:block"
+  >
+    Ctrl K
+  </kbd>
+</a>

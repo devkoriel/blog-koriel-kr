@@ -2,8 +2,6 @@
 import Main from "@/layouts/Main.astro";
 import Layout from "@/layouts/Layout.astro";
 import Tag from "@/components/Tag.astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
 import { getPublishedPosts } from "@/utils/collection";
 import { getUniqueTags } from "@/utils/tags";
 import { SITE } from "@/config";
@@ -12,7 +10,6 @@ const tags = getUniqueTags(await getPublishedPosts());
 ---
 
 <Layout title={`Tags | ${SITE.title}`}>
-  <Header />
   <Main pageTitle="Tags" pageDesc="All the tags used in posts.">
     <ul class="flex flex-wrap gap-6">
       {tags.map(({ slug, name }) => (
@@ -20,5 +17,4 @@ const tags = getUniqueTags(await getPublishedPosts());
       ))}
     </ul>
   </Main>
-  <Footer />
 </Layout>

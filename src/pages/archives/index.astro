@@ -1,8 +1,6 @@
 ---
 import Main from "@/layouts/Main.astro";
 import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
 import Card from "@/components/Card.astro";
 import { getPublishedPosts } from "@/utils/collection";
 import { monthName } from "@/utils/dates";
@@ -25,7 +23,6 @@ const years = groupByYear(await getPublishedPosts(), SITE.timezone).map(
 ---
 
 <Layout title={`Archives | ${SITE.title}`}>
-  <Header />
   <Main pageTitle="Archives" pageDesc="All the articles I've archived.">
     {years.map(({ year, count, months }) => (
       <div>
@@ -47,5 +44,4 @@ const years = groupByYear(await getPublishedPosts(), SITE.timezone).map(
       </div>
     ))}
   </Main>
-  <Footer />
 </Layout>
