@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build && pagefind --site dist --force-language en",
+    "build": "astro check && astro build --force && pagefind --site dist --force-language en",
     "preview": "wrangler dev --port 8788",
     "sync": "astro sync",
     "astro": "astro",
