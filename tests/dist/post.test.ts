@@ -179,7 +179,10 @@ describe("post pages in the built site", () => {
         ["headings", scanned.headings.length, "h1, h2, h3, h4, h5, h6"],
       ] as const;
       return counts.flatMap(([what, found, selector]) => {
-        const rendered = article.querySelectorAll(selector).length;
+        // The renderer gives the footnotes a heading that no post wrote.
+        const rendered = article
+          .querySelectorAll(selector)
+          .filter(element => !element.closest("[data-footnotes]")).length;
         return found === rendered
           ? []
           : [`${id}: ${found} ${what} scanned, ${rendered} rendered`];

@@ -128,4 +128,15 @@ describe("post bodies", () => {
 
     expect(h1s).toEqual([]);
   });
+
+  // Ghost wrote footnotes as links to ids that the pages never had.
+  it("no Ghost footnote links remain", () => {
+    const links = posts.flatMap(post =>
+      scanBody(post.body).outsideFences.flatMap((text, index) =>
+        text.includes("](#fn") ? [locate(post, index + 1)] : []
+      )
+    );
+
+    expect(links).toEqual([]);
+  });
 });
