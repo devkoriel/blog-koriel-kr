@@ -5,14 +5,12 @@ pubDatetime: 2023-03-09T18:11:06.000Z
 draft: false
 tags:
   - slack
-  - lambda
   - aws-lambda
   - serverless
   - serverless-framework
   - chatgpt
   - slack-bot
   - aws-api-gateway
-  - api-gateway
 ogImage: "https://images.unsplash.com/photo-1524635962361-d7f8ae9c79b1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwxMTc3M3wwfDF8c2VhcmNofDN8fHNsYWNrfGVufDB8fHx8MTY3ODM4NTM3OQ&ixlib=rb-4.0.3&q=80&w=2000"
 description: In recent years, natural language processing (NLP) has become increasingly popular in the technology industry. With advancements in machine learning and AI, ...
 lang: en

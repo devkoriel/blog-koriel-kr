@@ -6,7 +6,6 @@ draft: false
 tags:
   - tesla
   - tessie
-  - telegrambot
   - telegram
   - automation
 ogImage: "https://images.unsplash.com/photo-1654764451028-6044fcb06ccb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc3M3wwfDF8c2VhcmNofDJ8fHRlbGVncmFtJTIwYm90fGVufDB8fHx8MTcyODQ0Nzk4M3ww&ixlib=rb-4.0.3&q=80&w=2000"

@@ -1,5 +1,4 @@
 ---
-import { getCollection } from "astro:content";
 import type { GetStaticPathsOptions } from "astro";
 import Main from "@/layouts/Main.astro";
 import Layout from "@/layouts/Layout.astro";
@@ -7,23 +6,20 @@ import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Card from "@/components/Card.astro";
 import Pagination from "@/components/Pagination.astro";
-import getUniqueTags from "@/utils/getUniqueTags";
-import getPostsByTag from "@/utils/getPostsByTag";
+import { getPublishedPosts } from "@/utils/collection";
+import { getPostsByTag, getUniqueTags } from "@/utils/tags";
 import { SITE } from "@/config";
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
-  const posts = await getCollection("blog");
-  const tags = getUniqueTags(posts);
+  const posts = await getPublishedPosts();
 
-  return tags.flatMap(({ tag, tagName }) => {
-    const tagPosts = getPostsByTag(posts, tag);
-
-    return paginate(tagPosts, {
-      params: { tag },
-      props: { tagName },
+  return getUniqueTags(posts).flatMap(({ slug, name }) =>
+    paginate(getPostsByTag(posts, slug), {
+      params: { tag: slug },
+      props: { tagName: name },
       pageSize: SITE.postPerPage,
-    });
-  });
+    })
+  );
 }
 
 const params = Astro.params;

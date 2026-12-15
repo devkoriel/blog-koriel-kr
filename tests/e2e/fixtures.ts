@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test as base, expect } from "@playwright/test";
+import { parseRedirectRules, type RedirectRule } from "../redirects";
 
 /** Third-party hosts the site talks to. Tests never reach them. */
 const THIRD_PARTY =
@@ -82,26 +83,10 @@ export function readLegacyUrls(): string[] {
     .filter(line => line !== "");
 }
 
-export interface RedirectRule {
-  source: string;
-  target: string;
-  status: number;
-}
-
 /** The rules in `public/_redirects`, in file order. */
 export function readRedirectRules(): RedirectRule[] {
   const file = fileURLToPath(
     new URL("../../public/_redirects", import.meta.url)
   );
-  return readFileSync(file, "utf8")
-    .split("\n")
-    .map(line => line.trim())
-    .filter(line => line !== "" && !line.startsWith("#"))
-    .map(line => {
-      const [source, target, status] = line.split(/\s+/);
-      if (!source || !target || !status) {
-        throw new Error(`Malformed line in public/_redirects: "${line}"`);
-      }
-      return { source, target, status: Number(status) };
-    });
+  return parseRedirectRules(readFileSync(file, "utf8"));
 }

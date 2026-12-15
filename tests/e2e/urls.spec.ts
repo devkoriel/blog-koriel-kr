@@ -102,3 +102,46 @@ test("page URLs published with a trailing slash still reach the page", async ({
   expect(pages.length).toBeGreaterThan(0);
   expect(failures, failures.join("\n")).toEqual([]);
 });
+
+// Old tag slugs, and tags that were folded into another, by the tag that
+// answers for them now.
+const MOVED_TAGS: Record<string, string> = {
+  "c-11": "cpp11",
+  "modern-c": "cpp11",
+  golang: "go",
+  "synology-nas": "synology",
+  nas: "synology",
+  telegrambot: "telegram",
+  lambda: "aws-lambda",
+  "api-gateway": "aws-api-gateway",
+};
+
+test("merged tag URLs redirect once to the surviving tag", async ({
+  request,
+}) => {
+  const failures: string[] = [];
+
+  for (const [from, to] of Object.entries(MOVED_TAGS)) {
+    const hops = [
+      [`/tags/${from}`, `/tags/${to}`],
+      [`/tags/${from}/`, `/tags/${to}`],
+      // A later page of the old tag follows it to the same page number.
+      [`/tags/${from}/2`, `/tags/${to}/2`],
+    ];
+    for (const [url, target] of hops) {
+      const { status, location } = await fetchOnce(request, url);
+      if (status !== 301 || location !== target) {
+        failures.push(
+          `${url} -> ${status} ${location ?? "(no location)"}, want 301 ${target}`
+        );
+      }
+    }
+
+    const landed = await fetchOnce(request, `/tags/${to}`);
+    if (landed.status !== 200) {
+      failures.push(`/tags/${to} -> ${landed.status}, want 200`);
+    }
+  }
+
+  expect(failures, failures.join("\n")).toEqual([]);
+});

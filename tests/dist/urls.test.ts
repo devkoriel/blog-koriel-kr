@@ -1,5 +1,6 @@
 import { XMLParser } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
+import { parseRedirectRules } from "../redirects";
 import { existsInDist, listPages, loadPage, ORIGIN, readDist } from "./site";
 
 type SitemapIndex = { sitemapindex: { sitemap: { loc: string }[] } };
@@ -111,6 +112,26 @@ describe("URLs in the built site", () => {
 
     expect(links.length).toBeGreaterThan(0);
     expect(failures).toEqual([]);
+  });
+
+  // Cloudflare answers with the redirect even when a page exists at its
+  // source, so that page could never be opened.
+  it("no redirect rule hides a page of the build", () => {
+    const rules = parseRedirectRules(readDist("_redirects"));
+
+    const hidden = rules.flatMap(({ source }) => {
+      const pattern = source.endsWith("/*") ? source.slice(0, -1) : source;
+      if (/[*:]/.test(pattern)) {
+        throw new Error(`This test cannot read the rule for "${source}".`);
+      }
+      if (pattern === source) return existsInDist(source) ? [source] : [];
+      return pages
+        .filter(page => page.path.startsWith(pattern))
+        .map(page => `${page.path}, by ${source}`);
+    });
+
+    expect(rules.length).toBeGreaterThan(0);
+    expect(hidden).toEqual([]);
   });
 
   it.each(["llms.txt", "ai.txt"])(

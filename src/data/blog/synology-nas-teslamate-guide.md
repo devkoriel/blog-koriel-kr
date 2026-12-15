@@ -7,7 +7,6 @@ draft: false
 tags:
   - tesla
   - synology
-  - synology-nas
   - teslamate
   - grafana
   - automation

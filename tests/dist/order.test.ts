@@ -1,8 +1,15 @@
 import { XMLParser } from "fast-xml-parser";
 import { NodeType, type HTMLElement, type Node } from "node-html-parser";
 import { describe, expect, it } from "vitest";
-import { loadPublishedPosts } from "../content/scan";
-import { existsInDist, loadMain, postSlugOf, readDist } from "./site";
+import { loadPublishedPosts, postTags } from "../content/scan";
+import {
+  existsInDist,
+  linkedPostSlugs,
+  loadMain,
+  ORIGIN,
+  postSlugOf,
+  readDist,
+} from "./site";
 
 interface FeedItem {
   link: string;
@@ -48,11 +55,7 @@ const isDefined = <T>(value: T | undefined): value is T => value !== undefined;
 
 /** Ids of the posts an element links to, in document order, each once. */
 function linkedPostIds(root: HTMLElement): string[] {
-  const ids = root
-    .querySelectorAll("a[href]")
-    .map(anchor => knownPostId(anchor.getAttribute("href") ?? ""))
-    .filter(isDefined);
-  return [...new Set(ids)];
+  return linkedPostSlugs(root).filter(slug => knownIds.has(slug));
 }
 
 /** The posts on every page of a list: `<base>`, `<base>/2` and so on. */
@@ -63,6 +66,17 @@ function listedPostIds(basePath: string): string[] {
     if (!existsInDist(pagePath)) return ids;
     ids.push(...linkedPostIds(loadMain(pagePath)));
   }
+}
+
+/** The page that /tags links to for each tag, by the name it shows. */
+function tagPagesByName(): Map<string, string> {
+  const links = loadMain("/tags").querySelectorAll('a[href^="/tags/"]');
+  return new Map(
+    links.map(link => [
+      link.text.replace(/^\s*Tag:\s*/, "").trim(),
+      new URL(link.getAttribute("href") ?? "", ORIGIN).pathname,
+    ])
+  );
 }
 
 /**
@@ -132,17 +146,27 @@ describe("post order in the built site", () => {
     expectOrder(listedPostIds("/posts"), allIds);
   });
 
-  it("the pages of a tag list its posts, newest first", () => {
-    // Four posts have no tags at all.
-    const tagged = posts
-      .filter(
-        ({ frontmatter }) =>
-          Array.isArray(frontmatter.tags) &&
-          frontmatter.tags.includes("development")
-      )
-      .map(post => post.id);
+  it("every tag has its own pages, which list its posts newest first", () => {
+    const pages = tagPagesByName();
+    const names = [...new Set(posts.flatMap(postTags))];
 
-    expectOrder(listedPostIds("/tags/development"), tagged);
+    const failures = names.flatMap(name => {
+      const page = pages.get(name);
+      if (page === undefined) return [`${name}: /tags does not link to it`];
+
+      const tagged = posts
+        .filter(post => postTags(post).includes(name))
+        .map(post => post.id);
+      const listed = listedPostIds(page);
+      return listed.join() === tagged.join()
+        ? []
+        : [`${name} at ${page}: lists ${listed.join()}, has ${tagged.join()}`];
+    });
+
+    expect(names.length).toBeGreaterThan(0);
+    expect(failures).toEqual([]);
+    // And no page for a tag that no post has.
+    expect([...pages.keys()].sort()).toEqual([...names].sort());
   });
 
   it("the archive files every post, newest first, under its Seoul month", () => {

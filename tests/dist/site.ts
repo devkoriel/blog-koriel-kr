@@ -84,6 +84,18 @@ export function postSlugOf(href: string): string | undefined {
   return /^\/posts\/([^/]+)$/.exec(url.pathname)?.[1];
 }
 
+/**
+ * The last segment of every `/posts/<segment>` link in an element, each once,
+ * in document order. Callers keep the segments that are post ids.
+ */
+export function linkedPostSlugs(root: HTMLElement): string[] {
+  const slugs = root
+    .querySelectorAll("a[href]")
+    .map(anchor => postSlugOf(anchor.getAttribute("href") ?? ""))
+    .filter(slug => slug !== undefined);
+  return [...new Set(slugs)];
+}
+
 /** The text of a file in dist, by its path relative to dist. */
 export function readDist(rel: string): string {
   assertBuilt();

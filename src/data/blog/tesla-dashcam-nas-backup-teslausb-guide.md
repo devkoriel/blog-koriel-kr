@@ -8,8 +8,6 @@ tags:
   - tesla
   - teslausb
   - synology
-  - nas
-  - synology-nas
   - backup
   - automation
 ogImage: "https://images.unsplash.com/photo-1560591199-cb0edbb6f491?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc3M3wwfDF8c2VhcmNofDJ8fHRlc2xhfGVufDB8fHx8MTcyODQ0ODM0MXww&ixlib=rb-4.0.3&q=80&w=2000"

@@ -97,3 +97,30 @@
 /posts/gnomeeul-wihan-deurobdaun-teomineol-guake /posts/gnome-dropdown-terminal-guake 301
 /posts/gcc-g-dareun-beojeon-cugahago-paekiji-gwanrihagi/ /posts/gcc-gpp-version-management 301
 /posts/gcc-g-dareun-beojeon-cugahago-paekiji-gwanrihagi /posts/gcc-gpp-version-management 301
+
+# Tag merges -> the tag that holds the posts now (8 old tag slugs)
+# The /* rule carries a page number over: /tags/golang/2 -> /tags/go/2.
+/tags/c-11/ /tags/cpp11 301
+/tags/c-11 /tags/cpp11 301
+/tags/c-11/* /tags/cpp11/:splat 301
+/tags/modern-c/ /tags/cpp11 301
+/tags/modern-c /tags/cpp11 301
+/tags/modern-c/* /tags/cpp11/:splat 301
+/tags/golang/ /tags/go 301
+/tags/golang /tags/go 301
+/tags/golang/* /tags/go/:splat 301
+/tags/synology-nas/ /tags/synology 301
+/tags/synology-nas /tags/synology 301
+/tags/synology-nas/* /tags/synology/:splat 301
+/tags/nas/ /tags/synology 301
+/tags/nas /tags/synology 301
+/tags/nas/* /tags/synology/:splat 301
+/tags/telegrambot/ /tags/telegram 301
+/tags/telegrambot /tags/telegram 301
+/tags/telegrambot/* /tags/telegram/:splat 301
+/tags/lambda/ /tags/aws-lambda 301
+/tags/lambda /tags/aws-lambda 301
+/tags/lambda/* /tags/aws-lambda/:splat 301
+/tags/api-gateway/ /tags/aws-api-gateway 301
+/tags/api-gateway /tags/aws-api-gateway 301
+/tags/api-gateway/* /tags/aws-api-gateway/:splat 301

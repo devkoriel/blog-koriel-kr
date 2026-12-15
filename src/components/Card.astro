@@ -1,6 +1,5 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { slugifyStr } from "@/utils/slugify";
 import { postPath } from "@/utils/url";
 import Datetime from "./Datetime.astro";
 
@@ -22,7 +21,7 @@ const { title, description, ...props } = data;
       "focus-visible:no-underline focus-visible:underline-offset-0",
     ]}
   >
-    <Heading style={{ viewTransitionName: slugifyStr(title) }}>{title}</Heading>
+    <Heading style={{ viewTransitionName: `post-${id}` }}>{title}</Heading>
   </a>
   <Datetime {...props} />
   <p>{description}</p>

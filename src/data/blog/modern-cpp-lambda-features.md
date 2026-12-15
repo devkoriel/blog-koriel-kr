@@ -6,7 +6,6 @@ draft: false
 tags:
   - c++
   - c++11
-  - modern-c++
 ogImage: "https://images.unsplash.com/photo-1543849543-fe1da4dc5b09?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwxMTc3M3wwfDF8c2VhcmNofDN8fGMlMjAlMjB8ZW58MHx8fHwxNjc5MTY0NzMw&ixlib=rb-4.0.3&q=80&w=2000"
 description: lambda는 람다 표현식 또는 람다 함수, 익명 함수(anonymous function)로 불립니다. 그 성질은 함수 객체(functor)와 동일합니다. 그 이름처럼 몸통은 있지만 이름이 없는 함수입니다. 요즘 대부분의 프로그래밍 언어들은 이 lambda를 지원하고 있습니다.  ...
 lang: ko

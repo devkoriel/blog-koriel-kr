@@ -1,14 +1,43 @@
 import { describe, expect, it } from "vitest";
-import { loadPosts } from "./scan";
+import { TAG_GROUPS } from "@/data/tag-groups";
+import { OTHER_TAGS, tagSlug } from "@/utils/tags";
+import {
+  listMarkdownFiles,
+  loadPosts,
+  locate,
+  postTags,
+  scanBody,
+} from "./scan";
 
 // Ghost stamped every post it held with a new modified date on these two
 // days. Those dates say nothing about when a post last changed.
 const GHOST_BULK_SAVE_DAYS = ["2018-08-22", "2023-03-18"];
 
+const posts = loadPosts();
+
+/** Every spelling of a tag in use, under the slug the site gives it. */
+function tagNamesBySlug(): Map<string, Set<string>> {
+  const names = new Map<string, Set<string>>();
+  for (const name of posts.flatMap(postTags)) {
+    const slug = tagSlug(name);
+    names.set(slug, (names.get(slug) ?? new Set()).add(name));
+  }
+  return names;
+}
+
+describe("post files", () => {
+  // A post in a folder would get a slash in its id, and with it in its URL,
+  // its social card path and its view-transition name.
+  it("posts live directly in src/data/blog", () => {
+    const files = listMarkdownFiles();
+
+    expect(files.length).toBeGreaterThan(0);
+    expect(files.filter(file => file.includes("/"))).toEqual([]);
+  });
+});
+
 describe("post frontmatter", () => {
   it("has no modified date left over from a Ghost bulk save", () => {
-    const posts = loadPosts();
-
     const stamped = posts
       .filter(({ frontmatter }) =>
         GHOST_BULK_SAVE_DAYS.includes(
@@ -19,5 +48,73 @@ describe("post frontmatter", () => {
 
     expect(posts.length).toBeGreaterThan(0);
     expect(stamped).toEqual([]);
+  });
+});
+
+describe("tags", () => {
+  // Two names with one slug share a tag page, as "c" and "c++" once did.
+  it("no two tag names share a slug", () => {
+    const names = tagNamesBySlug();
+
+    const shared = [...names]
+      .filter(([, spellings]) => spellings.size > 1)
+      .map(([slug, spellings]) => `${slug}: ${[...spellings].join(", ")}`);
+
+    expect(names.size).toBeGreaterThan(0);
+    expect(shared).toEqual([]);
+  });
+
+  // The post page would link to the tag twice.
+  it("no post lists a tag twice", () => {
+    const repeats = posts.flatMap(post => {
+      const slugs = postTags(post).map(tagSlug);
+      return slugs
+        .filter((slug, index) => slugs.indexOf(slug) !== index)
+        .map(slug => `${post.id}: ${slug}`);
+    });
+
+    expect(repeats).toEqual([]);
+  });
+
+  it("tag groups only name tags that exist", () => {
+    const inUse = tagNamesBySlug();
+
+    const unused = TAG_GROUPS.flatMap(({ name, slugs }) =>
+      slugs.filter(slug => !inUse.has(slug)).map(slug => `${name}: ${slug}`)
+    );
+
+    expect(TAG_GROUPS.length).toBeGreaterThan(0);
+    expect(unused).toEqual([]);
+  });
+
+  it("no tag group lists a slug twice", () => {
+    const listed = TAG_GROUPS.flatMap(group => group.slugs);
+
+    const repeated = listed.filter(
+      (slug, index) => listed.indexOf(slug) !== index
+    );
+
+    expect(repeated).toEqual([]);
+  });
+
+  // The tags page would show two sections under one heading.
+  it("tag groups have names of their own, and none takes the name of the rest", () => {
+    const names = TAG_GROUPS.map(group => group.name);
+
+    expect(new Set(names).size).toBe(names.length);
+    expect(names).not.toContain(OTHER_TAGS);
+  });
+});
+
+describe("post bodies", () => {
+  // Without its closing marker, a fence turns the rest of a post into code.
+  it("every code fence closes", () => {
+    const open = posts.flatMap(post =>
+      scanBody(post.body)
+        .fences.filter(fence => !fence.closed)
+        .map(fence => locate(post, fence.line))
+    );
+
+    expect(open).toEqual([]);
   });
 });

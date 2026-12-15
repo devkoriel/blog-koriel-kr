@@ -1,3 +1,4 @@
+import { compareText } from "./compare";
 import { datePartsIn } from "./dates";
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
@@ -25,11 +26,6 @@ export interface MonthGroup<T> {
   posts: T[];
 }
 
-function compareIds(a: string, b: string): number {
-  if (a === b) return 0;
-  return a < b ? -1 : 1;
-}
-
 /**
  * Posts by publish date, newest first. The modified date plays no part, so
  * editing an old post does not move it. Posts published at the same instant
@@ -39,7 +35,7 @@ export function sortByPubDate<T extends PostLike>(posts: readonly T[]): T[] {
   return [...posts].sort(
     (a, b) =>
       b.data.pubDatetime.getTime() - a.data.pubDatetime.getTime() ||
-      compareIds(a.id, b.id)
+      compareText(a.id, b.id)
   );
 }
 

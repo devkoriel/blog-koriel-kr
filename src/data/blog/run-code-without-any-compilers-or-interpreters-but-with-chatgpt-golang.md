@@ -6,7 +6,6 @@ modDatetime: 2023-03-09T17:48:37.000Z
 draft: false
 tags:
   - chatgpt
-  - golang
   - go
   - prompt-engineering
 ogImage: "https://images.unsplash.com/photo-1675865254433-6ba341f0f00b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwxMTc3M3wwfDF8c2VhcmNofDEzfHxjaGF0Z3B0fGVufDB8fHx8MTY3ODM4MDMxNg&ixlib=rb-4.0.3&q=80&w=2000"

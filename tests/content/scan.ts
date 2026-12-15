@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 
-const BLOG_DIR = fileURLToPath(
+export const BLOG_DIR = fileURLToPath(
   new URL("../../src/data/blog/", import.meta.url)
 );
 
@@ -12,6 +12,9 @@ const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/;
 /** The one date form the posts use: ISO 8601 in UTC. */
 const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 
+/** What `src/content.config.ts` gives a post that names no tags. */
+const DEFAULT_TAGS = ["others"];
+
 /** A post as it sits in `src/data/blog`. */
 export interface SourcePost {
   /** The file name without `.md`. It is also the post's URL slug. */
@@ -19,6 +22,8 @@ export interface SourcePost {
   frontmatter: Record<string, unknown>;
   /** The Markdown after the frontmatter. */
   body: string;
+  /** The line of the file on which `body` starts. */
+  bodyLine: number;
 }
 
 /** A post the site publishes, with its dates parsed. */
@@ -45,7 +50,16 @@ function readPost(fileName: string): SourcePost {
     id: fileName.slice(0, -".md".length),
     frontmatter,
     body: source.slice(match[0].length),
+    bodyLine: match[0].split("\n").length,
   };
+}
+
+/** Every Markdown file under `src/data/blog`, as a path relative to it. */
+export function listMarkdownFiles(): string[] {
+  return readdirSync(BLOG_DIR, { recursive: true, encoding: "utf8" })
+    .filter(file => file.endsWith(".md"))
+    .map(file => file.split(path.sep).join("/"))
+    .sort();
 }
 
 /** Every post in `src/data/blog`. A file starting with `_` is not a post. */
@@ -54,6 +68,26 @@ export function loadPosts(): SourcePost[] {
     .filter(name => name.endsWith(".md") && !name.startsWith("_"))
     .sort()
     .map(readPost);
+}
+
+/** The tags of a post, or the site's default tag when it names none. */
+export function postTags(post: SourcePost): string[] {
+  const { tags } = post.frontmatter;
+  if (tags === undefined || tags === null) return [...DEFAULT_TAGS];
+  if (
+    !Array.isArray(tags) ||
+    !tags.every((tag): tag is string => typeof tag === "string")
+  ) {
+    throw new Error(
+      `${post.id}: tags must be a list of text, got ${JSON.stringify(tags)}.`
+    );
+  }
+  return tags;
+}
+
+/** `<id>.md:<line>` for a line of a post's body, as an editor counts lines. */
+export function locate(post: SourcePost, line: number): string {
+  return `${post.id}.md:${post.bodyLine + line - 1}`;
 }
 
 function readDate(post: SourcePost, field: string): Date | undefined {
@@ -86,4 +120,113 @@ export function loadPublishedPosts(): PublishedPost[] {
       (a, b) =>
         b.published.getTime() - a.published.getTime() || (a.id < b.id ? -1 : 1)
     );
+}
+
+/** What `scanBody` finds in the Markdown of a post. Lines count from 1. */
+export interface ScannedBody {
+  /** `#` headings outside fences. The `===` and `---` forms are not seen. */
+  headings: { depth: number; line: number }[];
+  /** Fenced code blocks, by the line each opens on. */
+  fences: { lang: string; line: number; closed: boolean }[];
+  /** Inline images outside fences. */
+  images: { alt: string; src: string; title?: string; line: number }[];
+  /** The lines with fenced code blanked, so index + 1 is the line number. */
+  outsideFences: string[];
+}
+
+// Any indentation and any block-quote markers may come first, so that a
+// fence inside a list item or a quote is seen too.
+const FENCE = /^[ \t>]*(`{3,}|~{3,})(.*)$/;
+// A heading may open a list item or a block quote: "- ### Title", "> # Title".
+const HEADING =
+  /^(?: {0,3}(?:>[ \t]?|(?:[-*+]|\d{1,9}[.)])[ \t]+))* {0,3}(#{1,6})(?:[ \t]|$)/;
+// ![alt](src "title"): the src may sit in <...> or hold one level of (...).
+const IMAGE =
+  /!\[((?:\\.|[^\]\\])*)\]\(\s*(?:<([^>]*)>|((?:\\.|[^\s()\\]|\((?:\\.|[^\s()\\])*\))*))(?:\s+(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'))?\s*\)/g;
+const ESCAPED_PUNCTUATION = /\\([!-/:-@[-`{-~])/g;
+
+const unescape = (text: string): string =>
+  text.replace(ESCAPED_PUNCTUATION, "$1");
+
+interface OpenFence {
+  marker: string;
+  lang: string;
+  line: number;
+}
+
+/** The fence that a line opens, if it opens one. */
+function fenceOpenedBy(text: string, line: number): OpenFence | undefined {
+  const match = FENCE.exec(text);
+  if (!match) return undefined;
+  const [, marker, info] = match;
+  // Backticks later on the line make it inline code, not a fence.
+  if (marker.startsWith("`") && info.includes("`")) return undefined;
+  return { marker, lang: info.trim().split(/\s+/)[0], line };
+}
+
+function closesFence(text: string, open: OpenFence): boolean {
+  const match = FENCE.exec(text);
+  if (!match) return false;
+  const [, marker, rest] = match;
+  return (
+    marker[0] === open.marker[0] &&
+    marker.length >= open.marker.length &&
+    rest.trim() === ""
+  );
+}
+
+function imagesOn(text: string, line: number): ScannedBody["images"] {
+  return [...text.matchAll(IMAGE)].map(match => {
+    const title = match[4] ?? match[5];
+    return {
+      alt: unescape(match[1]),
+      src: match[2] ?? unescape(match[3]),
+      ...(title === undefined ? {} : { title: unescape(title) }),
+      line,
+    };
+  });
+}
+
+/**
+ * Finds the headings, code fences and images in the Markdown of a post. It
+ * reads line by line and knows only the syntax the posts use, so it is a
+ * guard for authors, not a Markdown parser.
+ */
+export function scanBody(body: string): ScannedBody {
+  const scanned: ScannedBody = {
+    headings: [],
+    fences: [],
+    images: [],
+    outsideFences: [],
+  };
+  let open: OpenFence | undefined;
+
+  for (const [index, text] of body.split(/\r?\n/).entries()) {
+    const line = index + 1;
+
+    if (open) {
+      scanned.outsideFences.push("");
+      if (closesFence(text, open)) {
+        scanned.fences.push({ lang: open.lang, line: open.line, closed: true });
+        open = undefined;
+      }
+      continue;
+    }
+
+    open = fenceOpenedBy(text, line);
+    if (open) {
+      scanned.outsideFences.push("");
+      continue;
+    }
+
+    scanned.outsideFences.push(text);
+    const heading = HEADING.exec(text);
+    if (heading) scanned.headings.push({ depth: heading[1].length, line });
+    scanned.images.push(...imagesOn(text, line));
+  }
+
+  if (open) {
+    scanned.fences.push({ lang: open.lang, line: open.line, closed: false });
+  }
+  return scanned;
 }

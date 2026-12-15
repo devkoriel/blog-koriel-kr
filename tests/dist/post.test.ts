@@ -1,8 +1,14 @@
 import type { HTMLElement } from "node-html-parser";
 import { describe, expect, it } from "vitest";
 import { readingMinutes } from "@/utils/reading-time";
-import { loadPublishedPosts } from "../content/scan";
-import { loadMain, postSlugOf } from "./site";
+import { loadPublishedPosts, scanBody } from "../content/scan";
+import {
+  linkedPostSlugs,
+  listPages,
+  loadMain,
+  postSlugOf,
+  readDist,
+} from "./site";
 
 const TIME_ZONE = "Asia/Seoul";
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
@@ -59,6 +65,22 @@ function adjacentPost(
     .find(anchor => anchor.text.trim().startsWith(label));
   const id = link ? postSlugOf(link.getAttribute("href") ?? "") : undefined;
   return id !== undefined && knownIds.has(id) ? id : undefined;
+}
+
+/** The view-transition-name that the title of a post carries on every page. */
+const titleName = (id: string): string => `post-${id}`;
+
+/** Every view-transition-name that the HTML of a page declares. */
+function declaredNames(html: string): string[] {
+  const declarations = html.matchAll(/view-transition-name:\s*([^;}"'\s!]+)/g);
+  return [...declarations].map(match => match[1]);
+}
+
+/** The posts whose titles a page has to name: its own, or those it lists. */
+function titledPosts(pagePath: string): string[] {
+  const own = postSlugOf(pagePath);
+  if (own !== undefined && knownIds.has(own)) return [own];
+  return linkedPostSlugs(loadMain(pagePath)).filter(slug => knownIds.has(slug));
 }
 
 /** The minutes in the "N min read" label, or NaN when there is none. */
@@ -123,6 +145,48 @@ describe("post pages in the built site", () => {
         ({ id, modified }) => `${id}: updated ${seoulDate(modified)}`
       )
     );
+  });
+
+  // A title morphs between a list and its post when both pages give it the
+  // same view-transition-name. A name used twice on a page stops the morph.
+  it("a post title has one view-transition-name, on its page and in every list", () => {
+    const failures = listPages().flatMap(({ path: pagePath, file }) => {
+      const declared = declaredNames(readDist(file));
+      const titled = titledPosts(pagePath);
+      return allIds.flatMap(id => {
+        const count = declared.filter(name => name === titleName(id)).length;
+        const fits = titled.includes(id) ? count === 1 : count <= 1;
+        return fits
+          ? []
+          : [`${pagePath}: ${titleName(id)} is declared ${count} times`];
+      });
+    });
+
+    expect(failures).toEqual([]);
+  });
+
+  // The content tests judge the Markdown through a small scanner. Here it has
+  // to count what the real renderer made of the same post.
+  it("the content scanner sees the code, images and headings a page renders", () => {
+    const failures = posts.flatMap(({ id, body }) => {
+      const article = mainOf(id).querySelector("article");
+      if (!article) return [`${id}: no <article>`];
+
+      const scanned = scanBody(body);
+      const counts = [
+        ["code blocks", scanned.fences.length, "pre"],
+        ["images", scanned.images.length, "img"],
+        ["headings", scanned.headings.length, "h1, h2, h3, h4, h5, h6"],
+      ] as const;
+      return counts.flatMap(([what, found, selector]) => {
+        const rendered = article.querySelectorAll(selector).length;
+        return found === rendered
+          ? []
+          : [`${id}: ${found} ${what} scanned, ${rendered} rendered`];
+      });
+    });
+
+    expect(failures).toEqual([]);
   });
 
   it("the reading time fits the length of the post", () => {
