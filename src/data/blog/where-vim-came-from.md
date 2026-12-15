@@ -110,33 +110,33 @@ _이 글을 재밌게 읽었다면 2주에 한 번씩 더 찾아주세요! Twitt
 ---
 
 1.  Butler Lampson, “Systems,” Butler Lampson, accessed August 5, 2018, [http://bwlampson.site/Systems.htm](http://bwlampson.site/Systems.htm). [↩︎](#fnref1)
-    
+
 2.  Dennis Ritchie, “An Incomplete History of the QED Editor,” accessed August 5, 2018, [https://www.bell-labs.com/usr/dmr/www/qed.html](https://www.bell-labs.com/usr/dmr/www/qed.html). [↩︎](#fnref2)
-    
+
 3.  Peter Salus, “The Daemon, the GNU, and the Penguin,” Groklaw, April 14, 2005, accessed August 5, 2018, [http://www.groklaw.net/article.php?story=20050414215646742](http://www.groklaw.net/article.php?story=20050414215646742). [↩︎](#fnref3)
-    
+
 4.  ibid. [↩︎](#fnref4)
-    
+
 5.  Dennis Ritchie, “An Incomplete History of the QED Editor,” accessed August 5, 2018, [https://www.bell-labs.com/usr/dmr/www/qed.html](https://www.bell-labs.com/usr/dmr/www/qed.html). [↩︎](#fnref5)
-    
+
 6.  Donald Norman, “The Truth about Unix: The User Interface Is Horrid,” Datamation, accessed August 5, 2018, [http://www.ceri.memphis.edu/people/smalley/ESCI7205_misc_files/The_truth_about_Unix_cleaned.pdf](http://www.ceri.memphis.edu/people/smalley/ESCI7205_misc_files/The_truth_about_Unix_cleaned.pdf). [↩︎](#fnref6)
-    
+
 7.  George Coulouris, “George Coulouris: A Bit of History,” George Coulouris’ Homepage, September 1998, accessed August 5, 2018, [http://www.eecs.qmul.ac.uk/~gc/history/index.html](http://www.eecs.qmul.ac.uk/~gc/history/index.html). [↩︎](#fnref7)
-    
+
 8.  “Second Berkeley Software Distribution Manual,” Roguelife, accessed August 5, 2018, [http://roguelife.org/~fujita/COOKIES/HISTORY/2BSD/vi.u.html](http://roguelife.org/~fujita/COOKIES/HISTORY/2BSD/vi.u.html). [↩︎](#fnref8)
-    
+
 9.  Sven Guckes, “VIM Wishlist,” Vmunix, May 15, 1995, accessed August 5, 2018, [https://web.archive.org/web/20080520075925/http://www.vmunix.com/vim/wish.html](https://web.archive.org/web/20080520075925/http://www.vmunix.com/vim/wish.html). [↩︎](#fnref9)
-    
-10.  Bram Moolenaar, “Vim 25” (lecture, Zurich, November 2, 2016), December 13, 2016, accessed August 5, 2018, [https://www.youtube.com/watch?v=ayc_qpB-93o&t=4m58s](https://www.youtube.com/watch?v=ayc_qpB-93o&t=4m58s) [↩︎](#fnref10)
-     
-11.  ibid. (?t=6m15s) [↩︎](#fnref11)
-     
-12.  ibid. (?t=7m6s) [↩︎](#fnref12)
-     
-13.  “Fish Disks 1 - 1120,” Amiga Stuff, accessed August 5, 2018, [http://www.amiga-stuff.com/pd/fish.html](http://www.amiga-stuff.com/pd/fish.html). [↩︎](#fnref13)
-     
-14.  “2005 Linux Journal Reader’s Choice Awards,” Linux Journal, September 28, 2005, accessed August 5, 2018, [https://www.linuxjournal.com/article/8520#N0x850cd80.0x87983bc](https://www.linuxjournal.com/article/8520#N0x850cd80.0x87983bc). [↩︎](#fnref14)
-     
-15.  “Stack Overflow Developer Survey 2018,” Stack Overflow, accessed August 5, 2018, [https://insights.stackoverflow.com/survey/2018/#development-environments-and-tools](https://insights.stackoverflow.com/survey/2018/#development-environments-and-tools). [↩︎](#fnref15)
-     
-16.  Bruce Byfield, “The End of the Editor Wars,” Linux Magazine, May 11, 2015, accessed August 5, 2018, [http://www.linux-magazine.com/Online/Blogs/Off-the-Beat-Bruce-Byfield-s-Blog/The-End-of-the-Editor-Wars](http://www.linux-magazine.com/Online/Blogs/Off-the-Beat-Bruce-Byfield-s-Blog/The-End-of-the-Editor-Wars). [↩︎](#fnref16)
+
+10. Bram Moolenaar, “Vim 25” (lecture, Zurich, November 2, 2016), December 13, 2016, accessed August 5, 2018, [https://www.youtube.com/watch?v=ayc_qpB-93o&t=4m58s](https://www.youtube.com/watch?v=ayc_qpB-93o&t=4m58s) [↩︎](#fnref10)
+
+11. ibid. (?t=6m15s) [↩︎](#fnref11)
+
+12. ibid. (?t=7m6s) [↩︎](#fnref12)
+
+13. “Fish Disks 1 - 1120,” Amiga Stuff, accessed August 5, 2018, [http://www.amiga-stuff.com/pd/fish.html](http://www.amiga-stuff.com/pd/fish.html). [↩︎](#fnref13)
+
+14. “2005 Linux Journal Reader’s Choice Awards,” Linux Journal, September 28, 2005, accessed August 5, 2018, [https://www.linuxjournal.com/article/8520#N0x850cd80.0x87983bc](https://www.linuxjournal.com/article/8520#N0x850cd80.0x87983bc). [↩︎](#fnref14)
+
+15. “Stack Overflow Developer Survey 2018,” Stack Overflow, accessed August 5, 2018, [https://insights.stackoverflow.com/survey/2018/#development-environments-and-tools](https://insights.stackoverflow.com/survey/2018/#development-environments-and-tools). [↩︎](#fnref15)
+
+16. Bruce Byfield, “The End of the Editor Wars,” Linux Magazine, May 11, 2015, accessed August 5, 2018, [http://www.linux-magazine.com/Online/Blogs/Off-the-Beat-Bruce-Byfield-s-Blog/The-End-of-the-Editor-Wars](http://www.linux-magazine.com/Online/Blogs/Off-the-Beat-Bruce-Byfield-s-Blog/The-End-of-the-Editor-Wars). [↩︎](#fnref16)

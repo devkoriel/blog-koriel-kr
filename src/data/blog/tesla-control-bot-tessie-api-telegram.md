@@ -38,17 +38,17 @@ lang: ko
 
 **Tessie 웹사이트 방문하기**
 
--   웹 브라우저를 열고 [Tessie 웹사이트](https://www.tessie.com/)에 접속합니다.
+- 웹 브라우저를 열고 [Tessie 웹사이트](https://www.tessie.com/)에 접속합니다.
 
 **회원가입 및 로그인**
 
--   Tessie 계정이 없다면 회원가입을 진행하세요. 이미 계정이 있다면 로그인합니다.
+- Tessie 계정이 없다면 회원가입을 진행하세요. 이미 계정이 있다면 로그인합니다.
 
 **API 키 발급받기**
 
--   로그인 후, 대시보드에서 API 섹션으로 이동합니다.
--   새로운 API 키를 생성하고, 안전한 장소에 저장하세요. 이 키는 봇이 테슬라 차량을 제어하는 데 필요합니다.
--   예시:
+- 로그인 후, 대시보드에서 API 섹션으로 이동합니다.
+- 새로운 API 키를 생성하고, 안전한 장소에 저장하세요. 이 키는 봇이 테슬라 차량을 제어하는 데 필요합니다.
+- 예시:
 
 ```shell
 TESSIE_API_KEY=abcdefghijklmnopqrstuvwxyz1234567890
@@ -56,8 +56,8 @@ TESSIE_API_KEY=abcdefghijklmnopqrstuvwxyz1234567890
 
 **차량 VIN 확인하기**
 
--   Tessie 대시보드에서 제어할 차량의 VIN(차대번호)를 확인합니다. VIN은 차량 등록증이나 차량 자체에서 확인할 수 있습니다.
--   예시:
+- Tessie 대시보드에서 제어할 차량의 VIN(차대번호)를 확인합니다. VIN은 차량 등록증이나 차량 자체에서 확인할 수 있습니다.
+- 예시:
 
 ```shell
 VEHICLE_VIN=LRWYGCFS9RC562139
@@ -67,19 +67,19 @@ VEHICLE_VIN=LRWYGCFS9RC562139
 
 **BotFather와 대화하기**
 
--   Telegram 앱을 열고, 검색창에 `@BotFather`를 입력하여 BotFather를 찾습니다.
--   BotFather와 대화를 시작한 후, `/start` 명령어를 입력합니다.
+- Telegram 앱을 열고, 검색창에 `@BotFather`를 입력하여 BotFather를 찾습니다.
+- BotFather와 대화를 시작한 후, `/start` 명령어를 입력합니다.
 
 **새 봇 생성하기**
 
--   `/newbot` 명령어를 입력합니다.
--   봇의 이름을 입력합니다. 예: `MyTeslaBot`
--   봇의 사용자 이름을 입력합니다. 예: `my_tesla_bot` (끝에 `_bot`을 꼭 붙여야 합니다)
+- `/newbot` 명령어를 입력합니다.
+- 봇의 이름을 입력합니다. 예: `MyTeslaBot`
+- 봇의 사용자 이름을 입력합니다. 예: `my_tesla_bot` (끝에 `_bot`을 꼭 붙여야 합니다)
 
 **API 토큰 받기**
 
--   봇이 성공적으로 생성되면, BotFather가 API 토큰을 제공합니다. 이 토큰은 봇을 제어하는 데 필요하니 안전하게 보관하세요.
--   예시:
+- 봇이 성공적으로 생성되면, BotFather가 API 토큰을 제공합니다. 이 토큰은 봇을 제어하는 데 필요하니 안전하게 보관하세요.
+- 예시:
 
 ```shell
 123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZ
@@ -89,28 +89,28 @@ VEHICLE_VIN=LRWYGCFS9RC562139
 
 **Heroku에 로그인하기**
 
--   [Heroku 홈페이지](https://www.heroku.com/)에 접속하여 가입하거나 로그인합니다.
+- [Heroku 홈페이지](https://www.heroku.com/)에 접속하여 가입하거나 로그인합니다.
 
 **Heroku CLI 설치하기**
 
--   Heroku CLI(Command Line Interface)는 터미널을 통해 Heroku를 관리할 수 있게 해줍니다.
--   Heroku CLI 다운로드 페이지에서 운영체제에 맞는 설치 파일을 다운로드하여 설치하세요.
+- Heroku CLI(Command Line Interface)는 터미널을 통해 Heroku를 관리할 수 있게 해줍니다.
+- Heroku CLI 다운로드 페이지에서 운영체제에 맞는 설치 파일을 다운로드하여 설치하세요.
 
 **Heroku에 로그인하기**
 
--   터미널(명령 프롬프트)을 열고 다음 명령어를 입력하여 Heroku에 로그인합니다:
+- 터미널(명령 프롬프트)을 열고 다음 명령어를 입력하여 Heroku에 로그인합니다:
 
 ```shell
 $ heroku login
 ```
 
--   웹 브라우저가 열리며 Heroku 계정에 로그인하라는 메시지가 표시됩니다. 로그인 후 터미널로 돌아갑니다.
+- 웹 브라우저가 열리며 Heroku 계정에 로그인하라는 메시지가 표시됩니다. 로그인 후 터미널로 돌아갑니다.
 
 ### 4단계: 프로젝트 준비하기
 
 **프로젝트 디렉토리 만들기**
 
--   터미널에서 프로젝트를 저장할 디렉토리를 만듭니다. 예를 들어, `my_tesla_bot`이라는 폴더를 만듭니다:
+- 터미널에서 프로젝트를 저장할 디렉토리를 만듭니다. 예를 들어, `my_tesla_bot`이라는 폴더를 만듭니다:
 
 **Python 가상환경 설정하기**
 
@@ -119,20 +119,20 @@ $ mkdir my_tesla_bot
 $ cd my_tesla_bot
 ```
 
--   가상환경을 사용하면 프로젝트마다 필요한 패키지를 독립적으로 관리할 수 있습니다.
+- 가상환경을 사용하면 프로젝트마다 필요한 패키지를 독립적으로 관리할 수 있습니다.
 
 ```shell
 $ python -m venv venv
 ```
 
--   가상환경을 활성화합니다:
--   **Windows**:
+- 가상환경을 활성화합니다:
+- **Windows**:
 
 ```powershell
 $ venv\Scripts\activate
 ```
 
--   **macOS/Linux**:
+- **macOS/Linux**:
 
 ```shell
 $ source venv/bin/activate
@@ -140,7 +140,7 @@ $ source venv/bin/activate
 
 **필요한 패키지 설치하기**
 
--   필요한 Python 패키지를 설치합니다:
+- 필요한 Python 패키지를 설치합니다:
 
 ```shell
 $ pip install python-telegram-bot requests python-dotenv
@@ -149,16 +149,16 @@ $ pip install python-telegram-bot requests python-dotenv
 
 **필수 파일 만들기**
 
--   `bot.py`: 봇의 메인 코드 파일
--   `Procfile`: Heroku가 애플리케이션을 실행하는 방법을 알려주는 파일
--   `.env`: 환경 변수를 저장하는 파일 (API 토큰 등)
+- `bot.py`: 봇의 메인 코드 파일
+- `Procfile`: Heroku가 애플리케이션을 실행하는 방법을 알려주는 파일
+- `.env`: 환경 변수를 저장하는 파일 (API 토큰 등)
 
 ### 5단계: 코드 작성하기
 
 1.  **`bot.py` 파일 작성하기**
 
--   텍스트 편집기(예: VS Code, 메모장)를 열고 `bot.py` 파일을 만듭니다.
--   아래의 코드를 복사하여 붙여넣습니다:
+- 텍스트 편집기(예: VS Code, 메모장)를 열고 `bot.py` 파일을 만듭니다.
+- 아래의 코드를 복사하여 붙여넣습니다:
 
 먼저 필요한 모듈을 임포트하고 환경 변수를 설정합니다:
 
@@ -342,8 +342,8 @@ if __name__ == '__main__':
 
 2. **`Procfile` 작성하기**
 
--   프로젝트 디렉토리에 `Procfile`이라는 이름의 파일을 만듭니다.
--   아래 내용을 `Procfile`에 작성합니다:
+- 프로젝트 디렉토리에 `Procfile`이라는 이름의 파일을 만듭니다.
+- 아래 내용을 `Procfile`에 작성합니다:
 
 ```plaintext
 worker: python bot.py
@@ -352,8 +352,8 @@ worker: python bot.py
 
 1.  **`.env` 파일 작성하기**
 
--   프로젝트 디렉토리에 `.env` 파일을 만듭니다.
--   `.env` 파일에 다음 내용을 추가합니다:
+- 프로젝트 디렉토리에 `.env` 파일을 만듭니다.
+- `.env` 파일에 다음 내용을 추가합니다:
 
 ```shellscript
 TELEGRAM_TOKEN=여기에_텔레그램_봇_토큰을_입력하세요
@@ -363,11 +363,11 @@ AUTHORIZED_USERS=사용자ID1,사용자ID2
 
 ```
 
--   각 항목을 실제 값으로 교체하세요:
--   `TELEGRAM_TOKEN`: BotFather에서 받은 토큰
--   `TESSIE_API_KEY`: Tessie에서 발급받은 API 키
--   `VEHICLE_VIN`: 제어할 차량의 VIN 번호
--   `AUTHORIZED_USERS`: 봇을 사용할 수 있는 Telegram 사용자 ID 목록 (쉼표로 구분)
+- 각 항목을 실제 값으로 교체하세요:
+- `TELEGRAM_TOKEN`: BotFather에서 받은 토큰
+- `TESSIE_API_KEY`: Tessie에서 발급받은 API 키
+- `VEHICLE_VIN`: 제어할 차량의 VIN 번호
+- `AUTHORIZED_USERS`: 봇을 사용할 수 있는 Telegram 사용자 ID 목록 (쉼표로 구분)
 
 > **주의**: `.env` 파일은 중요한 정보가 포함되어 있으므로 절대 공유하지 마세요.
 
@@ -375,7 +375,7 @@ AUTHORIZED_USERS=사용자ID1,사용자ID2
 
 **Git 초기화 및 커밋하기**
 
--   프로젝트 디렉토리에서 Git을 초기화하고 파일을 커밋합니다:
+- 프로젝트 디렉토리에서 Git을 초기화하고 파일을 커밋합니다:
 
 ```shell
 $ git init
@@ -386,18 +386,18 @@ $ git commit -m "Initial commit"
 
 **Heroku 앱 생성하기**
 
--   터미널에서 다음 명령어를 입력하여 Heroku 앱을 생성합니다:
+- 터미널에서 다음 명령어를 입력하여 Heroku 앱을 생성합니다:
 
 ```shell
 $ heroku create
 
 ```
 
--   성공적으로 생성되면 앱의 URL과 Git 리포지토리 URL이 표시됩니다.
+- 성공적으로 생성되면 앱의 URL과 Git 리포지토리 URL이 표시됩니다.
 
 **Heroku에 배포하기**
 
--   다음 명령어로 코드를 Heroku에 푸시합니다:
+- 다음 명령어로 코드를 Heroku에 푸시합니다:
 
 ```shell
 $ git push heroku master
@@ -411,17 +411,17 @@ $ git push heroku main
 
 ```
 
--   배포가 완료되면 Heroku에서 봇이 실행됩니다.
+- 배포가 완료되면 Heroku에서 봇이 실행됩니다.
 
 **환경 변수 설정하기**
 
--   Heroku 대시보드에서 생성한 앱을 선택하고, "Settings" 탭으로 이동합니다.
--   "Config Vars" 섹션에서 "Reveal Config Vars" 버튼을 클릭합니다.
--   `.env` 파일에 작성한 변수들을 Heroku에 추가합니다:
--   `TELEGRAM_TOKEN`: 텔레그램 봇 토큰
--   `TESSIE_API_KEY`: 테슬라 API 키
--   `VEHICLE_VIN`: 차량의 VIN 번호
--   `AUTHORIZED_USERS`: Telegram 사용자 ID 목록
+- Heroku 대시보드에서 생성한 앱을 선택하고, "Settings" 탭으로 이동합니다.
+- "Config Vars" 섹션에서 "Reveal Config Vars" 버튼을 클릭합니다.
+- `.env` 파일에 작성한 변수들을 Heroku에 추가합니다:
+- `TELEGRAM_TOKEN`: 텔레그램 봇 토큰
+- `TESSIE_API_KEY`: 테슬라 API 키
+- `VEHICLE_VIN`: 차량의 VIN 번호
+- `AUTHORIZED_USERS`: Telegram 사용자 ID 목록
 
 > **Tip**: 터미널에서 Heroku CLI를 사용하여 환경 변수를 설정할 수도 있습니다:
 
@@ -435,7 +435,7 @@ $ heroku config:set AUTHORIZED_USERS=사용자ID1,사용자ID2
 
 **Dyno 시작하기**
 
--   Heroku에서 Dyno가 실행 중인지 확인하고, 실행되지 않았다면 시작합니다:
+- Heroku에서 Dyno가 실행 중인지 확인하고, 실행되지 않았다면 시작합니다:
 
 ```shell
 $ heroku ps:scale worker=1
@@ -446,25 +446,25 @@ $ heroku ps:scale worker=1
 
 **Telegram에서 봇과 대화하기**
 
--   Telegram 앱에서 생성한 봇을 검색하고 대화를 시작합니다.
--   `/start` 명령어를 입력하여 봇이 제대로 작동하는지 확인합니다.
+- Telegram 앱에서 생성한 봇을 검색하고 대화를 시작합니다.
+- `/start` 명령어를 입력하여 봇이 제대로 작동하는지 확인합니다.
 
 **명령어 테스트하기**
 
--   `/status`: 차량의 현재 상태를 조회합니다.
--   `/lock`: 차량을 잠급니다.
--   `/unlock`: 차량의 잠금을 해제합니다.
--   `/start_defrost`: 서리 제거를 시작합니다.
--   `/stop_defrost`: 서리 제거를 중지합니다.
--   `/close_windows`: 모든 창문을 닫습니다.
--   `/open_charge_port`: 충전 포트를 엽니다.
--   `/close_charge_port`: 충전 포트를 닫습니다.
--   `/enable_guest`: Guest 모드를 활성화합니다.
--   `/disable_guest`: Guest 모드를 비활성화합니다.
--   `/enable_valet`: 발렛 모드를 활성화합니다.
--   `/disable_valet`: 발렛 모드를 비활성화합니다.
--   `/get_drivers`: 등록된 드라이버 목록을 조회합니다.
--   `/get_invitations`: 초대 목록을 조회합니다.각 명령어를 입력한 후, 봇이 올바른 응답을 보내는지 확인하세요.
+- `/status`: 차량의 현재 상태를 조회합니다.
+- `/lock`: 차량을 잠급니다.
+- `/unlock`: 차량의 잠금을 해제합니다.
+- `/start_defrost`: 서리 제거를 시작합니다.
+- `/stop_defrost`: 서리 제거를 중지합니다.
+- `/close_windows`: 모든 창문을 닫습니다.
+- `/open_charge_port`: 충전 포트를 엽니다.
+- `/close_charge_port`: 충전 포트를 닫습니다.
+- `/enable_guest`: Guest 모드를 활성화합니다.
+- `/disable_guest`: Guest 모드를 비활성화합니다.
+- `/enable_valet`: 발렛 모드를 활성화합니다.
+- `/disable_valet`: 발렛 모드를 비활성화합니다.
+- `/get_drivers`: 등록된 드라이버 목록을 조회합니다.
+- `/get_invitations`: 초대 목록을 조회합니다.각 명령어를 입력한 후, 봇이 올바른 응답을 보내는지 확인하세요.
 
 ### 8단계: 에러 처리 및 추가 정보 표시
 
@@ -478,8 +478,8 @@ $ heroku ps:scale worker=1
 
 **Heroku Dyno 관리하기**
 
--   무료 Heroku 플랜은 Dyno가 30분 동안 활동이 없으면 슬립 모드로 전환됩니다. 항상 봇을 실행 상태로 유지하려면 유료 플랜을 고려해보세요.
--   Dyno 상태를 확인하려면 터미널에서 다음 명령어를 사용하세요:
+- 무료 Heroku 플랜은 Dyno가 30분 동안 활동이 없으면 슬립 모드로 전환됩니다. 항상 봇을 실행 상태로 유지하려면 유료 플랜을 고려해보세요.
+- Dyno 상태를 확인하려면 터미널에서 다음 명령어를 사용하세요:
 
 ```shell
 $ heroku ps
@@ -488,7 +488,7 @@ $ heroku ps
 
 **환경 변수 보호하기**
 
--   `.env` 파일에 민감한 정보를 저장했지만, 이를 Git에 커밋하지 않도록 `.gitignore` 파일에 추가하세요.
+- `.env` 파일에 민감한 정보를 저장했지만, 이를 Git에 커밋하지 않도록 `.gitignore` 파일에 추가하세요.
 
 ```shell
 venv/
@@ -498,5 +498,5 @@ venv/
 
 **봇 보안 강화하기**
 
--   `AUTHORIZED_USERS`를 통해 봇을 사용할 수 있는 Telegram 사용자 ID를 제한했습니다. 이를 통해 불특정 다수가 봇을 사용할 수 없도록 했습니다.
--   필요에 따라 추가적인 보안 조치를 고려하세요.
+- `AUTHORIZED_USERS`를 통해 봇을 사용할 수 있는 Telegram 사용자 ID를 제한했습니다. 이를 통해 불특정 다수가 봇을 사용할 수 없도록 했습니다.
+- 필요에 따라 추가적인 보안 조치를 고려하세요.

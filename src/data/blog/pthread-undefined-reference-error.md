@@ -27,8 +27,6 @@ collect2: error: ld returned 1 exit status
 
 ```
 
-  
-
 ## Solution
 
 ---
@@ -41,5 +39,5 @@ $ gcc source.c -o source -lpthread
 `gcc` 컴파일 옵션에 `-lpthread`를 추가하면 말끔히 해결된다.
 
 > gcc의 컴파일 옵션을 잘 활용하자
-> 
+>
 > `-l` 옵션은 헤더 파일을 탐색할 디렉토리를 지정해주는 옵션이다.

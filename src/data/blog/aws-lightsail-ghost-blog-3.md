@@ -100,10 +100,10 @@ Casper라는 기본 테마도 굉장히 잘 만들어진 테마이다. 많은 �
 
 소셜 계정과 메타 태그, 왼쪽 네비게이션 바를 커스터마이징하려면 아래 4개의 파일들을 본인의 정보에 맞게 수정해야 한다.
 
--   `partials/custom/config.hbs`
--   `partials/custom/featured.hbs`
--   `partials/custom/meta.hbs`
--   `partials/custom/navigation.hbs`
+- `partials/custom/config.hbs`
+- `partials/custom/featured.hbs`
+- `partials/custom/meta.hbs`
+- `partials/custom/navigation.hbs`
 
 수정한 후 다시 최상위 폴더를 압축하여 업로드하면 적용할 수 있다.
 

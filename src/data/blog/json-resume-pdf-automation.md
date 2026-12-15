@@ -139,6 +139,7 @@ npm install puppeteer
 
 `scripts/build-resume.mjs`를 생성합니다:
 
+<!-- prettier-ignore -->
 ```javascript
 import { readFileSync } from "fs";
 import puppeteer from "puppeteer";
@@ -324,6 +325,7 @@ CI 환경(ubuntu-latest)에서는 웹폰트 로딩이 불안정합니다. 시스
 
 `.github/workflows/resume.yml`:
 
+<!-- prettier-ignore -->
 ```yaml
 name: Build Resume PDF
 

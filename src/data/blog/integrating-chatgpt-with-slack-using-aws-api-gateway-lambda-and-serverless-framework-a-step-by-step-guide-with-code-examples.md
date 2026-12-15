@@ -42,18 +42,18 @@ To integrate ChatGPT with Slack, we will use AWS API Gateway to create an API th
 
 To get started, you need to create a Slack app and bot that will handle incoming messages from Slack. Here are the steps to follow:
 
--   Go to the Slack API website and create a new app.
--   Go to the "Bot" section and create a new bot user. Note down the bot token, as you will need it later.
--   Go to the "Event Subscriptions" section and enable events for your app. Add a "Bot Event" for the "message" event, and provide the URL of your API Gateway endpoint as the request URL. Slack will send a POST request to this endpoint whenever a message is sent to your bot.
--   Go to the "OAuth & Permissions" section and install your app to your Slack workspace. Note down the OAuth access token, as you will need it later.
+- Go to the Slack API website and create a new app.
+- Go to the "Bot" section and create a new bot user. Note down the bot token, as you will need it later.
+- Go to the "Event Subscriptions" section and enable events for your app. Add a "Bot Event" for the "message" event, and provide the URL of your API Gateway endpoint as the request URL. Slack will send a POST request to this endpoint whenever a message is sent to your bot.
+- Go to the "OAuth & Permissions" section and install your app to your Slack workspace. Note down the OAuth access token, as you will need it later.
 
 ### Set up AWS credentials
 
 To deploy the API and Lambda functions to AWS, you need to set up your AWS credentials. Here are the steps to follow:
 
--   Go to the AWS Console and create a new IAM user with programmatic access. Give the user the "AdministratorAccess" policy to ensure that it has all the necessary permissions.
--   Note down the access key ID and secret access key for the user.
--   Install the AWS CLI on your local machine and configure it with your credentials by running the following command:
+- Go to the AWS Console and create a new IAM user with programmatic access. Give the user the "AdministratorAccess" policy to ensure that it has all the necessary permissions.
+- Note down the access key ID and secret access key for the user.
+- Install the AWS CLI on your local machine and configure it with your credentials by running the following command:
 
 ```shell
 aws configure
@@ -63,8 +63,8 @@ aws configure
 
 Next, we will use the Serverless framework to create a new service that will contain our API and Lambda functions. Here are the steps to follow:
 
--   Open a terminal and navigate to the directory where you want to create your service.
--   Run the following command to create a new Serverless service:
+- Open a terminal and navigate to the directory where you want to create your service.
+- Run the following command to create a new Serverless service:
 
 ```shell
 sls create --template aws-nodejs --path my-service
@@ -77,7 +77,7 @@ This will create a new Serverless service with a basic Node.js function in the "
 
 We will use a few libraries in our Lambda function, so we need to install them as dependencies. Here are the steps to follow:
 
--   Navigate to the "my-service" directory and run the following command to install the necessary dependencies:
+- Navigate to the "my-service" directory and run the following command to install the necessary dependencies:
 
 ```shell
 npm install axios @slack/web-api @slack/events-api
@@ -89,8 +89,8 @@ This will install the Axios library for making HTTP requests, as well as the Sla
 
 Next, we need to configure the Serverless service to deploy our API and Lambda functions to AWS. Here are the steps to follow:
 
--   Open the "serverless.yml" file in your text editor.
--   Replace the contents of the file with the following:
+- Open the "serverless.yml" file in your text editor.
+- Replace the contents of the file with the following:
 
 ```yaml
 service: my-service
@@ -107,7 +107,6 @@ functions:
       - http:
           path: /slack
           method: post
-
 ```
 
 This configuration tells Serverless to use AWS as the provider, to use Node.js 14.x as the runtime, and to deploy a single function called "slack" that will handle HTTP POST requests to the "/slack" path.
@@ -116,6 +115,7 @@ This configuration tells Serverless to use AWS as the provider, to use Node.js 1
 
 Next, we need to write the Lambda function that will handle incoming messages from Slack and generate a response using ChatGPT. Here is an example of what the function might look like:
 
+<!-- prettier-ignore -->
 ```javascript
 const axios = require('axios');
 const { WebClient, createEventAdapter } = require('@slack/web-api');
@@ -158,14 +158,14 @@ The function starts by defining some constants for the Slack API tokens and the 
 
 The function exports two handlers:
 
--   The `slack` handler is triggered by the Slack interactive message adapter and processes incoming messages. When a user submits a message to the bot, the function sends a request to the ChatGPT API with the message as a prompt. It then posts the response from the ChatGPT API back to the Slack channel where the message was submitted.
--   The `events` handler is triggered by the AWS API Gateway and processes incoming events. It uses the Slack Events API middleware to process incoming Slack events and return a 200 status code.
+- The `slack` handler is triggered by the Slack interactive message adapter and processes incoming messages. When a user submits a message to the bot, the function sends a request to the ChatGPT API with the message as a prompt. It then posts the response from the ChatGPT API back to the Slack channel where the message was submitted.
+- The `events` handler is triggered by the AWS API Gateway and processes incoming events. It uses the Slack Events API middleware to process incoming Slack events and return a 200 status code.
 
 ### Deploy the Serverless service
 
 Once we have written the Lambda function and configured the Serverless service, we can deploy the service to AWS. Here are the steps to follow:
 
--   Run the following command to deploy the service:
+- Run the following command to deploy the service:
 
 ```shell
 sls deploy
@@ -178,17 +178,17 @@ This will deploy the service to AWS and output the API Gateway endpoint URL that
 
 Next, we need to create a Slack app and configure it to use the API Gateway endpoint URL as the request URL for incoming messages. Here are the steps to follow:
 
--   Navigate to the Slack API website and create a new Slack app.
--   In the "Event Subscriptions" section, enable events and enter the API Gateway endpoint URL as the request URL.
--   In the "Interactivity & Shortcuts" section, enable interactivity and enter the same API Gateway endpoint URL as the request URL.
--   In the "OAuth & Permissions" section, install the app to your Slack workspace and grant the necessary permissions.
+- Navigate to the Slack API website and create a new Slack app.
+- In the "Event Subscriptions" section, enable events and enter the API Gateway endpoint URL as the request URL.
+- In the "Interactivity & Shortcuts" section, enable interactivity and enter the same API Gateway endpoint URL as the request URL.
+- In the "OAuth & Permissions" section, install the app to your Slack workspace and grant the necessary permissions.
 
 ### Test the integration
 
 Once we have deployed the Serverless service and configured the Slack app, we can test the integration by sending messages to the bot in Slack. Here are the steps to follow:
 
--   In the Slack app, send a message to the bot with the text "Hello".
--   The bot should respond with a generated message based on the input text.
+- In the Slack app, send a message to the bot with the text "Hello".
+- The bot should respond with a generated message based on the input text.
 
 Congratulations! You have successfully integrated ChatGPT with Slack using AWS API Gateway, Lambda, and the Serverless framework.
 

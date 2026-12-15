@@ -31,16 +31,16 @@ Mattermost에선 Webhook이 지원된다. 따라서 공식적으로 통합되지
 
 Mattermost는 여러 가지 방법으로 설치할 수 있다. 그 방법들은 아래와 같다.
 
--   Heroku에 배포하기
--   Bitnami를 통해 클라우드 플랫폼에 배포하기
--   서버에 직접 설치하기
+- Heroku에 배포하기
+- Bitnami를 통해 클라우드 플랫폼에 배포하기
+- 서버에 직접 설치하기
 
 앞선 두가지 방법은 몇번의 클릭으로 간단하게 배포할 수 있는 방법이다. 이 글에서는 세번째 방법인, 서버에 직접 설치하는 방법을 알아보겠다.
 
 Mattermost의 GitHub 저장소 주소와 설치 방법의 주소는 아래와 같다.
 
--   GitHub 저장소: [https://github.com/mattermost/mattermost-server](https://github.com/mattermost/mattermost-server)
--   설치 방법: [https://github.com/mattermost/mattermost-server#install-on-your-own-machine](https://github.com/mattermost/mattermost-server#install-on-your-own-machine)
+- GitHub 저장소: [https://github.com/mattermost/mattermost-server](https://github.com/mattermost/mattermost-server)
+- 설치 방법: [https://github.com/mattermost/mattermost-server#install-on-your-own-machine](https://github.com/mattermost/mattermost-server#install-on-your-own-machine)
 
 서버에 직접 설치하는 방법도 여러가지이다. WAS를 직접 서버에 올리고 그 앞에 Nginx와 같은 리버스 프록시를 둘 수 있다. 하지만 사내 서버에서는 여러 앱들을 운영하는 경우가 많으므로 Docker를 통해 간단하게 설치하는 방법을 알아보겠다. Docker를 이용하지만 이 글에서는 Docker와 Nginx에 대한 자세한 설명은 생략한다.
 
@@ -52,9 +52,9 @@ Mattermost의 GitHub 저장소 주소와 설치 방법의 주소는 아래와 �
 
 먼저 Docker CE를 설치한다. Docker CE를 설치하기 위해선 아래 Ubuntu 배포판들 중 하나의 64bit 버전이 필요하다.
 
--   Cosmic 18.10
--   Bionic 18.04 (LTS)
--   Xenial 16.04 (LTS)
+- Cosmic 18.10
+- Bionic 18.04 (LTS)
+- Xenial 16.04 (LTS)
 
 기존에 설치된 패키지들이 있다면 아래의 명령어를 통해 삭제한다.
 
@@ -97,9 +97,9 @@ $ sudo ufw status
 
 Docker로 컨테이너를 생성하는 방법은 크게 3가지다.
 
--   `docker run` 명령어
--   docker-compose
--   Docker Swarm
+- `docker run` 명령어
+- docker-compose
+- Docker Swarm
 
 우리는 Docker Swarm을 이용할 것이다. Docker Swarm은 Docker의 클러스터링을 도와주는 이미지이다. 매니저 노드를 통해 여러 노드들에 퍼져있는 앱 컨테이너들을 관리하고 트래픽을 분산시킬 수 있다. 사내에서 관리하는 웹 서비스를 Docker Swarm을 통해 관리하면 고가용성을 유지할 수 있다.
 
@@ -286,7 +286,7 @@ server {
     include /etc/letsencrypt/options-ssl-nginx.conf;
     ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 
-    server_name chat.example.com; 
+    server_name chat.example.com;
 
     client_max_body_size 10g;
 

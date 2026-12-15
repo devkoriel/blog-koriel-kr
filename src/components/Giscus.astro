@@ -63,7 +63,11 @@
       const frame = document.querySelector("iframe.giscus-frame");
       if (frame) {
         frame.contentWindow.postMessage(
-          { giscus: { setConfig: { theme: theme === "dark" ? "dark" : "light" } } },
+          {
+            giscus: {
+              setConfig: { theme: theme === "dark" ? "dark" : "light" },
+            },
+          },
           "https://giscus.app"
         );
       }

@@ -20,8 +20,6 @@ Ubuntu를 설치하고 처음 부팅을 하면 다음과 같은 오류가 팝업
 
 사용하는 데 별 지장은 없지만, 부팅할 때마다 이 팝업이 뜨면 꽤 성가시다. 에디터로 간단하게 두 파일만 수정하면 이 팝업 알림을 없앨 수 있다.
 
-  
-
 ## Step. 1
 
 ---
@@ -33,8 +31,6 @@ $ sudo gedit /etc/default/avahi-daemon
 
 ```
 
-  
-
 에디터 창이 열리면 마지막 줄의
 
 ```text
@@ -45,10 +41,8 @@ AVAHI_DAEMON_DETECT_LOCAL=1
 의 값을 0으로 수정한다.
 
 > gedit이 설치되어 있지 않다면?
-> 
+>
 > gedit이 설치되어 있지 않다면, $ sudo apt-get install gedit 명령어로 설치하자.
-
-  
 
 ## Step. 2
 
@@ -60,8 +54,6 @@ AVAHI_DAEMON_DETECT_LOCAL=1
 $ sudo vi /usr/lib/avahi/avahi-daemon-check-dns.sh
 
 ```
-
-  
 
 에디터 창이 열리면 12번째 줄의
 

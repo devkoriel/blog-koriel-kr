@@ -8,7 +8,8 @@ export const GET: APIRoute = async ({ site }) => {
   const posts = await getCollection("blog");
   const sortedPosts = getSortedPosts(posts);
 
-  const baseUrl = site?.href.replace(/\/$/, "") ?? SITE.website.replace(/\/$/, "");
+  const baseUrl =
+    site?.href.replace(/\/$/, "") ?? SITE.website.replace(/\/$/, "");
 
   const postLines = sortedPosts
     .map(({ data, id, filePath }) => {

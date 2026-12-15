@@ -18,9 +18,9 @@ HAProxy is an open-source load balancer that can distribute incoming traffic acr
 
 In the context of bot protection, stick tables can be used to track the behavior of clients that send requests to your servers. By analyzing the patterns and frequencies of these requests, you can identify bots that exhibit abnormal or malicious behavior, and take appropriate actions to block them. Here are some examples of how stick tables can be used for bot protection:
 
--   Rate limiting: You can use a stick table to count the number of requests made by each client IP address, and apply a rate limit to prevent excessive requests from the same IP. For example, you can configure HAProxy to allow only 100 requests per minute from each IP, and drop any additional requests. This can help prevent botnets from overloading your servers with fake traffic.
--   Bot detection: You can use a stick table to track the user agents of incoming requests, and compare them against known bot signatures or blacklists. If a user agent matches a bot pattern, you can flag the corresponding IP address as a bot and apply a specific policy, such as redirecting them to a captcha page or blocking them altogether.
--   Session persistence: You can use a stick table to associate incoming requests with specific backend servers, based on a session ID or a cookie. This can help prevent bots from disrupting the user experience by jumping between different servers or dropping their sessions. By sticking a client to a specific server, you can ensure that their requests are handled consistently and efficiently.
+- Rate limiting: You can use a stick table to count the number of requests made by each client IP address, and apply a rate limit to prevent excessive requests from the same IP. For example, you can configure HAProxy to allow only 100 requests per minute from each IP, and drop any additional requests. This can help prevent botnets from overloading your servers with fake traffic.
+- Bot detection: You can use a stick table to track the user agents of incoming requests, and compare them against known bot signatures or blacklists. If a user agent matches a bot pattern, you can flag the corresponding IP address as a bot and apply a specific policy, such as redirecting them to a captcha page or blocking them altogether.
+- Session persistence: You can use a stick table to associate incoming requests with specific backend servers, based on a session ID or a cookie. This can help prevent bots from disrupting the user experience by jumping between different servers or dropping their sessions. By sticking a client to a specific server, you can ensure that their requests are handled consistently and efficiently.
 
 To configure stick tables in HAProxy, you need to define a table in the frontend or backend section of your configuration file, and specify the key, type, size, and other attributes of the table. Here's an example of how to define a stick table that counts the number of requests per minute from each IP address:
 
@@ -47,10 +47,10 @@ Overall, stick tables are a valuable feature of HAProxy that can enhance your bo
 
 To summarize, here are some key takeaways from this article:
 
--   HAProxy is a powerful load balancer that can be used for bot protection by leveraging stick tables.
--   Stick tables allow you to store and retrieve client data in memory, based on various criteria such as IP addresses, user agents, cookies, or URLs.
--   Stick tables can be used for various bot protection strategies, such as rate limiting, bot detection, session persistence, and more.
--   Stick tables should be used in combination with other bot protection techniques, and should be tuned for optimal performance and resource usage.
--   Bot protection is an ongoing process that requires continuous monitoring, analysis, and adaptation to stay ahead of the evolving bot landscape.
+- HAProxy is a powerful load balancer that can be used for bot protection by leveraging stick tables.
+- Stick tables allow you to store and retrieve client data in memory, based on various criteria such as IP addresses, user agents, cookies, or URLs.
+- Stick tables can be used for various bot protection strategies, such as rate limiting, bot detection, session persistence, and more.
+- Stick tables should be used in combination with other bot protection techniques, and should be tuned for optimal performance and resource usage.
+- Bot protection is an ongoing process that requires continuous monitoring, analysis, and adaptation to stay ahead of the evolving bot landscape.
 
 By following these best practices and keeping up with the latest trends and technologies in bot protection, you can build a resilient and secure web infrastructure that can withstand the challenges of the digital age.
