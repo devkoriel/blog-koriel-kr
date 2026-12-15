@@ -7,7 +7,7 @@ tags:
   - ubuntu
   - gnome
   - development
-description: Introduction  --------------------------------------------------------------------------------   * Guake란?      Guake는 리눅스 GNOME Desktop 환경에서 사용할 수 있도록 만들어진 ...
+description: "단축키 하나로 어느 창에서든 불러오는 GNOME용 드롭다운 터미널 Guake. 설치, Guake can not init 에러 해결, 시작 프로그램 등록, 단축키 수정까지."
 lang: ko
 ---
 

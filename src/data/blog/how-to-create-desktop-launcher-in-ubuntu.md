@@ -6,7 +6,7 @@ draft: false
 tags:
   - ubuntu
   - development
-description: Dependencies  --------------------------------------------------------------------------------   * Ubuntu  * gedit   How to Create Desktop Launcher  --------...
+description: "Three steps to add your own launcher to the Ubuntu desktop: create an icon image, write a .desktop file, and make it executable."
 lang: en
 ---
 

@@ -7,7 +7,7 @@ tags:
   - linux
   - tcp
   - udp
-description: Introduction  --------------------------------------------------------------------------------  우리는 지금도 인터넷을 사용하고 있고 그 인터넷이라는 건 끊임없는 Client와 Server 사이의 통신으로 ...
+description: "프로토콜과 계층을 공항 수속에 비유해서 설명하고, C로 작성한 UDP와 TCP 서버, 클라이언트 예제와 socket(), bind(), listen() 같은 함수들을 정리했다."
 lang: ko
 ---
 

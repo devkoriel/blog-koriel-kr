@@ -3,8 +3,7 @@ title: AWS Lightsail로 Ghost 블로그 운영하기 - 3
 author: Jinsoo Heo
 pubDatetime: 2018-06-14T18:48:35.000Z
 draft: false
-ogImage: "https://images.unsplash.com/photo-1452065656801-6c60b6e7cbc5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwxMTc3M3wwfDF8c2VhcmNofDJ8fHNhaWx8ZW58MHx8fHwxNjc5MTY0Njg3&ixlib=rb-4.0.3&q=80&w=2000"
-description: 1. ghost-storage-adapter-s3 설치 Ghost 블로그는 기본적으로 이미지나 첨부 파일을 업로드 하면 인스턴스의 볼륨에 그것들을 저장한다. 우리가 생성한 Lightsail 인스턴스의 볼륨은 20G로 아주 작은 건 아니지만 첨부 파일의 용량에 따라서는 금방 차버릴 ...
+description: "Ghost 블로그의 이미지와 첨부 파일을 S3 버킷에 저장하는 storage adapter 설정, 그리고 Ghostium 테마 적용과 커스터마이징."
 lang: ko
 ---
 

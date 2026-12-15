@@ -7,8 +7,7 @@ draft: false
 tags:
   - c++
   - c++11
-ogImage: "https://images.unsplash.com/photo-1539627831859-a911cf04d3cd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwxMTc3M3wwfDF8c2VhcmNofDJ8fHNtYXJ0fGVufDB8fHx8MTY1OTAyMDk4MQ&ixlib=rb-1.2.1&q=80&w=2000"
-description: "지금은 더 이상 사용하지 않는 스마트 포인터 std::auto_ptr가 C++11 이전에도 있었다. 하지만 몇가지 문제점이 있었는데, 배열의 포인터를 해제할 때 배열 객체가 모두 제대로 해제되지 않는다는 것과 복사 대입 연산시 실제로는 복사가 되지 않는 다는 것이었다. 후자는 상식..."
+description: "auto_ptr의 문제점에서 시작해 C++11의 unique_ptr, shared_ptr, weak_ptr를 예제 코드로 살펴본다. 이동 시맨틱과 순환 참조 문제까지."
 lang: ko
 ---
 

@@ -3,8 +3,7 @@ title: Slack의 강력한 대안, Mattermost
 author: Jinsoo Heo
 pubDatetime: 2019-04-05T07:37:53.000Z
 draft: false
-ogImage: "https://images.unsplash.com/photo-1557200134-3103da7b6bff?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwxMTc3M3wwfDF8c2VhcmNofDJ8fHNsYWNrfGVufDB8fHx8MTY3OTE2NDYwNA&ixlib=rb-4.0.3&q=80&w=2000"
-description: Mattermost의 기능과 장점 Mattermost는 Slack의 대항마로 등장했다. Slack은 현재 Standard 플랜이 사용자당 매월 $6.67이고 SaaS로만 제공되기 때문에 사내망에 직접 호스팅하여 서비스할 수 없다. 서버도 국내에 없기 때문에 직접 호스팅하는 것보다 ...
+description: "Slack 대신 직접 호스팅해서 쓰는 Mattermost. 기능과 장점, Docker와 Nginx 리버스 프록시로 설치하는 과정, Python으로 봇을 만드는 방법까지."
 lang: ko
 ---
 

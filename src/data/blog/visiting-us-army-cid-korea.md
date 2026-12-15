@@ -11,7 +11,7 @@ tags:
   - 보산역
   - cid
 ogImage: "https://blog.koriel.kr/images/blog/fullsizeoutput_e91-1.webp"
-description: 지난 1월 11일부터 12일까지 CID에 다녀왔습니다. CID는 미군내 중범죄를 다루는 기관으로 MP와는 조금 다릅니다. 특별한 업무가 있어서 다녀온 것은 아니고 근무하는 친구의 Escort를 받고 실컷 즐기다 왔습니다. 재밌는 것도 많이 보고요.  CID는 현재 동두천에 위치하고...
+description: "동두천 주한미군 CID에서 근무하는 친구의 Escort를 받아 이틀 동안 다녀온 이야기. 부대 진입부터 CID 사무실, 부대 안 식사, 숙소까지."
 lang: ko
 ---
 

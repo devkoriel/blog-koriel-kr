@@ -8,8 +8,7 @@ tags:
   - chatgpt
   - prompt-engineering
   - python
-ogImage: "https://images.unsplash.com/photo-1675557009875-436f71457475?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwxMTc3M3wwfDF8c2VhcmNofDZ8fGNoYXRncHR8ZW58MHx8fHwxNjc4MzgwMzE2&ixlib=rb-4.0.3&q=80&w=2000"
-description: "Prompt  I asked my ChatGPT Slack Bot to analyze and explain some python code like below.  @ChatGPT Please analyze and explain the following python code.  # P..."
+description: "I gave my ChatGPT Slack bot a Python Fibonacci program and asked what it prints for an input of 10. It got the output right."
 lang: en
 ---
 

@@ -2,6 +2,7 @@
 title: "나는 Claude Code를 어떻게 쓰고 있을까?"
 author: Jinsoo Heo
 pubDatetime: 2026-02-21T11:35:00.000Z
+featured: true
 draft: false
 tags:
   - devops

@@ -6,7 +6,7 @@ draft: false
 tags:
   - gcc
   - development
-description: Dependencies  --------------------------------------------------------------------------------   * Ubuntu  * build-essentials   Problems  -------------------...
+description: "Ubuntu에 다른 버전의 GCC와 G++를 추가로 설치하고 update-alternatives로 버전을 바꿔 쓰는 방법. Pintos를 컴파일하려고 gcc-4.4가 필요했다."
 lang: ko
 ---
 

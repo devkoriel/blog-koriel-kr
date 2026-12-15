@@ -8,8 +8,7 @@ tags:
   - chatgpt
   - go
   - prompt-engineering
-ogImage: "https://images.unsplash.com/photo-1675865254433-6ba341f0f00b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwxMTc3M3wwfDF8c2VhcmNofDEzfHxjaGF0Z3B0fGVufDB8fHx8MTY3ODM4MDMxNg&ixlib=rb-4.0.3&q=80&w=2000"
-description: "Prompt  I asked my ChatGPT Slack Bot to analyze and explain some golang code like below.  @ChatGPT Please analyze and explain following code:  package main  ..."
+description: "The same experiment in Go: my ChatGPT Slack bot explains a pointer example from Go by Example and predicts its output without running it."
 lang: en
 ---
 

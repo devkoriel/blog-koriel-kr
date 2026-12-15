@@ -3,8 +3,7 @@ title: AWS Lightsail로 Ghost 블로그 운영하기 - 2
 author: Jinsoo Heo
 pubDatetime: 2018-06-14T17:25:55.000Z
 draft: false
-ogImage: "https://images.unsplash.com/photo-1452065656801-6c60b6e7cbc5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwxMTc3M3wwfDF8c2VhcmNofDJ8fHNhaWx8ZW58MHx8fHwxNjc5MTY0Njg3&ixlib=rb-4.0.3&q=80&w=2000"
-description: 1. Ubuntu 패키지 업데이트 $ sudo apt update && sudo apt upgrade -y   중간에 묻는 것이 있다면 그냥 다 엔터  2. en_US.UTF-8 issue 해결 AWS EC2나 Lightsail에서 Ubuntu 인스턴스를 생성하고 접속해서 작업하다...
+description: "Lightsail 인스턴스에 Ghost를 올리는 과정. Ubuntu 초기 설정과 swap, Nginx, MySQL, Node.js, Ghost-CLI 설치, SSL 인증서 발급과 자동 갱신까지."
 lang: ko
 ---
 

@@ -2,6 +2,7 @@
 title: Vim은 어디서 왔나
 author: Jinsoo Heo
 pubDatetime: 2018-08-09T16:59:51.000Z
+featured: true
 draft: false
 tags:
   - vim
@@ -13,7 +14,7 @@ tags:
   - line-editor
   - history
 ogImage: "https://blog.koriel.kr/images/blog/Ken_Thompson_-sitting-_and_Dennis_Ritchie_at_PDP-11_-2876612463--2.webp"
-description: "> 이 글은 Where Vim Came From [https://twobithistory.org/2018/08/05/where-vim-came-from.html]을 번역한 글입니다.   나는 최근에 Intel HEX로 알려진 파일 포맷을 우연히 발견했다. 내가 아는 한, Intel..."
+description: "Two-Bit History의 Where Vim Came From을 번역한 글. Ken Thompson의 ed에서 em, ex, vi를 거쳐 Bram Moolenaar의 Vim에 이르기까지의 역사."
 lang: ko
 ---
 

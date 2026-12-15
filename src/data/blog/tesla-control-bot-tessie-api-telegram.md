@@ -8,8 +8,7 @@ tags:
   - tessie
   - telegram
   - automation
-ogImage: "https://images.unsplash.com/photo-1654764451028-6044fcb06ccb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc3M3wwfDF8c2VhcmNofDJ8fHRlbGVncmFtJTIwYm90fGVufDB8fHx8MTcyODQ0Nzk4M3ww&ixlib=rb-4.0.3&q=80&w=2000"
-description: 안녕하세요, 테슬라 차주 여러분!  오늘은 여러분의 테슬라 차량을 더욱 편리하게 관리할 수 있는 Telegram 봇을 만드는 방법을 소개하려고 합니다. 초보자도 쉽게 따라할 수 있도록 단계별로 자세히 설명드리니, 천천히 따라와 주세요!   Telegram 봇이란?  Telegram...
+description: "Tessie API와 Python으로 테슬라 상태 조회, 잠금과 잠금 해제, 서리 제거, 창문 닫기를 하는 Telegram 봇을 만들고 Heroku에 배포하는 단계별 가이드."
 lang: ko
 ---
 

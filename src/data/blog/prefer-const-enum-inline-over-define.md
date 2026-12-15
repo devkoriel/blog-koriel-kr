@@ -5,7 +5,7 @@ pubDatetime: 2017-10-22T16:09:02.000Z
 draft: false
 tags:
   - c++
-description: "C++ 프로그래밍을 할 때 우리는 종종 선행 처리기(Pre-processor)를 사용합니다. 보통 프로그램 전체에 걸쳐 사용되는 상수가 필요할 경우, 아래의 형식으로 사용되죠.  #define PI 3.14159265359   위의 전처리문으로 프로그램의 코드가 컴파일러에게 넘어가..."
+description: "매크로 상수와 매크로 함수가 왜 문제를 만드는지, 그리고 const, enum, inline 함수로 바꾸면 얻는 타입 안정성과 유효 범위."
 lang: ko
 ---
 

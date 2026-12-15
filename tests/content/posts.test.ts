@@ -1,6 +1,15 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { TAG_GROUPS } from "@/data/tag-groups";
 import { OTHER_TAGS, tagSlug } from "@/utils/tags";
+import { SITE_ORIGIN } from "@/utils/url";
+import {
+  descriptionProblems,
+  isRemoteImage,
+  publicPathOf,
+} from "./frontmatter";
 import {
   altProblem,
   bareUrls,
@@ -15,6 +24,8 @@ import {
 // Ghost stamped every post it held with a new modified date on these two
 // days. Those dates say nothing about when a post last changed.
 const GHOST_BULK_SAVE_DAYS = ["2018-08-22", "2023-03-18"];
+
+const PUBLIC_DIR = fileURLToPath(new URL("../../public", import.meta.url));
 
 const posts = loadPosts();
 
@@ -51,6 +62,54 @@ describe("post frontmatter", () => {
 
     expect(posts.length).toBeGreaterThan(0);
     expect(stamped).toEqual([]);
+  });
+
+  // The description stands under the title in lists, search results and
+  // link previews, so it has to read as a summary on its own.
+  it("descriptions are short plain summaries", () => {
+    const poor = posts.flatMap(post =>
+      descriptionProblems(String(post.frontmatter.description ?? "")).map(
+        problem => `${post.id}: ${problem}`
+      )
+    );
+
+    expect(poor).toEqual([]);
+  });
+
+  // A hotlinked image can change or vanish with the site that hosts it.
+  it("ogImage is local when set", () => {
+    const remote = posts.flatMap(post => {
+      const image = post.frontmatter.ogImage;
+      return typeof image === "string" && isRemoteImage(image, SITE_ORIGIN)
+        ? [`${post.id}: ${image}`]
+        : [];
+    });
+
+    expect(remote).toEqual([]);
+  });
+
+  it("a local ogImage names a file in public", () => {
+    const missing = posts.flatMap(post => {
+      const image = post.frontmatter.ogImage;
+      const path =
+        typeof image === "string"
+          ? publicPathOf(image, SITE_ORIGIN)
+          : undefined;
+      return path === undefined || existsSync(join(PUBLIC_DIR, path))
+        ? []
+        : [`${post.id}: ${path}`];
+    });
+
+    expect(missing).toEqual([]);
+  });
+
+  // The home page opens with the featured posts.
+  it("at least one post is featured", () => {
+    const featured = posts
+      .filter(({ frontmatter }) => frontmatter.featured === true)
+      .map(post => post.id);
+
+    expect(featured).not.toEqual([]);
   });
 });
 

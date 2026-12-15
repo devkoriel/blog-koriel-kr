@@ -13,8 +13,7 @@ tags:
   - 개발-방법
   - 개발-습관
   - 노트-정리
-ogImage: "https://images.unsplash.com/photo-1527345931282-806d3b11967f?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&fit=max&ixid=eyJhcHBfaWQiOjExNzczfQ"
-description: 대개 개발을 한다고 하면 키보드부터 잡는 경우가 많습니다.  하지만, 좋지 않습니다. 소프트웨어 설계와 알고리듬 설계는 키보드로부터 시작하는 것이 아니거든요.  개발해야할 기능이 있다고 하면 처음엔 단순하게 시작하게 되지만 막상 코드를 작성하다보면 여러 예외 상황들이 생기고 그것들...
+description: "키보드부터 잡지 말고 노트에 먼저 설계하자는 이야기. 예외 상황을 손으로 정리하고 도표로 다듬고 나면 코드로 옮기는 데는 10분이면 된다."
 lang: ko
 ---
 

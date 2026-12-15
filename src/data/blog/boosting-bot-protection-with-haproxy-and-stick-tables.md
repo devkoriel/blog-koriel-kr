@@ -6,8 +6,7 @@ draft: false
 tags:
   - haproxy
   - bot-protection
-ogImage: "https://images.unsplash.com/photo-1597733336794-12d05021d510?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwxMTc3M3wwfDF8c2VhcmNofDJ8fG5ldHdvcmt8ZW58MHx8fHwxNjc5MTY0NjUw&ixlib=rb-4.0.3&q=80&w=2000"
-description: Protecting your website or application from malicious bots is a critical part of modern web development. Bots can overload your servers with requests, steal ...
+description: "How HAProxy stick tables track client requests for rate limiting and bot detection, with a sample configuration and its limits."
 lang: en
 ---
 

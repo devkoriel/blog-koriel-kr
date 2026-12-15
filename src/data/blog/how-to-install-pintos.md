@@ -6,7 +6,7 @@ draft: false
 tags:
   - pintos
   - development
-description: "Introduction  --------------------------------------------------------------------------------   * Pintos란?      Pintos는 미국 스탠포드 대학교에서 CS140 : Operating Syst..."
+description: "스탠포드의 교육용 운영체제 Pintos를 설치하는 방법. 컴파일러와 Bochs 설치, 환경 설정, 컴파일, 테스트 스레드 검증까지."
 lang: ko
 ---
 

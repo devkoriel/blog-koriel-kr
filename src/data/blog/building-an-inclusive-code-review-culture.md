@@ -10,7 +10,7 @@ tags:
   - culture
   - engineering-culture
 ogImage: "https://blog.koriel.kr/images/blog/code-review-chat-1.webp"
-description: "> 이 글은 Building an Inclusive Code Review Culture [https://blog.plaid.com/building-an-inclusive-code-review-culture/]를 번역한 글입니다.   모든 개발자는 코드 리뷰에 익숙합니다. 그리고 우..."
+description: "Plaid의 Building an Inclusive Code Review Culture를 번역한 글. 작성자와 검토자, 모두를 위한 코드 리뷰 가이드라인과 그걸 팀 문화로 만든 과정."
 lang: ko
 ---
 
