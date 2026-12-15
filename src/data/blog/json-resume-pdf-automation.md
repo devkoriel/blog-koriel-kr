@@ -18,7 +18,7 @@ lang: ko
 
 ## 전체 구조
 
-```
+```text
 resume.json              ← 이력서 데이터 (단일 소스)
 scripts/build-resume.mjs ← HTML 생성 + Puppeteer PDF 변환
 .github/workflows/       ← push 시 자동 빌드 & 커밋
@@ -391,7 +391,7 @@ jobs:
 
 ### 섹션 순서
 
-```
+```text
 Summary → Technical Skills → Professional Experience → Education → Publications → Awards → Languages
 ```
 
@@ -408,7 +408,7 @@ Skills를 Experience 앞에 놓는 게 핵심입니다. 채용 담당자가 기�
 
 카테고리별로 한 줄씩 정리합니다. 한 줄에 bullet으로 나열하는 건 가독성이 떨어집니다.
 
-```
+```text
 Container Orchestration: Kubernetes, EKS, kOps, Helm, ArgoCD
 Infrastructure as Code: Terraform, Helm Charts, IPFS Config Management
 Observability: Grafana, Mimir, Loki, Alloy, Datadog, Prometheus, ELK

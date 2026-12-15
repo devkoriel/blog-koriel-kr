@@ -16,11 +16,11 @@ AWS Lightsail은 클릭 몇번으로 자신만의 서버를 바로 운영할 수
 
 ## 1. AWS Lightsail 인스턴스 생성
 
-![Screen-Shot-2018-06-14-at-6.20.10-PM](/images/blog/Screen-Shot-2018-06-14-at-6.20.10-PM.webp)
+![인스턴스 목록과 Create instance 버튼이 있는 AWS Lightsail 홈 화면](/images/blog/Screen-Shot-2018-06-14-at-6.20.10-PM.webp)
 
 AWS Lightsail에 들어가면 위와 같은 화면이 보이는데 처음 들어가면 아무것도 안보이고 인스턴스 생성 버튼만 있다. 나는 이미 이 글을 쓰는 인스턴스를 하나 생성했기 때문에 목록에 하나가 보인다. 쨋든 **인스턴스 생성**(**Create instance**)을 누르자.
 
-![Create-an-instance---Lightsail-3](/images/blog/Create-an-instance---Lightsail-3.webp)
+![Lightsail 인스턴스 생성 화면. 서울 리전, Linux/Unix 플랫폼, Ubuntu 16.04 LTS 블루프린트, 월 5달러 요금제를 선택한 상태](/images/blog/Create-an-instance---Lightsail-3.webp)
 
 **Location: Seoul**  
 **Platform: Linux/Unix**  
@@ -33,11 +33,11 @@ AWS Lightsail에 들어가면 위와 같은 화면이 보이는데 처음 들어
 
 인스턴스 생성이 끝나면 목록에 생성한 인스턴스가 보이는데 그것을 클릭해서 들어가면 관리할 수 있는 페이지가 나타난다. 거기서 **Networking 탭**을 눌러서 이동하자.
 
-![networking](/images/blog/networking.webp)
+![인스턴스 관리 페이지의 Networking 탭. Public IP 아래에 Create static IP 버튼, Firewall에 SSH 22번과 HTTP 80번 포트](/images/blog/networking.webp)
 
 **IP addresses > Public IP** 부분에 보면 밑에 `Create static IP`라는 버튼이 보인다. 지금 보이는 IP는 바로 접근이 가능한 Public IP인데 인스턴스를 중지했다가 다시 시작하면 바뀐다. 따라서 static IP를 하나 생성해서 인스턴스에 붙여야한다. static IP는 인스턴스를 내렸다 올려도 바뀌지 않는다. EC2 쓸 때 많이 봤던 Elastic IP. `Create static IP` 버튼을 누르고 잇따라 나오는 페이지에서도 그냥 또 `Create`를 누르면 바로 static IP가 생성되고 생성한 인스턴스에 붙는다.
 
-![Screen-Shot-2018-06-13-at-3.47.58-PM](/images/blog/Screen-Shot-2018-06-13-at-3.47.58-PM.webp)
+![Lightsail 안내문: Static IP addresses are free only while attached to an instance. You can manage five at no additional cost.](/images/blog/Screen-Shot-2018-06-13-at-3.47.58-PM.webp)
 
 인스턴스에 붙어있는 동안엔 공짜다. 야호.
 
@@ -45,7 +45,7 @@ AWS Lightsail에 들어가면 위와 같은 화면이 보이는데 처음 들어
 
 Nginx를 설치하고 SSL을 설정하려면 443 포트가 열려있어야 한다.
 
-![Screen-Shot-2018-06-14-at-6.28.08-PM](/images/blog/Screen-Shot-2018-06-14-at-6.28.08-PM.webp)
+![Firewall 규칙 편집 화면. SSH 22번, HTTP 80번 아래 세 번째 줄의 드롭다운에서 HTTPS(TCP 443)를 고른 상태](/images/blog/Screen-Shot-2018-06-14-at-6.28.08-PM.webp)
 
 **Firewall > Add another**을 누르면 새롭게 허용할 포트를 추가할 수 있다. 거기서 드롭 다운 메뉴를 눌러 **HTTPS**를 선택한 다음 **Save**를 누르면 바로 저장이 되고 해당 포트가 허용된다.
 
@@ -53,9 +53,9 @@ Nginx를 설치하고 SSL을 설정하려면 443 포트가 열려있어야 한�
 
 상단바의 **Account > Account**를 눌러서 계정 관리 페이지로 넘어가자.
 
-![Screen-Shot-2018-06-14-at-6.22.49-PM](/images/blog/Screen-Shot-2018-06-14-at-6.22.49-PM.webp)
+![Account, Customer support, Sign out 항목이 펼쳐진 Lightsail 상단바의 Account 메뉴](/images/blog/Screen-Shot-2018-06-14-at-6.22.49-PM.webp)
 
-![Screen-Shot-2018-06-14-at-6.31.05-PM](/images/blog/Screen-Shot-2018-06-14-at-6.31.05-PM.webp)
+![계정 페이지의 SSH keys 탭. Virginia와 Seoul 리전의 기본 key pair와 Download 버튼](/images/blog/Screen-Shot-2018-06-14-at-6.31.05-PM.webp)
 
 넘어가서 SSH keys을 누르면 SSH 접근에 필요한 private key를 다운로드 받을 수 있다. 인스턴스를 서울 리전에서 생성했으므로 서울에 해당하는 key pair를 다운로드 받자. 가능하면 `~/.ssh` 경로에 다운로드.
 

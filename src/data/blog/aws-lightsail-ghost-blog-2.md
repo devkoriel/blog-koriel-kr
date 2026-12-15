@@ -276,7 +276,7 @@ $ sudo crontab -e
 
 https://\[URL\]/ghost 로 관리자 페이지에 접속할 수 있다. 아래 화면이 보이면 모두 정상적으로 설치, 설정된 것이다.
 
-![Screen-Shot-2018-06-15-at-2.24.46-AM](/images/blog/Screen-Shot-2018-06-15-at-2.24.46-AM.webp)
+![Ghost 설치 첫 화면. Welcome to Ghost! 문구와 Create your account 버튼](/images/blog/Screen-Shot-2018-06-15-at-2.24.46-AM.webp)
 
 **Create your account**를 눌러 계정 정보들을 설정하면 거의 끝.
 

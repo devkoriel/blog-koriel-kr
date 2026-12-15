@@ -81,6 +81,6 @@ Fibonacci sequence:
 
 ## Full Evidence
 
-![](/images/blog/Screenshot-2023-03-10-at-1.48.05-AM.webp)
+![Slack thread where ChatGPT is asked to analyze a Python Fibonacci program and explains it step by step](/images/blog/Screenshot-2023-03-10-at-1.48.05-AM.webp)
 
-![](/images/blog/Screenshot-2023-03-10-at-1.48.20-AM.webp)
+![Follow-up in the thread: asked what the code prints for an input of 10, ChatGPT lists the first ten Fibonacci terms, 0 to 34](/images/blog/Screenshot-2023-03-10-at-1.48.20-AM.webp)

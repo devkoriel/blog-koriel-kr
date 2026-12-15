@@ -57,7 +57,7 @@ Mattermost의 GitHub 저장소 주소와 설치 방법의 주소는 아래와 �
 
 기존에 설치된 패키지들이 있다면 아래의 명령어를 통해 삭제한다.
 
-```
+```bash
 $ sudo apt remove docker docker-engine docker.io containerd runc
 ```
 
@@ -65,13 +65,13 @@ $ sudo apt remove docker docker-engine docker.io containerd runc
 
 1. 패키지 인덱스 업데이트 및 패키지 업그레이드
 
-```
+```bash
 $ sudo apt update && sudo apt upgrade -y
 ```
 
 2. Docker CE와 containerd의 최신 버전을 설치한다.
 
-```
+```bash
 $ sudo apt install docker-ce docker-ce-cli containerd.io
 ```
 
@@ -81,14 +81,14 @@ Docker 설치는 이렇게 간단하게 끝났다. Docker 설치에 대한 자�
 
 이제 Nginx를 설치하고 방화벽의 정책을 설정해야한다.
 
-```
+```bash
 $ sudo apt install nginx
-$ sudo ufw allow ‘Nginx Full'
+$ sudo ufw allow 'Nginx Full'
 ```
 
 아래 명령어로 `ufw`의 정책을 확인할 수 있다.
 
-```
+```bash
 $ sudo ufw status
 ```
 
@@ -106,7 +106,8 @@ Docker로 컨테이너를 생성하는 방법은 크게 3가지다.
 
 `docker stack` 명령어를 통해 `docker-compose.yml` 파일을 로드하고 서비스를 실행할 수 있다. 해당 파일은 루트 계정 권한으로 생성하여 편집하는 것을 권장한다. 그렇지 않았다면 `chown` 명령어로 권한을 수정하기 바란다.
 
-```
+<!-- prettier-ignore -->
+```yaml
 # This file allows you to run mattermost within your docker swarm mode cluster
 # for more informations check: https://docs.docker.com/engine/swarm/
 #
@@ -220,7 +221,7 @@ services:
 
 접속 후 코드의 오른쪽 위 “Raw”를 클릭하고 주소창의 URL을 복사한다. `curl -O` 명령어를 이용하여 바로 다운로드할 수 있다.
 
-```
+```bash
 $ curl -O https://gist.githubusercontent.com/devkoriel/9bf04f399b572e6ced4d78488aa0b73d/raw/12d197fd1c91e425205c048f29482b302686fb89/mattermost-docker-compose.yml
 ```
 
@@ -232,7 +233,7 @@ $ curl -O https://gist.githubusercontent.com/devkoriel/9bf04f399b572e6ced4d78488
 
 아래 명령어로 <MATTERMOST_디렉토리>를 생성하고 소유자를 설정한다.
 
-```
+```bash
 $ sudo mkdir -p /home/apps/mattermost/{config,data,logs,plugins,cert}
 $ sudo chown -R 2000:2000 /home/apps/mattermost
 ```
@@ -241,13 +242,13 @@ $ sudo chown -R 2000:2000 /home/apps/mattermost
 
 아래 명령어로 `mattermost` 서비스와 컨테이너를 생성한다.
 
-```
+```bash
 $ docker stack deploy -c mattermost-docker-compose.yml mattermost
 ```
 
 아무 오류없이 아래와 같이 출력된다면 성공이다.
 
-```
+```text
 $ Creating network mattermost_mm-in
 $ Creating network mattermost_mm-out
 $ Creating service mattermost_db
@@ -259,7 +260,7 @@ $ Creating service mattermost_web
 
 \[nginx.conf\]
 
-```
+```nginx
 server {
   listen 80;
 
@@ -311,7 +312,7 @@ server {
 
 접속 후 코드의 오른쪽 위 “Raw”를 클릭하고 주소창의 URL을 복사한다. `curl -O` 명령어를 이용하여 바로 다운로드할 수 있다.
 
-```
+```bash
 $ curl -O https://gist.githubusercontent.com/devkoriel/8b789a65972733af7a4e7e799b49083c/raw/7d8e5bbb7ff282f95bcd3c52bf24ac13e46d7742/mattermost-nginx-conf
 ```
 
@@ -322,14 +323,14 @@ example.com: 사용할 도메인
 
 `mattermost-nginx-conf`를 `nginx`의 설치 경로 밑 `sites-available`로 옮긴다.
 
-```
+```bash
 $ sudo mv mattermost-nginx-conf /etc/nginx/sites-available && cd /etc/nginx/sites-available
 $ sudo vim mattermost-nginx-conf
 ```
 
 위 2개의 파라미터를 알맞게 바꾼다.
 
-```
+```bash
 $ sudo ln -s /etc/nginx/sites-available/mattermost-nginx-conf /etc/nginx/sites-enabled/mattermost-nginx-conf
 $ sudo service nginx restart
 ```
@@ -356,14 +357,14 @@ Slack과 같이 Mattermost도 봇을 만들어 통합할 수 있다. 깃헙의 a
 
 이후 아래의 pip 명령어로 mmpy_bot 모듈을 설치할 수 있다.
 
-```
+```bash
 $ pip install mmpy_bot
 ```
 
 봇이 로그인할 수 있는 계정을 Mattermost에서 하나 만들어주자. 계정이 생성되면 그 정보를 저장할 `mattermost_bot_settings.py`  
 파일을 프로젝트 루트 디렉토리에 만든다. 그 파일안에 아래와 같이 계정 정보를 명시하면 된다.
 
-```
+```python
 SSL_VERIFY = True  # SSL 인증서 사용 여부
 BOT_URL = 'http://<mm.example.com>/api/v3'  # 'http://'와 '/api/v3' 경로를 함께 쓴다. 마지막 ‘/’는 생략. 버전이 3.0보다 낮으면  '/api/v1'를 사용.
 BOT_LOGIN = '<bot-email-address>'
@@ -380,7 +381,7 @@ BOT_TEAM = '<your-team>'
 
 우리는 사용자 입력 이후의 행동을 정의해야한다. 같은 디렉토리에 `run.py`를 생성하고 아래와 같이 작성한다.
 
-```
+```python
 from mmpy_bot.bot import Bot
 
 
@@ -402,7 +403,7 @@ if __name__ == "__main__":
 
 DM이나 ‘@봇이름’을 붙여 ‘안녕’이라고 채팅을 입력하면 ‘안녕하세요. 저는 봇입니다.’라고 답하고, 채널에서 ‘도와줘’라고 채팅을 입력하면 ‘무엇을 도와드릴까요?’라고 답하는 봇을 만들어보자.
 
-```
+```python
 from mmpy_bot.bot import Bot
 
 from mmpy_bot.bot import listen_to

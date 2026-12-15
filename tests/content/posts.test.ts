@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { TAG_GROUPS } from "@/data/tag-groups";
 import { OTHER_TAGS, tagSlug } from "@/utils/tags";
 import {
+  altProblem,
   bareUrls,
   endsInHangul,
   listMarkdownFiles,
@@ -129,6 +130,30 @@ describe("post bodies", () => {
     );
 
     expect(h1s).toEqual([]);
+  });
+
+  // A block without a language is not highlighted and shows no label.
+  it("every fenced code block names a language", () => {
+    const unnamed = posts.flatMap(post =>
+      scanBody(post.body)
+        .fences.filter(fence => fence.lang === "")
+        .map(fence => locate(post, fence.line))
+    );
+
+    expect(unnamed).toEqual([]);
+  });
+
+  it("every image has a real alt", () => {
+    const poor = posts.flatMap(post =>
+      scanBody(post.body).images.flatMap(image => {
+        const problem = altProblem(image);
+        return problem === undefined
+          ? []
+          : [`${locate(post, image.line)} ${problem}: ${image.src}`];
+      })
+    );
+
+    expect(poor).toEqual([]);
   });
 
   // Ghost wrote footnotes as links to ids that the pages never had.

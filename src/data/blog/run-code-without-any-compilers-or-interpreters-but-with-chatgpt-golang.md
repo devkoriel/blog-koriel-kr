@@ -73,6 +73,6 @@ pointer: 0xVALUE
 
 ## Full Evidence
 
-![](/images/blog/Screenshot-2023-03-10-at-2.46.07-AM.webp)
+![Slack thread where ChatGPT analyzes a Go program and explains that zeroval gets a copy while zeroptr changes the value through a pointer](/images/blog/Screenshot-2023-03-10-at-2.46.07-AM.webp)
 
-![](/images/blog/Screenshot-2023-03-10-at-2.46.32-AM.webp)
+![Follow-up in the thread: asked for the execution result, ChatGPT answers initial: 1, zeroval: 1, zeroptr: 0, pointer: 0xVALUE](/images/blog/Screenshot-2023-03-10-at-2.46.32-AM.webp)
