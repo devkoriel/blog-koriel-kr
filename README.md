@@ -100,6 +100,7 @@ Reuse a tag that exists where one fits; `/tags` lists them. A tag's URL is its s
 - Page URLs have no trailing slash, as in `/posts/where-vim-came-from`. Only the home page keeps its slash. A URL written with the slash gets one redirect to the form without it (`html_handling` in `wrangler.toml`).
 - `public/_redirects` sends the URLs of older versions of the site (Ghost slugs, merged tags, the old social card) to their pages with a 301. Cloudflare matches each rule exactly, so a rule is written twice, with and without the trailing slash, and its target has none.
 - `tests/fixtures/legacy-urls.txt` lists the URLs the site has served. `pnpm test:e2e` checks that each one answers 200, or a single 301 to a page that does.
+- The feed gives each post the guid it has always had: its URL with the old trailing slash, marked as not a permalink. Feed readers tell posts apart by the guid, so a new one would show every post as unread again. `tests/fixtures/legacy-feed-guids.txt` holds the guids readers already have.
 
 To retire a URL, for example when a post or a tag gets a new name:
 

@@ -15,6 +15,17 @@ const CHANNEL_DATA = [
   `<atom:link href="${absoluteUrl("/rss.xml")}" rel="self" type="application/rss+xml"/>`,
 ].join("");
 
+/**
+ * The guid an item has had since the feed began: the post's address with the
+ * slash it used to end in. Feed readers tell items apart by it, so a new one
+ * would show every post as unread again. The site no longer serves that
+ * address, so the guid is not a permalink. It replaces the guid that
+ * @astrojs/rss makes from the link, because custom data is applied after it.
+ */
+function guidOf(id: string): string {
+  return `<guid isPermaLink="false">${absoluteUrl(postPath(id))}/</guid>`;
+}
+
 export async function GET() {
   const posts = await getPublishedPosts();
   const items = await Promise.all(
@@ -29,7 +40,7 @@ export async function GET() {
         pubDate: data.pubDatetime,
         categories: data.tags,
         content: await feedHtml(rendered.html, SITE_ORIGIN),
-        customData: `<dc:creator>${SITE.author}</dc:creator>`,
+        customData: `${guidOf(id)}<dc:creator>${SITE.author}</dc:creator>`,
       };
     })
   );

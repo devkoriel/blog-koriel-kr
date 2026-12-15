@@ -28,7 +28,8 @@ tests/
   unit/, content/     Vitest project "unit" (pnpm test)
   dist/               Vitest project "dist" (pnpm test:dist), which reads dist/
   e2e/                Playwright projects "e2e" and "screens"
-  fixtures/           legacy-urls.txt, the URLs that must keep working
+  fixtures/           legacy-urls.txt, the URLs that must keep working, and
+                      legacy-feed-guids.txt, the guids that feed readers hold
 docs/superpowers/     the spec and the plan of the 2026 redesign
 .github/workflows/    ci.yml (checks), lighthouse.yml (scores, badges, pull request comment)
 ```
@@ -56,7 +57,7 @@ Before calling a change done: `pnpm lint && pnpm format:check && pnpm build && p
 - Lighthouse 100 in all four categories on every page, on desktop and mobile. CI fails a median run under 95 for performance or under 100 for the rest. Each page ships at most 4096 bytes of JS gzip, the search chunk and Giscus aside, and at most 12288 bytes of CSS (`tests/dist/budget.test.ts`).
 - Images are WebP in `public/images/blog/`, at most 720 px wide (1200 for a social card), at quality 70 to 75, resized with sharp before the commit. Astro does not process `public/`. `rehypeLazyImages` gives the first image of a post `loading="eager"` and `fetchpriority="high"` and the rest `loading="lazy"`: never make the first one lazy, and never write `loading` in a post. A post that opens with an image, within its first 100 characters, also gets a preload link for it (`src/utils/lead-image.ts`).
 - `pubDatetime` is the actual current time in UTC when the post is written, never a time in the future or a rounded one. A build drops a post dated more than 15 minutes ahead.
-- URLs never break. Every URL in `tests/fixtures/legacy-urls.txt` answers 200, or one 301 to a 200. URLs the site emits have no trailing slash; only the root keeps it. Retiring a URL needs Jinsoo's approval, a 301 in `public/_redirects` written with and without the slash, and its line in the fixture, in the same commit (README, "URLs and redirects").
+- URLs never break. Every URL in `tests/fixtures/legacy-urls.txt` answers 200, or one 301 to a 200. URLs the site emits have no trailing slash; only the root keeps it. Retiring a URL needs Jinsoo's approval, a 301 in `public/_redirects` written with and without the slash, and its line in the fixture, in the same commit (README, "URLs and redirects"). Feed guids never change: each is the post's URL with the old slash, as an id rather than a link (`tests/fixtures/legacy-feed-guids.txt`).
 - Tokens only. Colors are the tokens in `@theme` in `src/styles/global.css`, and Tailwind's own palette is off. Components use token colors and no `dark:` variants, so the `prefers-color-scheme` fallback works without JS. Spacing comes in 4 px steps, hairlines are 1 px in `line`, the radius is 6 px, and only the search dialog has a shadow. The accent color is for links, the focus ring, the progress bar, the active contents item and the current nav item.
 - A post title carries `view-transition-name: post-<id>` in the lists and in the post header, and the title morphs between them. Keep the `post-` prefix: ids such as `10-years-as-a-developer-part-1` start with a digit and are not valid names alone. A page may use each name once. No `ClientRouter` and no `transition:*` directives, and `@view-transition` lives only inside `prefers-reduced-motion: no-preference`.
 - UI copy is plain English in the author's voice: no em or en dashes, no emojis, no exclamation marks. English UI text on a Korean page sits in an element with `lang="en"`. Posts are mostly Korean (`lang: ko`), with technical terms in English.

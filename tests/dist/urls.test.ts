@@ -5,7 +5,8 @@ import { existsInDist, listPages, loadPage, ORIGIN, readDist } from "./site";
 
 type SitemapIndex = { sitemapindex: { sitemap: { loc: string }[] } };
 type UrlSet = { urlset: { url: { loc: string }[] } };
-type Feed = { rss: { channel: { item: { link: string; guid: string }[] } } };
+type Guid = { "#text": string; "@_isPermaLink": string };
+type Feed = { rss: { channel: { item: { link: string; guid: Guid }[] } } };
 
 const pages = listPages();
 
@@ -104,9 +105,15 @@ describe("URLs in the built site", () => {
   });
 
   it("feed items link to slashless URLs that exist", () => {
-    const parser = new XMLParser({ isArray: tagName => tagName === "item" });
+    const parser = new XMLParser({
+      ignoreAttributes: false,
+      isArray: tagName => tagName === "item",
+    });
     const feed = parser.parse(readDist("rss.xml")) as Feed;
-    const links = feed.rss.channel.item.flatMap(item => [item.link, item.guid]);
+    // A guid is a link only where it says so.
+    const links = feed.rss.channel.item.flatMap(({ link, guid }) =>
+      guid["@_isPermaLink"] === "true" ? [link, guid["#text"]] : [link]
+    );
 
     const failures = links.filter(link => !isServedSlashless(link));
 
