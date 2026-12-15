@@ -1,5 +1,8 @@
-# build output
-dist/
+# build output, at the root only
+/dist/
+# tests/dist holds the tests that read it. A global gitignore with "dist/"
+# would hide them without this line.
+!/tests/dist/
 
 # generated types
 .astro/
