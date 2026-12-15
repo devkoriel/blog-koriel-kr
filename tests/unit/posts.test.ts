@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  getFeaturedPosts,
   groupByMonth,
   groupByYear,
   isUpdated,
@@ -25,6 +26,12 @@ function p(id: string, pubIso: string, modIso?: string): PostLike {
 
 const ids = (posts: readonly PostLike[]): string[] =>
   posts.map(post => post.id);
+
+/** A post with the `featured` flag set as given. */
+function flagged(id: string, pubIso: string, featured: boolean): PostLike {
+  const post = p(id, pubIso);
+  return { ...post, data: { ...post.data, featured } };
+}
 
 describe("sortByPubDate", () => {
   it("puts the newest post first", () => {
@@ -146,5 +153,70 @@ describe("groupByMonth", () => {
       [11, ["b"]],
       [2, ["a", "c"]],
     ]);
+  });
+});
+
+describe("getFeaturedPosts", () => {
+  it("returns only the featured posts, newest first", () => {
+    const posts = [
+      p("plain-new", "2026-03-01"),
+      flagged("old", "2016-01-01", true),
+      flagged("new", "2026-01-01", true),
+      p("plain-old", "2015-01-01"),
+    ];
+
+    expect(ids(getFeaturedPosts(posts))).toEqual(["new", "old"]);
+  });
+
+  it("does not count a post whose flag is false", () => {
+    const posts = [
+      flagged("off", "2026-01-01", false),
+      flagged("on", "2020-01-01", true),
+    ];
+
+    expect(ids(getFeaturedPosts(posts))).toEqual(["on"]);
+  });
+
+  it("returns the three newest by default", () => {
+    const posts = [
+      flagged("a", "2020-01-01", true),
+      flagged("b", "2021-01-01", true),
+      flagged("c", "2022-01-01", true),
+      flagged("d", "2023-01-01", true),
+    ];
+
+    expect(ids(getFeaturedPosts(posts))).toEqual(["d", "c", "b"]);
+  });
+
+  it.each([
+    [0, []],
+    [1, ["d"]],
+    [2, ["d", "c"]],
+    [9, ["d", "c", "b", "a"]],
+  ])("returns at most %i when that is the limit", (limit, expected) => {
+    const posts = [
+      flagged("a", "2020-01-01", true),
+      flagged("b", "2021-01-01", true),
+      flagged("c", "2022-01-01", true),
+      flagged("d", "2023-01-01", true),
+    ];
+
+    expect(ids(getFeaturedPosts(posts, limit))).toEqual(expected);
+  });
+
+  it("gives no posts when none is featured", () => {
+    expect(getFeaturedPosts([p("a", "2020-01-01")])).toEqual([]);
+    expect(getFeaturedPosts([])).toEqual([]);
+  });
+
+  it("leaves the input as it was", () => {
+    const posts = [
+      flagged("old", "2016-01-01", true),
+      flagged("new", "2026-01-01", true),
+    ];
+
+    getFeaturedPosts(posts);
+
+    expect(ids(posts)).toEqual(["old", "new"]);
   });
 });

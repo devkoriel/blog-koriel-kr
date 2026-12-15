@@ -3,6 +3,9 @@ import { datePartsIn } from "./dates";
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
+/** How many featured posts a page shows unless it asks for another number. */
+const FEATURED_LIMIT = 3;
+
 /** The part of a blog entry that ordering and grouping read. */
 export interface PostLike {
   id: string;
@@ -36,6 +39,21 @@ export function sortByPubDate<T extends PostLike>(posts: readonly T[]): T[] {
     (a, b) =>
       b.data.pubDatetime.getTime() - a.data.pubDatetime.getTime() ||
       compareText(a.id, b.id)
+  );
+}
+
+/**
+ * The posts marked as featured, newest first, `limit` of them at most. A
+ * list that leaves the featured posts out should leave out what this returns,
+ * so a featured post past the limit still shows somewhere.
+ */
+export function getFeaturedPosts<T extends PostLike>(
+  posts: readonly T[],
+  limit = FEATURED_LIMIT
+): T[] {
+  return sortByPubDate(posts.filter(post => post.data.featured === true)).slice(
+    0,
+    Math.max(0, limit)
   );
 }
 

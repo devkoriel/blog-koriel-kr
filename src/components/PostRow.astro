@@ -1,0 +1,67 @@
+---
+import type { CollectionEntry } from "astro:content";
+import RowMeta from "@/components/RowMeta.astro";
+import { postPath } from "@/utils/url";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  minutes: number;
+  /** `YYYY-MM-DD`, or `MM-DD` under a heading that names the year. */
+  dateStyle: "full" | "month-day";
+  /** Without the description a row is one line where there is room. */
+  showDescription?: boolean;
+  /** The level under the heading that the list sits below. */
+  heading?: "h2" | "h3";
+}
+
+const {
+  post,
+  minutes,
+  dateStyle,
+  showDescription = true,
+  heading: Heading = "h3",
+} = Astro.props;
+const { title, description, lang } = post.data;
+
+const compact = !showDescription;
+// A block, so a row lines up with the first line of a title that wraps.
+const titleLinkClass =
+  "block w-fit underline-offset-[0.25em] hover:text-accent hover:underline";
+---
+
+{compact ? (
+  <li class="py-2 sm:grid sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-baseline sm:gap-x-4">
+    <Heading lang={lang} class="leading-normal sm:col-start-2 sm:row-start-1">
+      <a
+        href={postPath(post.id)}
+        class={titleLinkClass}
+        style={`view-transition-name: post-${post.id}`}
+      >
+        {title}
+      </a>
+    </Heading>
+    <RowMeta
+      post={post}
+      minutes={minutes}
+      dateStyle={dateStyle}
+      split
+      class="mt-1"
+    />
+  </li>
+) : (
+  <li class="border-b py-6 first:pt-0 last:border-b-0">
+    <Heading lang={lang} class="text-h3 leading-snug font-[650] tracking-tight">
+      <a
+        href={postPath(post.id)}
+        class={titleLinkClass}
+        style={`view-transition-name: post-${post.id}`}
+      >
+        {title}
+      </a>
+    </Heading>
+    <p lang={lang} class="mt-2 text-ink-2">
+      {description}
+    </p>
+    <RowMeta post={post} minutes={minutes} dateStyle={dateStyle} class="mt-3" />
+  </li>
+)}

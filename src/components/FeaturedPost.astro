@@ -1,0 +1,39 @@
+---
+import type { CollectionEntry } from "astro:content";
+import RowMeta from "@/components/RowMeta.astro";
+import { postPath } from "@/utils/url";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  minutes: number;
+}
+
+const { post, minutes } = Astro.props;
+const { title, description, lang } = post.data;
+---
+
+{/* A card. Its title link covers all of it, so a click anywhere opens the
+     post. The other links in it sit above that cover. */}
+<li class="@container relative flex flex-col rounded-box border bg-surface p-5 hover:border-muted [&_p_a]:relative [&_p_a]:z-10">
+  <h3
+    lang={lang}
+    class="text-h3 leading-snug font-[650] tracking-tight @lg:text-h2"
+  >
+    <a
+      href={postPath(post.id)}
+      class="block w-fit after:absolute after:inset-0"
+      style={`view-transition-name: post-${post.id}`}
+    >
+      {title}
+    </a>
+  </h3>
+  <p lang={lang} class="mt-2 line-clamp-2 text-ink-2">
+    {description}
+  </p>
+  <RowMeta
+    post={post}
+    minutes={minutes}
+    dateStyle="full"
+    class="mt-auto pt-4"
+  />
+</li>
