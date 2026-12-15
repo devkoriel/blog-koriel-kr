@@ -3,6 +3,7 @@ import { ClientRouter } from "astro:transitions";
 import { PUBLIC_GOOGLE_SITE_VERIFICATION } from "astro:env/client";
 import { PUBLIC_CF_ANALYTICS_TOKEN } from "astro:env/client";
 import { SITE } from "@/config";
+import { absoluteUrl } from "@/utils/url";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "@/styles/global.css";
@@ -29,7 +30,7 @@ const {
   profile = SITE.profile,
   description = SITE.desc,
   ogImage = SITE.ogImage ? `/${SITE.ogImage}` : "/og.png",
-  canonicalURL = new URL(Astro.url.pathname, Astro.url),
+  canonicalURL = absoluteUrl(Astro.url.pathname),
   pubDatetime,
   modDatetime,
   scrollSmooth = false,
@@ -49,7 +50,7 @@ const structuredData = {
   headline: `${title}`,
   description: `${description}`,
   image: `${socialImageURL}`,
-  url: canonicalURL.toString(),
+  url: canonicalURL,
   inLanguage: pageLang === "ko" ? "ko-KR" : "en-US",
   ...(isArticle && {
     datePublished: pubDatetime?.toISOString(),
@@ -74,7 +75,7 @@ const structuredData = {
   },
   mainEntityOfPage: {
     "@type": "WebPage",
-    "@id": canonicalURL.toString(),
+    "@id": canonicalURL,
   },
 };
 ---

@@ -1,21 +1,20 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
-import { getPath } from "@/utils/getPath";
 import getSortedPosts from "@/utils/getSortedPosts";
+import { absoluteUrl, postPath, SITE_ORIGIN } from "@/utils/url";
 import { SITE } from "@/config";
 
-export const GET: APIRoute = async ({ site }) => {
+export const GET: APIRoute = async () => {
   const posts = await getCollection("blog");
   const sortedPosts = getSortedPosts(posts);
 
-  const baseUrl =
-    site?.href.replace(/\/$/, "") ?? SITE.website.replace(/\/$/, "");
+  const baseUrl = SITE_ORIGIN;
 
   const postLines = sortedPosts
-    .map(({ data, id, filePath }) => {
-      const path = getPath(id, filePath);
-      return `- [${data.title}](${baseUrl}${path}): ${data.description.slice(0, 120)}`;
-    })
+    .map(
+      ({ data, id }) =>
+        `- [${data.title}](${absoluteUrl(postPath(id))}): ${data.description.slice(0, 120)}`
+    )
     .join("\n");
 
   const body = `# ${SITE.title}

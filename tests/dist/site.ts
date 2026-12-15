@@ -1,0 +1,83 @@
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { parse, type HTMLElement } from "node-html-parser";
+
+/**
+ * The production origin, spelled out here so that a wrong constant in `src`
+ * cannot make these tests agree with it.
+ */
+export const ORIGIN = "https://blog.koriel.kr";
+
+const DIST = fileURLToPath(new URL("../../dist/", import.meta.url));
+
+function assertBuilt(): void {
+  if (!existsSync(path.join(DIST, "index.html"))) {
+    throw new Error(`No build in ${DIST}. Run "pnpm build" first.`);
+  }
+}
+
+function walk(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+    const full = path.join(dir, entry.name);
+    return entry.isDirectory() ? walk(full) : [full];
+  });
+}
+
+function isFile(rel: string): boolean {
+  const full = path.join(DIST, rel);
+  return existsSync(full) && statSync(full).isFile();
+}
+
+/** A URL path as a path inside dist: decoded, no slash at either end. */
+function toRelative(pathname: string): string {
+  return decodeURIComponent(pathname).replace(/^\/+|\/+$/g, "");
+}
+
+/** The HTML file that answers a page path, or null when there is none. */
+function pageFile(pathname: string): string | null {
+  const rel = toRelative(pathname);
+  if (rel === "") return "index.html";
+  return [`${rel}/index.html`, `${rel}.html`].find(isFile) ?? null;
+}
+
+/** Every HTML page in the build with the path it is served at. */
+export function listPages(): { path: string; file: string }[] {
+  assertBuilt();
+  return walk(DIST)
+    .map(full => path.relative(DIST, full).split(path.sep).join("/"))
+    .filter(file => file.endsWith(".html"))
+    .map(file => ({
+      path:
+        file === "index.html"
+          ? "/"
+          : `/${file.replace(/(\/index)?\.html$/, "")}`,
+      file,
+    }))
+    .sort((a, b) => a.path.localeCompare(b.path));
+}
+
+/** The parsed page served at `pathname`. Code blocks are parsed, not kept as text. */
+export function loadPage(pathname: string): HTMLElement {
+  assertBuilt();
+  const file = pageFile(pathname);
+  if (!file) throw new Error(`No page for ${pathname} in ${DIST}.`);
+  return parse(readDist(file), {
+    blockTextElements: { script: true, style: true },
+  });
+}
+
+/** The text of a file in dist, by its path relative to dist. */
+export function readDist(rel: string): string {
+  assertBuilt();
+  return readFileSync(path.join(DIST, rel), "utf8");
+}
+
+/**
+ * True when the build has a page or a file for `pathname`. A trailing slash
+ * is ignored here: tests that care about it check it on its own.
+ */
+export function existsInDist(pathname: string): boolean {
+  assertBuilt();
+  return pageFile(pathname) !== null || isFile(toRelative(pathname));
+}

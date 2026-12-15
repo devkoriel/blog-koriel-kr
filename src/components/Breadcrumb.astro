@@ -1,5 +1,6 @@
 ---
 import { SITE } from "@/config";
+import { absoluteUrl } from "@/utils/url";
 
 // Remove current url path and remove trailing slash if exists
 const currentUrlPath = Astro.url.pathname.replace(/\/+$/, "");
@@ -39,10 +40,7 @@ const breadcrumbSchema = {
       position: index + 2,
       name: decodeURIComponent(crumb),
       ...(index + 1 < breadcrumbList.length && {
-        item: new URL(
-          `/${breadcrumbList.slice(0, index + 1).join("/")}/`,
-          SITE.website
-        ).href,
+        item: absoluteUrl(`/${breadcrumbList.slice(0, index + 1).join("/")}`),
       }),
     })),
   ],
@@ -81,7 +79,7 @@ const breadcrumbSchema = {
       ) : (
         <li>
           <a
-            href={`/${breadcrumb}/`}
+            href={`/${breadcrumb}`}
             class="capitalize opacity-70 underline decoration-dashed underline-offset-4"
           >
             {breadcrumb}

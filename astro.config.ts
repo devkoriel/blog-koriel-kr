@@ -13,13 +13,23 @@ import {
 } from "@shikijs/transformers";
 import { transformerFileName } from "./src/utils/transformers/fileName";
 import { SITE } from "./src/config";
+import { absoluteUrl } from "./src/utils/url";
 
 // https://astro.build/config
 export default defineConfig({
   site: SITE.website,
+  // Cloudflare serves /posts/foo and answers /posts/foo/ with a redirect to it
+  // (html_handling in wrangler.toml), so every URL the site emits is slashless.
+  trailingSlash: "never",
+  build: { format: "directory" },
   integrations: [
     sitemap({
       filter: page => SITE.showArchives || !page.endsWith("/archives"),
+      // Only the root URL keeps its slash.
+      serialize: item => ({
+        ...item,
+        url: absoluteUrl(new URL(item.url).pathname),
+      }),
     }),
   ],
   markdown: {

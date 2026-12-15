@@ -1,24 +1,104 @@
-import { expect, readLegacyUrls, test } from "./fixtures";
+import type { APIRequestContext } from "@playwright/test";
+import { expect, readLegacyUrls, readRedirectRules, test } from "./fixtures";
 
-const MAX_REDIRECTS = 2;
+const PERMANENT_REDIRECTS = [301, 308];
 
-test("every legacy URL still resolves", async ({ request, baseURL }) => {
+interface Hop {
+  status: number;
+  /** Where the response redirects to, as a path on this site. */
+  location: string | null;
+}
+
+/** One request that does not follow redirects. */
+async function fetchOnce(
+  request: APIRequestContext,
+  path: string
+): Promise<Hop> {
+  const response = await request.get(path, { maxRedirects: 0 });
+  const header = response.headers()["location"];
+  if (!header) return { status: response.status(), location: null };
+  const target = new URL(header, response.url());
+  return {
+    status: response.status(),
+    location: target.pathname + target.search,
+  };
+}
+
+/**
+ * Cloudflare answers a path it would spell differently (`@` for `%40`) with
+ * a 307 to its own spelling. That hop is the platform's, not a rule of ours.
+ */
+function isRespelling(requested: string, location: string): boolean {
+  return decodeURIComponent(requested) === decodeURIComponent(location);
+}
+
+test("every legacy URL serves directly or with one 301", async ({
+  request,
+}) => {
   test.setTimeout(180_000);
   const failures: string[] = [];
 
   for (const url of readLegacyUrls()) {
-    let current = url;
-    let status = 0;
-    for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-      const response = await request.get(current, { maxRedirects: 0 });
-      status = response.status();
-      const location = response.headers()["location"];
-      if (status < 300 || status >= 400 || !location) break;
-      const next = new URL(location, new URL(current, baseURL));
-      current = next.pathname + next.search;
+    const { status, location } = await fetchOnce(request, url);
+    if (status === 200) continue;
+    if (
+      location === null ||
+      !(PERMANENT_REDIRECTS.includes(status) || isRespelling(url, location))
+    ) {
+      failures.push(`${url} -> ${status} ${location ?? ""}`);
+      continue;
     }
-    if (status !== 200) failures.push(`${url} -> ${status} at ${current}`);
+    const landed = await fetchOnce(request, location);
+    if (landed.status !== 200) {
+      failures.push(`${url} -> ${status} ${location} -> ${landed.status}`);
+    }
   }
 
+  expect(failures, failures.join("\n")).toEqual([]);
+});
+
+test("redirect sources also match without a trailing slash", async ({
+  request,
+}) => {
+  const slashed = readRedirectRules().filter(rule => rule.source.endsWith("/"));
+  const failures: string[] = [];
+
+  for (const { source, target } of slashed) {
+    const bare = source.slice(0, -1);
+    const { status, location } = await fetchOnce(request, bare);
+    if (status !== 301 || location !== target) {
+      failures.push(
+        `${bare} -> ${status} ${location ?? "(no location)"}, want 301 ${target}`
+      );
+    }
+  }
+
+  expect(slashed.length).toBeGreaterThan(0);
+  expect(failures, failures.join("\n")).toEqual([]);
+});
+
+// Sitemaps and canonicals published before the redesign ended in a slash.
+test("page URLs published with a trailing slash still reach the page", async ({
+  request,
+}) => {
+  test.setTimeout(180_000);
+  const pages = readLegacyUrls().filter(
+    url => url !== "/" && !url.endsWith("/") && !/\.[a-z0-9]+$/i.test(url)
+  );
+  const failures: string[] = [];
+
+  for (const url of pages) {
+    const first = await fetchOnce(request, `${url}/`);
+    const landed = first.location
+      ? await fetchOnce(request, first.location)
+      : first;
+    if (landed.status !== 200) {
+      failures.push(
+        `${url}/ -> ${first.status} ${first.location ?? ""} -> ${landed.status}`
+      );
+    }
+  }
+
+  expect(pages.length).toBeGreaterThan(0);
   expect(failures, failures.join("\n")).toEqual([]);
 });

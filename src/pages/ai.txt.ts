@@ -1,14 +1,14 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import getSortedPosts from "@/utils/getSortedPosts";
+import { SITE_ORIGIN } from "@/utils/url";
 import { SITE } from "@/config";
 
-export const GET: APIRoute = async ({ site }) => {
+export const GET: APIRoute = async () => {
   const posts = await getCollection("blog");
   const sortedPosts = getSortedPosts(posts);
 
-  const baseUrl =
-    site?.href.replace(/\/$/, "") ?? SITE.website.replace(/\/$/, "");
+  const baseUrl = SITE_ORIGIN;
 
   const tags = [...new Set(sortedPosts.flatMap(p => p.data.tags))].sort();
   const today = new Date().toISOString().slice(0, 10);
