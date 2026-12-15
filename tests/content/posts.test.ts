@@ -13,12 +13,14 @@ import {
 import {
   altProblem,
   bareUrls,
+  emptySections,
   endsInHangul,
   listMarkdownFiles,
   loadPosts,
   locate,
   postTags,
   scanBody,
+  type SourcePost,
 } from "./scan";
 
 // Ghost stamped every post it held with a new modified date on these two
@@ -27,7 +29,87 @@ const GHOST_BULK_SAVE_DAYS = ["2018-08-22", "2023-03-18"];
 
 const PUBLIC_DIR = fileURLToPath(new URL("../../public", import.meta.url));
 
+// Headings that stand over nothing, each for a reason of its own, quoted as
+// the post writes them.
+const KNOWN_EMPTY_SECTIONS: ReadonlyMap<string, readonly string[]> = new Map([
+  // A title over the sections that follow it at the same depth.
+  [
+    "building-an-inclusive-code-review-culture",
+    ["## Plaid의 코드 리뷰 가이드라인"],
+  ],
+  // The video did not survive the Ghost export.
+  ["yonsei-yscec-notice-fetch-tool", ["## Video"]],
+]);
+
+// Code that Ghost showed from a gist. The export dropped the embeds, so the
+// posts hold the code itself: under which heading (the nth with that text),
+// and what only that file holds together.
+const RESTORED_CODE = [
+  {
+    id: "fibonacci-sequence-with-fork",
+    heading: "## 피보나치 출력 예제",
+    nth: 1,
+    holds: ["fork();", "Child forked."],
+  },
+  {
+    id: "udp-tcp-communication-example",
+    heading: "### 1. server.c",
+    nth: 1,
+    holds: ["SOCK_DGRAM", "bind("],
+  },
+  {
+    id: "udp-tcp-communication-example",
+    heading: "### 2. client.c",
+    nth: 1,
+    holds: ["SOCK_DGRAM", "sendto("],
+  },
+  {
+    id: "udp-tcp-communication-example",
+    heading: "### 1. server.c",
+    nth: 2,
+    holds: ["SOCK_STREAM", "listen("],
+  },
+  {
+    id: "udp-tcp-communication-example",
+    heading: "### 2. client.c",
+    nth: 2,
+    holds: ["SOCK_STREAM", "connect("],
+  },
+];
+
 const posts = loadPosts();
+
+interface Section {
+  /** The heading as the post writes it. */
+  heading: string;
+  line: number;
+  /** The lines up to the next heading of any depth. */
+  text: string;
+  hasCode: boolean;
+}
+
+function sectionsOf(post: SourcePost): Section[] {
+  const lines = post.body.split(/\r?\n/);
+  const { headings, fences } = scanBody(post.body);
+  return headings.map(({ line }, index) => {
+    const end = headings.at(index + 1)?.line ?? lines.length + 1;
+    return {
+      heading: lines[line - 1].trim(),
+      line,
+      text: lines.slice(line, end - 1).join("\n"),
+      hasCode: fences.some(fence => fence.line > line && fence.line < end),
+    };
+  });
+}
+
+/** The headings of a post that stand over nothing, as the post writes them. */
+function emptyHeadings(post: SourcePost): { text: string; line: number }[] {
+  const lines = post.body.split(/\r?\n/);
+  return emptySections(scanBody(post.body)).map(({ line }) => ({
+    text: lines[line - 1].trim(),
+    line,
+  }));
+}
 
 /** Every spelling of a tag in use, under the slug the site gives it. */
 function tagNamesBySlug(): Map<string, Set<string>> {
@@ -237,5 +319,47 @@ describe("post bodies", () => {
     );
 
     expect(swallowed).toEqual([]);
+  });
+
+  // A heading with nothing under it marks an embed that the Ghost export
+  // dropped: a gist or a video.
+  it("every section has something under its heading", () => {
+    const empty = posts.flatMap(post => {
+      const known = KNOWN_EMPTY_SECTIONS.get(post.id) ?? [];
+      return emptyHeadings(post)
+        .filter(heading => !known.includes(heading.text))
+        .map(heading => `${locate(post, heading.line)} ${heading.text}`);
+    });
+
+    expect(empty).toEqual([]);
+  });
+
+  it("the known empty sections are still empty", () => {
+    const filled = [...KNOWN_EMPTY_SECTIONS].flatMap(([id, headings]) => {
+      const post = posts.find(candidate => candidate.id === id);
+      const empty = post ? emptyHeadings(post).map(({ text }) => text) : [];
+      return headings
+        .filter(heading => !empty.includes(heading))
+        .map(heading => `${id}: ${heading}`);
+    });
+
+    expect(filled).toEqual([]);
+  });
+
+  it("the code that Ghost showed from a gist sits under its heading", () => {
+    const missing = RESTORED_CODE.flatMap(({ id, heading, nth, holds }) => {
+      const post = posts.find(candidate => candidate.id === id);
+      const section = post
+        ? sectionsOf(post).filter(found => found.heading === heading)[nth - 1]
+        : undefined;
+      const shown =
+        section?.hasCode === true &&
+        holds.every(part => section.text.includes(part));
+      return shown
+        ? []
+        : [`${id}: ${heading} (${nth}) lacks ${holds.join(" and ")}`];
+    });
+
+    expect(missing).toEqual([]);
   });
 });

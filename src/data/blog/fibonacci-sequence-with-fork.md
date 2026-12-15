@@ -127,6 +127,65 @@ Wikipedia의 예제에서 본 `waitpid()` 함수와는 다른 함수지만, 물�
 
 다음은 시스템 인자로부터 출력하고 싶은 피보나치 수의 개수를 입력받아 그 만큼의 피보나치 수열을 출력하는 예제이다. 설명은 코드의 주석을 참고.
 
+```c
+#include <stdio.h>
+#include <sys/types.h>
+#include <wait.h>
+#include <unistd.h>
+#include <stdlib.h>
+#include <errno.h>
+
+int main(int argc, char* argv[])
+{
+  int arg = atoi(argv[1]); // 시스템 인자를 정수형으로 변환
+
+  long long fib_0 = 0, fib_1 = 1, fib_n;
+  pid_t pid, pid_child;
+  int status;
+
+  if (argc == 1) { // 시스템 인자가 없을 경우
+    printf("%s\n", "Please provide the number of sequence.");
+  } else if (arg < 0) { // 시스템 인자가 음수일 경우
+    printf("%s\n", "Please provide the positive number of sequence.");
+  } else {
+    pid = fork(); // fork system call 호출. 프로세스를 생성한다.
+
+    if (pid == -1) { // 프로세스 생성에 실패한 경우
+      perror("Fork failed");
+      exit(EXIT_FAILURE); // 프로세스 종료
+    } else if (pid == 0) { // 프로세스가 성공적으로 생성된 경우
+      // 자식 프로세스
+      printf("%s\n", "Child forked.");
+      printf("%lld, %lld", fib_0, fib_1);
+
+      // 피보나치 수열 출력
+      for(register int i = 1; i < arg - 1; i++) {
+        fib_n = fib_0 + fib_1;
+        fib_0 = fib_1;
+        fib_1 = fib_n;
+        printf(", %lld", fib_n);
+      }
+
+      printf("\n%s\n", "Child ended.");
+      _exit(EXIT_SUCCESS); // 자식 프로세스 종료
+    } else {
+      // 부모 프로세스
+      printf("%s\n", "Parent is waiting for the child to complete.");
+      pid_child = wait(&status); // 자식 프로세스가 종료될 때까지 대기
+
+      printf("Ended child process id is %d\n", pid_child); // 종료된 자식 프로세스의 ID 출력
+
+      if ((status & 0xFF) == 0) { // 자식 프로세스가 성공적으로 종료된 경우
+        printf("Child process ended successfully. Status: %d\n", status >> 8);
+      } else { // 자식 프로세스가 성공적으로 종료되지 않은 경우
+        printf("Child process ended unsuccessfully. Status: %d\n", status);
+      }
+    }
+  }
+  return EXIT_SUCCESS;
+}
+```
+
 ### 1. 컴파일
 
 ---

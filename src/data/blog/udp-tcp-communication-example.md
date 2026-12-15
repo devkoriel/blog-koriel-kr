@@ -57,7 +57,202 @@ $ cd socket.udp-tcp.test/
 
 ### 1. server.c
 
+```c
+#include "server.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <netdb.h>
+#include <signal.h>
+#include <fcntl.h>
+#include <errno.h>
+#include <sys/time.h>
+#include <memory.h>
+#include <ifaddrs.h>
+#include <net/if.h>
+#include <stdarg.h>
+
+#include <unistd.h>
+#include <assert.h>
+
+struct packet {
+        char data[BUFSIZE];
+        int dataSize;
+        int dataSeq;
+        bool isFinish;
+};
+
+void serverOpen(const char* port) {
+        int serv_sock;
+        struct sockaddr_in servAddr;
+
+        assert(-1 != (serv_sock = socket(PF_INET, SOCK_DGRAM, 0)));
+        printf("Socket has been created.\n");
+
+        usleep(500000);
+        memset(&servAddr, 0, sizeof(servAddr));
+        servAddr.sin_family = AF_INET;
+        servAddr.sin_addr.s_addr = htonl(INADDR_ANY);
+        servAddr.sin_port = htons(atoi(port));
+
+        assert(-1 != bind(serv_sock, (const struct sockaddr*)&servAddr, sizeof(servAddr)));
+        printf("The server address information (ANYIP.%s) is bound.\n\n\n", port);
+
+        usleep(500000);
+
+        rcvPacket(serv_sock);
+
+        close(serv_sock);
+}
+
+void rcvPacket(int sock) {
+        struct sockaddr_in fromAddr;
+        socklen_t fromAddrSize;
+
+        Packet rcvPkt;
+        rcvPkt.dataSeq = 0;
+        rcvPkt.isFinish = false;
+
+        int rcvedSize = 0;
+
+        const char eof = 0x1A;
+
+        while(1) {
+                fromAddrSize = sizeof(fromAddr);
+                assert(-1 != (rcvPkt.dataSize = recvfrom(sock, rcvPkt.data, BUFSIZE, 0, (struct sockaddr*)&fromAddr, &fromAddrSize)));
+
+                if(*(rcvPkt.data) == eof) {
+                        break;
+                }
+
+                usleep(250000);
+
+                printf("%i Bytes data (seq: %i) received.\n", rcvPkt.dataSize, rcvPkt.dataSeq);
+                rcvedSize += rcvPkt.dataSize;
+
+                toApp(rcvPkt);
+                rcvPkt.dataSeq++;
+        }
+
+        usleep(500000);
+        printf("The file (%i Bytes) has been received.\n", rcvedSize);
+}
+
+void toApp(Packet pkt) {
+        FILE* fp = NULL;
+        static bool isFirst = true;
+        long int offset;
+
+        if(isFirst == true) {
+                assert(fp = fopen(FILENAME, "w+"));
+                isFirst = false;
+        } else
+        assert(fp = fopen(FILENAME, "a"));
+
+        offset = BUFSIZE * pkt.dataSeq;
+
+        fseek(fp, offset, SEEK_SET);
+
+        fwrite(pkt.data, pkt.dataSize, 1, fp);
+
+        fclose(fp);
+}
+```
+
 ### 2. client.c
+
+```c
+#include "client.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <netdb.h>
+#include <signal.h>
+#include <fcntl.h>
+#include <errno.h>
+#include <sys/time.h>
+#include <memory.h>
+#include <ifaddrs.h>
+#include <net/if.h>
+#include <stdarg.h>
+
+#include <unistd.h>
+#include <assert.h>
+
+struct packet {
+  char data[BUFSIZE];
+  int dataSize;
+  int dataSeq;
+  bool isFinish;
+};
+
+void clientOpen(const char* ip, const char* port) {
+  int clnt_sock;
+  struct sockaddr_in servAddr;
+
+  FILE* fp = NULL;
+  size_t fSize;
+
+  Packet sndPkt;
+  int sentSize = 0;
+
+  const char eof = 0x1A;
+
+  assert(-1 != (clnt_sock = socket(PF_INET, SOCK_DGRAM, 0)));
+  printf("Socket has been created.\n\n\n");
+
+  usleep(500000);
+  memset(&servAddr, 0, sizeof(servAddr));
+  servAddr.sin_family = AF_INET;
+  servAddr.sin_addr.s_addr = inet_addr(ip);
+  servAddr.sin_port = htons(atoi(port));
+
+  usleep(500000);
+
+  assert(fp = fopen(FILENAME, "r"));
+
+  fseek(fp, 0, SEEK_END);
+  fSize = ftell(fp);
+  fseek(fp, 0, SEEK_SET);
+
+  sndPkt.dataSeq = 0;
+  sndPkt.isFinish = false;
+
+  while(fSize > 0) {
+    sndPkt.dataSize = fSize > BUFSIZE ? BUFSIZE : fSize;
+
+    sndPkt.isFinish = fSize > BUFSIZE ? false : true;
+
+    fread(sndPkt.data, sndPkt.dataSize, 1, fp);
+
+    sendto(clnt_sock, sndPkt.data, sndPkt.dataSize, 0, (const struct sockaddr*)&servAddr, sizeof(servAddr));
+    printf("%i Bytes data (seq: %i) sent.\n", sndPkt.dataSize, sndPkt.dataSeq);
+
+    fSize -= sndPkt.dataSize;
+    sentSize += sndPkt.dataSize;
+    sndPkt.dataSeq++;
+    usleep(500000);
+  }
+
+  sendto(clnt_sock, &eof, sizeof(eof), 0, (const struct sockaddr*)&servAddr, sizeof(servAddr));
+  printf("The file (%i Bytes) has been sent.\n", sentSize);
+  fclose(fp);
+
+  close(clnt_sock);
+}
+```
 
 > 전체 소스를 다운로드 받으세요
 >
@@ -95,7 +290,230 @@ $ ./c 127.0.0.1 9999 # localhost ip, 포트 넘버
 
 ### 1. server.c
 
+```c
+#include "server.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <netdb.h>
+#include <signal.h>
+#include <fcntl.h>
+#include <errno.h>
+#include <sys/time.h>
+#include <memory.h>
+#include <ifaddrs.h>
+#include <net/if.h>
+#include <stdarg.h>
+
+#include <unistd.h>
+#include <assert.h>
+
+struct packet {
+        char data[BUFSIZE];
+        int dataSize;
+        int dataSeq;
+        bool isFinish;
+};
+
+void serverOpen(const char* port) {
+        int serv_sock, clnt_sock;
+        struct sockaddr_in servAddr, clntAddr;
+        socklen_t clntAddrSize;
+
+        assert(-1 != (serv_sock = socket(PF_INET, SOCK_STREAM, 0)));
+        printf("Socket has been created.\n");
+
+        usleep(500000);
+        memset(&servAddr, 0, sizeof(servAddr));
+        servAddr.sin_family = AF_INET;
+        servAddr.sin_addr.s_addr = htonl(INADDR_ANY);
+        servAddr.sin_port = htons(atoi(port));
+
+        assert(-1 != bind(serv_sock, (const struct sockaddr*)&servAddr, sizeof(servAddr)));
+        printf("The server address information (ANYIP.%s) is bound.\n\n\n", port);
+
+        usleep(500000);
+
+        assert(-1 != listen(serv_sock, 5));
+        printf("The listen queue has been created.\n");
+
+        usleep(500000);
+
+        printf("Ready to receive TCP connection request\n");
+
+        clntAddrSize = sizeof(clntAddr);
+        assert(-1 != (clnt_sock = accept(serv_sock, (struct sockaddr*)&clntAddr, &clntAddrSize)));
+
+        printf("a client (%s:%i) has been connected...\n\n\n", inet_ntoa(clntAddr.sin_addr), ntohs(clntAddr.sin_port));
+
+        rcvPacket(clnt_sock);
+
+        close(clnt_sock);
+        close(serv_sock);
+}
+
+void rcvPacket(int sock) {
+        Packet rcvPkt;
+        rcvPkt.dataSeq = 0;
+        rcvPkt.isFinish = false;
+
+        int rcvedSize = 0;
+
+        const char eof = 0x1A;
+
+        while(1) {
+                assert(-1 != (rcvPkt.dataSize = read(sock, rcvPkt.data, BUFSIZE)));
+                if(*(rcvPkt.data) == eof) {
+                        break;
+                }
+
+                usleep(250000);
+
+                printf("%i Bytes data (seq: %i) received.\n", rcvPkt.dataSize, rcvPkt.dataSeq);
+                rcvedSize += rcvPkt.dataSize;
+
+                toApp(rcvPkt);
+                rcvPkt.dataSeq++;
+        }
+
+        usleep(500000);
+        printf("The file (%i Bytes) has been received.\n", rcvedSize);
+}
+
+void toApp(Packet pkt) {
+        FILE* fp = NULL;
+        static bool isFirst = true;
+        long int offset;
+
+        if(isFirst == true) {
+                assert(fp = fopen(FILENAME, "w+"));
+                isFirst = false;
+        } else
+        assert(fp = fopen(FILENAME, "a"));
+
+        offset = BUFSIZE * pkt.dataSeq;
+
+        fseek(fp, offset, SEEK_SET);
+
+        fwrite(pkt.data, pkt.dataSize, 1, fp);
+
+        fclose(fp);
+}
+```
+
 ### 2. client.c
+
+```c
+#include "client.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <netdb.h>
+#include <signal.h>
+#include <fcntl.h>
+#include <errno.h>
+#include <sys/time.h>
+#include <memory.h>
+#include <ifaddrs.h>
+#include <net/if.h>
+#include <stdarg.h>
+
+#include <unistd.h>
+#include <assert.h>
+
+struct packet {
+        char data[BUFSIZE];
+        int dataSize;
+        int dataSeq;
+        bool isFinish;
+};
+
+void clientOpen(const char* ip, const char* port) {
+        int clnt_sock;
+        struct sockaddr_in servAddr;
+
+        FILE* fp = NULL;
+        size_t fSize;
+
+        Packet sndPkt;
+        int sentSize = 0;
+
+        const char eof = 0x1A;
+
+        assert(-1 != (clnt_sock = socket(PF_INET, SOCK_STREAM, 0)));
+        printf("Socket has been created.\n\n\n");
+
+        usleep(500000);
+        memset(&servAddr, 0, sizeof(servAddr));
+        servAddr.sin_family = AF_INET;
+        servAddr.sin_addr.s_addr = inet_addr(ip);
+        servAddr.sin_port = htons(atoi(port));
+
+        assert(-1 != connect(clnt_sock, (struct sockaddr*)&servAddr, sizeof(servAddr)));
+        printf("TCP connection has been constructed.\n");
+
+        assert(askSending(ip, port));
+        printf("\n\n");
+
+        assert(fp = fopen(FILENAME, "r"));
+
+        fseek(fp, 0, SEEK_END);
+        fSize = ftell(fp);
+        fseek(fp, 0, SEEK_SET);
+
+        sndPkt.dataSeq = 0;
+        sndPkt.isFinish = false;
+
+        while(fSize > 0) {
+                sndPkt.dataSize = fSize > BUFSIZE ? BUFSIZE : fSize;
+
+                sndPkt.isFinish = fSize > BUFSIZE ? false : true;
+
+                fread(sndPkt.data, sndPkt.dataSize, 1, fp);
+
+                write(clnt_sock, sndPkt.data, sndPkt.dataSize);
+                printf("%i Bytes data (seq: %i) sent.\n", sndPkt.dataSize, sndPkt.dataSeq);
+
+                fSize -= sndPkt.dataSize;
+                sentSize += sndPkt.dataSize;
+                sndPkt.dataSeq++;
+                usleep(500000);
+        }
+
+        write(clnt_sock, &eof, sizeof(eof));
+        printf("The file (%i Bytes) has been sent.\n", sentSize);
+        fclose(fp);
+
+        close(clnt_sock);
+}
+
+bool askSending(const char* ip, const char* port) {
+        char c;
+
+        printf("Send file to (%s:%s)? [Y/n]", ip, port);
+
+        do {
+                c = getchar();
+                while(getchar() != '\n') ;
+                if (('n' == c) || ('N' == c))
+                        return false;
+        } while(('y' != c) && ('Y' != c));
+
+        return true;
+}
+```
 
 > 전체 소스를 다운로드 받으세요
 >
