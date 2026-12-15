@@ -2,7 +2,6 @@
 title: pthread.h를 include 했는데도 undefined reference 에러가 날때
 author: Jinsoo Heo
 pubDatetime: 2016-10-16T21:36:00.000Z
-modDatetime: 2018-08-22T08:32:55.000Z
 draft: false
 tags:
   - linux

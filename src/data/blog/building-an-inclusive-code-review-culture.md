@@ -2,7 +2,6 @@
 title: 수용력 있는 코드 리뷰 문화 만들기
 author: Jinsoo Heo
 pubDatetime: 2018-08-08T06:55:25.000Z
-modDatetime: 2018-08-22T08:32:56.000Z
 draft: false
 tags:
   - code-review

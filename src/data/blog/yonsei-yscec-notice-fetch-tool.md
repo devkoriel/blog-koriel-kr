@@ -2,7 +2,6 @@
 title: 연세대학교 YSCEC 공지사항 Fetch Tool
 author: Jinsoo Heo
 pubDatetime: 2016-10-13T20:50:00.000Z
-modDatetime: 2018-08-22T08:32:55.000Z
 draft: false
 tags:
   - ubuntu

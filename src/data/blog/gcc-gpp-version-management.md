@@ -2,7 +2,6 @@
 title: GCC, G++ 다른 버전 추가하고 패키지 관리하기
 author: Jinsoo Heo
 pubDatetime: 2016-09-19T08:34:00.000Z
-modDatetime: 2018-08-22T08:32:55.000Z
 draft: false
 tags:
   - gcc

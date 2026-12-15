@@ -67,6 +67,23 @@ export function loadPage(pathname: string): HTMLElement {
   });
 }
 
+/** The `<main>` element of the page served at `pathname`. */
+export function loadMain(pathname: string): HTMLElement {
+  const main = loadPage(pathname).querySelector("main");
+  if (!main) throw new Error(`${pathname} has no <main> element.`);
+  return main;
+}
+
+/**
+ * The last segment of a link to `/posts/<segment>` on this site, or undefined
+ * for any other link. `/posts/2` fits too, so callers check for a known id.
+ */
+export function postSlugOf(href: string): string | undefined {
+  const url = new URL(href, ORIGIN);
+  if (url.origin !== ORIGIN) return undefined;
+  return /^\/posts\/([^/]+)$/.exec(url.pathname)?.[1];
+}
+
 /** The text of a file in dist, by its path relative to dist. */
 export function readDist(rel: string): string {
   assertBuilt();

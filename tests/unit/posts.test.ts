@@ -1,0 +1,150 @@
+import { describe, expect, it } from "vitest";
+import {
+  groupByMonth,
+  groupByYear,
+  isUpdated,
+  sortByPubDate,
+  type PostLike,
+} from "@/utils/posts";
+
+const SEOUL = "Asia/Seoul";
+
+const d = (iso: string): Date => new Date(iso);
+
+function p(id: string, pubIso: string, modIso?: string): PostLike {
+  return {
+    id,
+    data: {
+      title: id,
+      pubDatetime: d(pubIso),
+      modDatetime: modIso ? d(modIso) : undefined,
+      tags: [],
+    },
+  };
+}
+
+const ids = (posts: readonly PostLike[]): string[] =>
+  posts.map(post => post.id);
+
+describe("sortByPubDate", () => {
+  it("puts the newest post first", () => {
+    const posts = [
+      p("a", "2018-01-01"),
+      p("b", "2026-01-01"),
+      p("c", "2016-01-01"),
+    ];
+
+    expect(ids(sortByPubDate(posts))).toEqual(["b", "a", "c"]);
+  });
+
+  it("orders posts published at the same instant by id", () => {
+    const posts = [p("b", "2020-01-01"), p("a", "2020-01-01")];
+
+    expect(ids(sortByPubDate(posts))).toEqual(["a", "b"]);
+  });
+
+  it("ignores the modified date", () => {
+    const posts = [
+      p("old-but-edited", "2016-01-01", "2026-06-01"),
+      p("newer", "2025-01-01"),
+    ];
+
+    expect(ids(sortByPubDate(posts))).toEqual(["newer", "old-but-edited"]);
+  });
+
+  it("returns a new array and leaves the input as it was", () => {
+    const posts = [p("a", "2018-01-01"), p("b", "2026-01-01")];
+
+    const sorted = sortByPubDate(posts);
+
+    expect(sorted).not.toBe(posts);
+    expect(ids(posts)).toEqual(["a", "b"]);
+  });
+});
+
+describe("isUpdated", () => {
+  it.each([
+    ["two weeks later", "2024-10-09T04:38:09Z", "2024-10-23T13:51:25Z", true],
+    ["an hour later", "2023-03-09T16:45:41Z", "2023-03-09T17:48:27Z", false],
+    [
+      "exactly a day later",
+      "2020-01-01T00:00:00Z",
+      "2020-01-02T00:00:00Z",
+      true,
+    ],
+    [
+      "a second short of a day",
+      "2020-01-01T00:00:00Z",
+      "2020-01-01T23:59:59Z",
+      false,
+    ],
+    [
+      "before publishing",
+      "2020-01-03T00:00:00Z",
+      "2020-01-01T00:00:00Z",
+      false,
+    ],
+  ])("a change %s gives %s", (_case, pub, mod, expected) => {
+    expect(isUpdated(d(pub), d(mod))).toBe(expected);
+  });
+
+  it("is false for a post that was never modified", () => {
+    expect(isUpdated(d("2020-01-01T00:00:00Z"), null)).toBe(false);
+    expect(isUpdated(d("2020-01-01T00:00:00Z"))).toBe(false);
+  });
+});
+
+describe("groupByYear", () => {
+  it("takes the year from the time zone, not from UTC", () => {
+    // 01:00 on New Year's Day in Seoul.
+    const posts = [p("x", "2018-12-31T16:00:00Z")];
+
+    expect(groupByYear(posts, SEOUL)[0].year).toBe(2019);
+    expect(groupByYear(posts, "UTC")[0].year).toBe(2018);
+  });
+
+  it("lists years newest first and keeps the input order inside a year", () => {
+    const posts = [
+      p("a", "2018-03-01"),
+      p("b", "2026-01-01"),
+      p("c", "2018-01-01"),
+      p("d", "2018-06-01"),
+    ];
+
+    const groups = groupByYear(posts, SEOUL);
+
+    expect(groups.map(group => [group.year, ids(group.posts)])).toEqual([
+      [2026, ["b"]],
+      [2018, ["a", "c", "d"]],
+    ]);
+  });
+
+  it("gives no groups for no posts", () => {
+    expect(groupByYear([], SEOUL)).toEqual([]);
+  });
+});
+
+describe("groupByMonth", () => {
+  it("takes the month from the time zone, not from UTC", () => {
+    // 05:42 on 1 October in Seoul.
+    const posts = [p("x", "2016-09-30T20:42:00Z")];
+
+    expect(groupByMonth(posts, SEOUL)[0].month).toBe(10);
+    expect(groupByMonth(posts, "UTC")[0].month).toBe(9);
+  });
+
+  it("lists months newest first and keeps the input order inside a month", () => {
+    const posts = [
+      p("a", "2026-02-10"),
+      p("b", "2026-11-05"),
+      p("c", "2026-02-20"),
+    ];
+
+    const groups = groupByMonth(posts, SEOUL);
+
+    expect(groups.map(group => [group.month, ids(group.posts)])).toEqual([
+      [11, ["b"]],
+      [2, ["a", "c"]],
+    ]);
+  });
+});

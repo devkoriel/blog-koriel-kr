@@ -2,7 +2,6 @@
 title: Modern C++ lambda의 특징과 사용법
 author: Jinsoo Heo
 pubDatetime: 2017-10-23T15:18:59.000Z
-modDatetime: 2023-03-18T18:38:59.000Z
 draft: false
 tags:
   - c++

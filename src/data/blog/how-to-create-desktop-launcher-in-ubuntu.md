@@ -2,7 +2,6 @@
 title: How to Create Desktop Launcher in Ubuntu
 author: Jinsoo Heo
 pubDatetime: 2016-09-25T20:15:00.000Z
-modDatetime: 2018-08-22T08:32:55.000Z
 draft: false
 tags:
   - ubuntu

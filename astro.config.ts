@@ -2,7 +2,7 @@ import { defineConfig, envField } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
 import { unified } from "@astrojs/markdown-remark";
-import { remarkReadingTime } from "./src/utils/remark-reading-time";
+import { remarkReadingTime } from "./src/markdown/remark-reading-time";
 import rehypeExternalLinks from "rehype-external-links";
 import rehypeImgSize from "rehype-img-size";
 import { rehypeLazyImages } from "./src/utils/rehype-lazy-images";

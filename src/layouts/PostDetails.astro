@@ -10,6 +10,7 @@ import ShareLinks from "@/components/ShareLinks.astro";
 import BackButton from "@/components/BackButton.astro";
 import BackToTopButton from "@/components/BackToTopButton.astro";
 import Giscus from "@/components/Giscus.astro";
+import { readingMinutesOf } from "@/markdown/remark-reading-time";
 import { slugifyStr } from "@/utils/slugify";
 import { postPath } from "@/utils/url";
 import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
@@ -37,7 +38,7 @@ const {
 } = post.data;
 
 const { Content, remarkPluginFrontmatter } = await render(post);
-const readingTime = remarkPluginFrontmatter.readingTime as string;
+const readingMinutes = readingMinutesOf(remarkPluginFrontmatter);
 
 // Extract first image from markdown for LCP preloading, only if it appears
 // near the top of the content (within first 100 chars after frontmatter)
@@ -110,7 +111,9 @@ const nextPost = currentPostIndex !== 0 ? allPosts[currentPostIndex - 1] : null;
       <span aria-hidden="true" class="opacity-80">
         |
       </span>
-      <span class="text-sm opacity-80 sm:text-base">{readingTime}</span>
+      <span class="text-sm opacity-80 sm:text-base">
+        {readingMinutes} min read
+      </span>
       <span
         aria-hidden="true"
         class:list={[

@@ -2,7 +2,6 @@
 title: AWS Lightsail로 Ghost 블로그 운영하기 - 1
 author: Jinsoo Heo
 pubDatetime: 2018-06-13T07:09:00.000Z
-modDatetime: 2023-03-18T18:38:12.000Z
 draft: false
 ogImage: "https://images.unsplash.com/photo-1452065656801-6c60b6e7cbc5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwxMTc3M3wwfDF8c2VhcmNofDJ8fHNhaWx8ZW58MHx8fHwxNjc5MTY0Njg3&ixlib=rb-4.0.3&q=80&w=2000"
 description: 홈페이지와 블로그를 AWS EC2 + RDS로 운영을 했었는데 매달 나오는 비용을 보고 이게 얼마나 어리석은 짓이었는 지 알게 됐다. 정확히 얼마가 청구됐는 지는 창피해서 공개하지 못하고... 쨋든 개인 웹 사이트 운영비치고는 굉장히 많이 나왔다. 시험 기간을 맞이해서 홈페이지는 ...

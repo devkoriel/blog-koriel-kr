@@ -2,7 +2,6 @@
 title: Boosting Bot Protection with HAProxy and Stick Tables
 author: Jinsoo Heo
 pubDatetime: 2023-03-09T11:53:48.000Z
-modDatetime: 2023-03-18T18:37:36.000Z
 draft: false
 tags:
   - haproxy

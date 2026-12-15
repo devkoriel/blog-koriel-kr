@@ -2,7 +2,6 @@
 title: Pintos 설치하기
 author: Jinsoo Heo
 pubDatetime: 2016-09-19T19:16:00.000Z
-modDatetime: 2018-08-22T08:32:55.000Z
 draft: false
 tags:
   - pintos

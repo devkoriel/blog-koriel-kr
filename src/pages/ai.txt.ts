@@ -1,12 +1,10 @@
 import type { APIRoute } from "astro";
-import { getCollection } from "astro:content";
-import getSortedPosts from "@/utils/getSortedPosts";
+import { getPublishedPosts } from "@/utils/collection";
 import { SITE_ORIGIN } from "@/utils/url";
 import { SITE } from "@/config";
 
 export const GET: APIRoute = async () => {
-  const posts = await getCollection("blog");
-  const sortedPosts = getSortedPosts(posts);
+  const sortedPosts = await getPublishedPosts();
 
   const baseUrl = SITE_ORIGIN;
 

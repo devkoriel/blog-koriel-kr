@@ -2,7 +2,6 @@
 title: GNOME을 위한 드롭다운 터미널, Guake
 author: Jinsoo Heo
 pubDatetime: 2016-09-24T20:02:00.000Z
-modDatetime: 2018-08-22T08:32:55.000Z
 draft: false
 tags:
   - ubuntu

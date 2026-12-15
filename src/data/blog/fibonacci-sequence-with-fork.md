@@ -2,7 +2,6 @@
 title: fork() 함수를 이용하여 피보나치 수열을 출력해보자
 author: Jinsoo Heo
 pubDatetime: 2016-10-16T21:26:00.000Z
-modDatetime: 2018-08-22T08:32:55.000Z
 draft: false
 tags:
   - c

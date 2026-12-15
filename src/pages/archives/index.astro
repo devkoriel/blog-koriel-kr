@@ -1,11 +1,12 @@
 ---
-import { getCollection } from "astro:content";
 import Main from "@/layouts/Main.astro";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Card from "@/components/Card.astro";
-import getPostsByGroupCondition from "@/utils/getPostsByGroupCondition";
+import { getPublishedPosts } from "@/utils/collection";
+import { monthName } from "@/utils/dates";
+import { groupByMonth, groupByYear } from "@/utils/posts";
 import { SITE } from "@/config";
 
 // Redirect to 404 page if `showArchives` config is false
@@ -13,69 +14,38 @@ if (!SITE.showArchives) {
   return Astro.redirect("/404");
 }
 
-const posts = await getCollection("blog", ({ data }) => !data.draft);
-
-const months = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
+// Grouped by the date in the site's time zone, not the build machine's.
+const years = groupByYear(await getPublishedPosts(), SITE.timezone).map(
+  ({ year, posts }) => ({
+    year,
+    count: posts.length,
+    months: groupByMonth(posts, SITE.timezone),
+  })
+);
 ---
 
 <Layout title={`Archives | ${SITE.title}`}>
   <Header />
   <Main pageTitle="Archives" pageDesc="All the articles I've archived.">
-    {Object.entries(
-      getPostsByGroupCondition(posts, post =>
-        post.data.pubDatetime.getFullYear()
-      )
-    )
-      .sort(([yearA], [yearB]) => Number(yearB) - Number(yearA))
-      .map(([year, yearGroup]) => (
-        <div>
-          <span class="text-2xl font-bold">{year}</span>
-          <sup class="text-sm">{yearGroup.length}</sup>
-          {Object.entries(
-            getPostsByGroupCondition(
-              yearGroup,
-              post => post.data.pubDatetime.getMonth() + 1
-            )
-          )
-            .sort(([monthA], [monthB]) => Number(monthB) - Number(monthA))
-            .map(([month, monthGroup]) => (
-              <div class="flex flex-col sm:flex-row">
-                <div class="mt-6 min-w-36 text-lg sm:my-6">
-                  <span class="font-bold">{months[Number(month) - 1]}</span>
-                  <sup class="text-xs">{monthGroup.length}</sup>
-                </div>
-                <ul>
-                  {monthGroup
-                    .sort(
-                      (a, b) =>
-                        Math.floor(
-                          new Date(b.data.pubDatetime).getTime() / 1000
-                        ) -
-                        Math.floor(
-                          new Date(a.data.pubDatetime).getTime() / 1000
-                        )
-                    )
-                    .map(data => (
-                      <Card {...data} />
-                    ))}
-                </ul>
-              </div>
-            ))}
-        </div>
-      ))}
+    {years.map(({ year, count, months }) => (
+      <div>
+        <span class="text-2xl font-bold">{year}</span>
+        <sup class="text-sm">{count}</sup>
+        {months.map(({ month, posts }) => (
+          <div class="flex flex-col sm:flex-row">
+            <div class="mt-6 min-w-36 text-lg sm:my-6">
+              <span class="font-bold">{monthName(month)}</span>
+              <sup class="text-xs">{posts.length}</sup>
+            </div>
+            <ul>
+              {posts.map(data => (
+                <Card {...data} />
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    ))}
   </Main>
   <Footer />
 </Layout>

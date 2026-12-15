@@ -2,7 +2,6 @@
 title: UDP, TCP 통신 예제
 author: Jinsoo Heo
 pubDatetime: 2016-10-15T21:03:00.000Z
-modDatetime: 2018-08-22T08:32:55.000Z
 draft: false
 tags:
   - linux

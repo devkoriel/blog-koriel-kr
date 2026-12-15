@@ -2,7 +2,6 @@
 title: Ubuntu 네트워크 서비스 탐색 사용하지 않기 알림 제거
 author: Jinsoo Heo
 pubDatetime: 2016-09-30T20:42:00.000Z
-modDatetime: 2018-08-22T08:32:55.000Z
 draft: false
 tags:
   - ubuntu

@@ -2,7 +2,6 @@
 title: "#define 보다는 const, enum, inline을 쓰자"
 author: Jinsoo Heo
 pubDatetime: 2017-10-22T16:09:02.000Z
-modDatetime: 2018-08-22T08:32:55.000Z
 draft: false
 tags:
   - c++

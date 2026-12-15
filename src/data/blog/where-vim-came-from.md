@@ -2,7 +2,6 @@
 title: Vim은 어디서 왔나
 author: Jinsoo Heo
 pubDatetime: 2018-08-09T16:59:51.000Z
-modDatetime: 2018-08-22T08:32:56.000Z
 draft: false
 tags:
   - vim
