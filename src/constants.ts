@@ -3,9 +3,7 @@ import IconMail from "@/assets/icons/IconMail.svg";
 import IconGitHub from "@/assets/icons/IconGitHub.svg";
 import IconBrandX from "@/assets/icons/IconBrandX.svg";
 import IconLinkedin from "@/assets/icons/IconLinkedin.svg";
-import IconFacebook from "@/assets/icons/IconFacebook.svg";
 import IconTelegram from "@/assets/icons/IconTelegram.svg";
-import IconWhatsapp from "@/assets/icons/IconWhatsapp.svg";
 import { SITE } from "@/config";
 
 interface Social {
@@ -48,41 +46,22 @@ export const SOCIALS: Social[] = [
   },
 ] as const;
 
-export const SHARE_LINKS: Social[] = [
-  {
-    name: "X",
-    href: "https://x.com/intent/post?url=",
-    linkTitle: `Share this post on X`,
-    icon: IconBrandX,
-  },
-  {
-    name: "Telegram",
-    href: "https://t.me/share/url?url=",
-    linkTitle: `Share this post via Telegram`,
-    icon: IconTelegram,
-  },
-  {
-    name: "Facebook",
-    href: "https://www.facebook.com/sharer.php?u=",
-    linkTitle: `Share this post on Facebook`,
-    icon: IconFacebook,
-  },
+/** A place to share a post. */
+interface ShareTarget {
+  /** The name on the link. */
+  name: string;
+  /** The link, up to where the encoded address of the post goes. */
+  href: string;
+}
+
+export const SHARE_LINKS: ShareTarget[] = [
+  { name: "X", href: "https://x.com/intent/post?url=" },
+  { name: "Telegram", href: "https://t.me/share/url?url=" },
+  { name: "Facebook", href: "https://www.facebook.com/sharer.php?u=" },
   {
     name: "LinkedIn",
     href: "https://www.linkedin.com/sharing/share-offsite/?url=",
-    linkTitle: `Share this post on LinkedIn`,
-    icon: IconLinkedin,
   },
-  {
-    name: "WhatsApp",
-    href: "https://wa.me/?text=",
-    linkTitle: `Share this post via WhatsApp`,
-    icon: IconWhatsapp,
-  },
-  {
-    name: "Mail",
-    href: "mailto:?subject=See%20this%20post&body=",
-    linkTitle: `Share this post via email`,
-    icon: IconMail,
-  },
-] as const;
+  { name: "WhatsApp", href: "https://wa.me/?text=" },
+  { name: "Email", href: "mailto:?subject=See%20this%20post&body=" },
+];

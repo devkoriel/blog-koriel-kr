@@ -1,0 +1,27 @@
+---
+interface Props {
+  title: string;
+  /** The language of the title, where it is not the language of the page. */
+  titleLang?: string;
+  description?: string;
+  /** A short label above the title. */
+  kicker?: string;
+}
+
+const { title, titleLang, description, kicker } = Astro.props;
+---
+
+<header class="pt-10 pb-8 sm:pt-14 sm:pb-10">
+  {kicker && (
+    <p class="mb-3 font-mono text-meta tracking-[0.08em] text-muted uppercase">
+      {kicker}
+    </p>
+  )}
+  <h1
+    lang={titleLang}
+    class="text-title leading-[1.15] font-title tracking-tight"
+  >
+    {title}
+  </h1>
+  {description && <p class="mt-3 text-ink-2">{description}</p>}
+</header>

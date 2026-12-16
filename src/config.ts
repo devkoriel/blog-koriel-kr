@@ -4,13 +4,11 @@ export const SITE = {
   profile: "https://koriel.kr/",
   desc: "DevOps, Kubernetes, Web3, and infrastructure engineering notes by Jinsoo Heo.",
   title: "devkoriel",
-  ogImage: "astropaper-og.jpg",
-  lightAndDarkMode: true,
-  postPerIndex: 6,
+  ogImage: "og.png",
+  postPerIndex: 10,
   postPerPage: 6,
   scheduledPostMargin: 15 * 60 * 1000, // 15 minutes
-  showArchives: true,
-  showBackButton: true,
+  repo: "https://github.com/devkoriel/blog-koriel-kr",
   editPost: {
     enabled: true,
     text: "Edit on GitHub",

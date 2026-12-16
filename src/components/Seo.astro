@@ -1,0 +1,103 @@
+---
+import { PUBLIC_GOOGLE_SITE_VERIFICATION } from "astro:env/client";
+import { SITE } from "@/config";
+import { CARD_HEIGHT, CARD_WIDTH, isDrawnCard } from "@/utils/og/size";
+import { homeGraph, jsonLdText, postGraph } from "@/utils/structured-data";
+import { absoluteUrl } from "@/utils/url";
+
+/** What makes a page a post: when it came out, and its tags. */
+export interface Article {
+  published: Date;
+  /** When the post last changed, if it says. */
+  modified?: Date | null;
+  tags: string[];
+}
+
+export interface Props {
+  /** What the page is called, without the site's name. */
+  title: string;
+  description?: string;
+  /** The social card: a path on this site or a full URL. */
+  ogImage?: string;
+  lang?: "ko" | "en";
+  article?: Article;
+  /** Which page of a list this is. */
+  pageNumber?: number;
+}
+
+const {
+  title,
+  description = SITE.desc,
+  ogImage = `/${SITE.ogImage}`,
+  lang = SITE.lang,
+  article,
+  pageNumber = 1,
+} = Astro.props;
+
+const isHome = Astro.url.pathname === "/";
+const pageTitle = pageNumber > 1 ? `${title}, page ${pageNumber}` : title;
+// The home page goes by the site's name alone.
+const documentTitle = isHome ? SITE.title : `${pageTitle} | ${SITE.title}`;
+const url = absoluteUrl(Astro.url.pathname);
+const image = new URL(ogImage, SITE.website);
+const structuredData = article
+  ? postGraph({ title, description, url, image: image.href, lang, ...article })
+  : isHome
+    ? homeGraph()
+    : undefined;
+---
+
+<title>{documentTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={url} />
+
+<meta property="og:type" content={article ? "article" : "website"} />
+<meta property="og:site_name" content={SITE.title} />
+<meta property="og:locale" content={lang === "ko" ? "ko_KR" : "en_US"} />
+<meta property="og:title" content={pageTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url} />
+<meta property="og:image" content={image.href} />
+{isDrawnCard(image) && (
+  <>
+    <meta property="og:image:width" content={String(CARD_WIDTH)} />
+    <meta property="og:image:height" content={String(CARD_HEIGHT)} />
+  </>
+)}
+{article && (
+  <>
+    <meta
+      property="article:published_time"
+      content={article.published.toISOString()}
+    />
+    {article.modified && (
+      <meta
+        property="article:modified_time"
+        content={article.modified.toISOString()}
+      />
+    )}
+    {article.tags.map(tag => (
+      <meta property="article:tag" content={tag} />
+    ))}
+  </>
+)}
+
+{/* X takes the title, the description and the image from Open Graph. */}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@devkoriel" />
+<meta name="twitter:creator" content="@devkoriel" />
+
+{PUBLIC_GOOGLE_SITE_VERIFICATION && (
+  <meta
+    name="google-site-verification"
+    content={PUBLIC_GOOGLE_SITE_VERIFICATION}
+  />
+)}
+
+{structuredData && (
+  <script
+    type="application/ld+json"
+    is:inline
+    set:html={jsonLdText(structuredData)}
+  />
+)}

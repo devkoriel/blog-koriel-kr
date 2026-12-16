@@ -1,0 +1,71 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { SITE } from "@/config";
+import { formatDate, formatMonthDay } from "@/utils/dates";
+import { labelLang } from "@/utils/lang";
+import { tagSlug } from "@/utils/tags";
+import { tagPath } from "@/utils/url";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  minutes: number;
+  /** `YYYY-MM-DD`, or `MM-DD` under a heading that names the year. */
+  dateStyle: "full" | "month-day";
+  /**
+   * For a row that is a three-column grid from the `sm` width up: the date
+   * takes the first column and the rest the third, around the title.
+   */
+  split?: boolean;
+  class?: string;
+}
+
+const {
+  post,
+  minutes,
+  dateStyle,
+  split = false,
+  class: className,
+} = Astro.props;
+const { pubDatetime, tags } = post.data;
+
+const timeZone = post.data.timezone ?? SITE.timezone;
+const date =
+  dateStyle === "full"
+    ? formatDate(pubDatetime, timeZone)
+    : formatMonthDay(pubDatetime, timeZone);
+const firstTag = tags.at(0);
+---
+
+{/* The date, the reading time and the first tag: `2026-02-22 · 9 min · #tag`. */}
+<p
+  class:list={[
+    "font-mono text-meta text-muted",
+    split && "sm:contents",
+    className,
+  ]}
+>
+  <time
+    datetime={pubDatetime.toISOString()}
+    class:list={[split && "sm:col-start-1 sm:row-start-1"]}
+  >
+    {date}
+  </time>
+  <span class:list={[split && "sm:hidden"]}>{" · "}</span>
+  <span
+    class:list={[split && "sm:col-start-3 sm:row-start-1 sm:whitespace-nowrap"]}
+  >
+    {`${minutes} min`}
+    {firstTag && (
+      <>
+        {" · "}
+        <a
+          href={tagPath(tagSlug(firstTag))}
+          lang={labelLang(firstTag)}
+          class="-mx-1.5 px-1.5 py-1 underline-offset-[0.25em] hover:text-ink hover:underline"
+        >
+          #{firstTag}
+        </a>
+      </>
+    )}
+  </span>
+</p>

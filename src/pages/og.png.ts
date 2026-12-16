@@ -1,9 +1,9 @@
 import type { APIRoute } from "astro";
-import { generateOgImageForSite } from "@/utils/generateOgImages";
+import { siteCard } from "@/utils/og/cards";
+import { renderOgPng } from "@/utils/og/render";
 
-export const GET: APIRoute = async () => {
-  const buffer = await generateOgImageForSite();
-  return new Response(new Uint8Array(buffer), {
+/** The social card of every page that is not a post. */
+export const GET: APIRoute = async () =>
+  new Response(await renderOgPng(siteCard()), {
     headers: { "Content-Type": "image/png" },
   });
-};

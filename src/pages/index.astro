@@ -1,143 +1,131 @@
 ---
-import { getCollection } from "astro:content";
-import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
-import Socials from "@/components/Socials.astro";
-import LinkButton from "@/components/LinkButton.astro";
-import Card from "@/components/Card.astro";
-import getSortedPosts from "@/utils/getSortedPosts";
-import IconRss from "@/assets/icons/IconRss.svg";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import FeaturedPost from "@/components/FeaturedPost.astro";
+import PostRow from "@/components/PostRow.astro";
+import RuleHeading from "@/components/RuleHeading.astro";
 import { SITE } from "@/config";
 import { SOCIALS } from "@/constants";
+import Layout from "@/layouts/Layout.astro";
+import { getPublishedPosts } from "@/utils/collection";
+import { getFeaturedPosts, groupByYear } from "@/utils/posts";
+import { withReadingMinutes } from "@/utils/reading";
 
-const posts = await getCollection("blog");
+const posts = await getPublishedPosts();
 
-const sortedPosts = getSortedPosts(posts);
-const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
-const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
+const featuredPosts = getFeaturedPosts(posts);
+const featuredIds = new Set(featuredPosts.map(post => post.id));
+// A post shows once: what a card holds is left out of the list below.
+const recentPosts = posts
+  .filter(post => !featuredIds.has(post.id))
+  .slice(0, SITE.postPerIndex);
 
-const websiteSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: SITE.title,
-  description: SITE.desc,
-  url: SITE.website,
-  inLanguage: ["en", "ko"],
-  author: {
-    "@type": "Person",
-    name: SITE.author,
-    url: SITE.profile,
-    jobTitle: "Senior Site Reliability Engineer",
-    sameAs: [
-      "https://github.com/devkoriel",
-      "https://www.linkedin.com/in/devkoriel/",
-      "https://x.com/devkoriel",
-    ],
-  },
-  potentialAction: {
-    "@type": "SearchAction",
-    target: {
-      "@type": "EntryPoint",
-      urlTemplate: `${SITE.website}search?q={search_term_string}`,
-    },
-    "query-input": "required name=search_term_string",
-  },
-};
+const featured = await withReadingMinutes(featuredPosts);
+const years = await Promise.all(
+  groupByYear(recentPosts, SITE.timezone).map(async group => ({
+    year: group.year,
+    rows: await withReadingMinutes(group.posts),
+  }))
+);
+
+const profileLinks = [
+  ...SOCIALS.map(({ name, href }) => ({ name, href })),
+  { name: "RSS", href: "/rss.xml" },
+];
 ---
 
-<Layout>
-  <script
-    type="application/ld+json"
-    is:inline
-    set:html={JSON.stringify(websiteSchema)}
-  />
-  <Header />
-  <main id="main-content" data-layout="index" class="app-layout">
-    <section id="hero" class:list={["pt-8 pb-6", "border-b border-border"]}>
-      <h1 class="my-4 inline-block text-4xl font-bold sm:my-8 sm:text-5xl">
-        jinsoo's dev notes
-      </h1>
-      <a
-        target="_blank"
-        href="/rss.xml"
-        class="inline-block"
-        aria-label="rss feed"
-        title="RSS Feed"
+<Layout title={SITE.title}>
+  {/* No ancestor is positioned, so this spans the window from the top of
+       the page, behind the header and the intro. */}
+  <div
+    aria-hidden="true"
+    class="dot-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[30rem]"
+  ></div>
+
+  <div class="pt-12 pb-14 sm:pt-20 sm:pb-16">
+    <h1 class="text-display leading-[1.1] font-title tracking-tight">
+      jinsoo's dev notes
+    </h1>
+    <p class="mt-5 max-w-[40rem] text-ink-2">
+      DevOps, Kubernetes, Web3, and infrastructure engineering notes by Jinsoo
+      Heo. Currently building oracle infrastructure at Chronicle.
+    </p>
+    <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-1 font-mono text-small">
+      {profileLinks.map(({ name, href }) => (
+        <li>
+          <a
+            href={href}
+            class="block py-1 text-ink-2 underline decoration-line underline-offset-[0.3em] hover:text-ink hover:decoration-current"
+          >
+            {name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  {featured.length > 0 && (
+    <section aria-labelledby="featured-title">
+      <h2
+        id="featured-title"
+        class="font-mono text-meta tracking-[0.08em] text-muted uppercase"
       >
-        <IconRss
-          width={20}
-          height={20}
-          class="scale-125 stroke-accent stroke-3 rtl:-rotate-90"
-        />
-        <span class="sr-only">RSS Feed</span>
-      </a>
-
-      <p>
-        DevOps, Kubernetes, Web3, and infrastructure engineering notes by Jinsoo
-        Heo. Currently building oracle infrastructure at Chronicle.
-      </p>
-      {
-        // only display if at least one social link is enabled
-        SOCIALS.length > 0 && (
-          <div class="mt-4 flex max-sm:flex-col sm:items-center">
-            <div class="me-2 mb-1 whitespace-nowrap sm:mb-0">Social Links:</div>
-            <Socials />
-          </div>
-        )
-      }
+        Featured
+      </h2>
+      <ul
+        class:list={[
+          "mt-4 grid gap-4 sm:grid-cols-2",
+          // An odd number of cards: the newest takes a row to itself.
+          { "sm:*:first:col-span-2": featured.length % 2 === 1 },
+        ]}
+      >
+        {featured.map(({ post, minutes }) => (
+          <FeaturedPost post={post} minutes={minutes} />
+        ))}
+      </ul>
     </section>
+  )}
 
-    {
-      featuredPosts.length > 0 && (
-        <section
-          id="featured"
-          class:list={[
-            "pt-12 pb-6",
-            { "border-b border-border": recentPosts.length > 0 },
-          ]}
-        >
-          <h2 class="text-2xl font-semibold tracking-wide">Featured</h2>
-          <ul>
-            {featuredPosts.map(data => (
-              <Card variant="h3" {...data} />
-            ))}
-          </ul>
-        </section>
-      )
-    }
+  {years.map(({ year, rows }) => (
+    <section aria-labelledby={`year-${year}`} class="mt-12">
+      <RuleHeading id={`year-${year}`}>{year}</RuleHeading>
+      <ul class="mt-2">
+        {rows.map(({ post, minutes }) => (
+          <PostRow
+            post={post}
+            minutes={minutes}
+            dateStyle="month-day"
+            showDescription={false}
+          />
+        ))}
+      </ul>
+    </section>
+  ))}
 
-    {
-      recentPosts.length > 0 && (
-        <section id="recent-posts" class="pt-12 pb-6">
-          <h2 class="text-2xl font-semibold tracking-wide">Recent Posts</h2>
-          <ul>
-            {recentPosts.map(
-              (data, index) =>
-                index < SITE.postPerIndex && <Card variant="h3" {...data} />
-            )}
-          </ul>
-        </section>
-      )
-    }
-
-    <div class="my-8 text-center">
-      <LinkButton href="/posts/">
-        All Posts
-        <IconArrowRight class="inline-block rtl:-rotate-180" />
-      </LinkButton>
-    </div>
-  </main>
-  <Footer />
+  <p class="mt-8 mb-4 flex justify-end">
+    <a
+      href="/posts"
+      class="inline-flex items-center gap-1.5 py-1 font-mono text-small text-ink-2 underline-offset-[0.3em] hover:text-ink hover:underline"
+    >
+      All posts
+      <IconArrowRight aria-hidden="true" class="size-4" />
+    </a>
+  </p>
 </Layout>
 
-<script>
-  document.addEventListener("astro:page-load", () => {
-    const indexLayout = (document.querySelector("#main-content") as HTMLElement)
-      ?.dataset?.layout;
-    if (indexLayout) {
-      sessionStorage.setItem("backUrl", "/");
-    }
-  });
-</script>
+<style>
+  /* Dots that fade out to the sides and toward the first list. */
+  .dot-grid {
+    background-image: radial-gradient(
+      circle,
+      var(--color-line) 1px,
+      transparent 1.5px
+    );
+    background-position: 50% 0;
+    background-size: 1.25rem 1.25rem;
+    mask-image: radial-gradient(
+      ellipse 60% 100% at 50% 0%,
+      #000 25%,
+      transparent 100%
+    );
+  }
+</style>

@@ -1,36 +1,6 @@
-# AstroPaper 📄
+# blog.koriel.kr
 
-![AstroPaper](public/astropaper-og.jpg)
-[![Figma](https://img.shields.io/badge/Figma-F24E1E?style=for-the-badge&logo=figma&logoColor=white)](https://www.figma.com/community/file/1356898632249991861)
-![Typescript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
-![GitHub](https://img.shields.io/github/license/satnaing/astro-paper?color=%232F3741&style=for-the-badge)
-[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-%23FE5196?logo=conventionalcommits&logoColor=white&style=for-the-badge)](https://conventionalcommits.org)
-[![Commitizen friendly](https://img.shields.io/badge/commitizen-friendly-brightgreen.svg?style=for-the-badge)](http://commitizen.github.io/cz-cli/)
-
-AstroPaper is a minimal, responsive, accessible and SEO-friendly Astro blog theme. This theme is designed and crafted based on [my personal blog](https://satnaing.dev/blog).
-
-Read [the blog posts](https://astro-paper.pages.dev/posts/) or check [the README Documentation Section](#-documentation) for more info.
-
-## 🔥 Features
-
-- [x] type-safe markdown
-- [x] super fast performance
-- [x] accessible (Keyboard/VoiceOver)
-- [x] responsive (mobile ~ desktops)
-- [x] SEO-friendly
-- [x] light & dark mode
-- [x] fuzzy search
-- [x] draft posts & pagination
-- [x] sitemap & rss feed
-- [x] followed best practices
-- [x] highly customizable
-- [x] dynamic OG image generation for blog posts [#15](https://github.com/satnaing/astro-paper/pull/15) ([Blog Post](https://astro-paper.pages.dev/posts/dynamic-og-image-generation-in-astropaper-blog-posts/))
-
-_Note: I've tested screen-reader accessibility of AstroPaper using **VoiceOver** on Mac and **TalkBack** on Android. I couldn't test all other screen-readers out there. However, accessibility enhancements in AstroPaper should be working fine on others as well._
-
-## ✅ Lighthouse Score
-
-<p align="center">
+<p>
   <a href="https://pagespeed.web.dev/report?url=https%3A%2F%2Fblog.koriel.kr%2F&form_factor=desktop">
     <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdevkoriel%2Fblog-koriel-kr%2Fmain%2Flighthouse-badges.json&query=%24.performance&label=Performance&color=brightgreen&logo=lighthouse&logoColor=white&style=for-the-badge&suffix=%25" alt="Performance" />
     <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdevkoriel%2Fblog-koriel-kr%2Fmain%2Flighthouse-badges.json&query=%24.accessibility&label=Accessibility&color=brightgreen&logo=lighthouse&logoColor=white&style=for-the-badge&suffix=%25" alt="Accessibility" />
@@ -39,145 +9,139 @@ _Note: I've tested screen-reader accessibility of AstroPaper using **VoiceOver**
   </a>
 </p>
 
-## 🚀 Project Structure
+The source of [blog.koriel.kr](https://blog.koriel.kr), where Jinsoo Heo writes about DevOps, Kubernetes, Web3 and infrastructure, mostly in Korean.
 
-Inside of AstroPaper, you'll see the following folders and files:
+## Stack
 
-```bash
-/
-├── public/
-│   ├── assets/
-|   ├── pagefind/ # auto-generated when build
-│   └── favicon.svg
-│   └── astropaper-og.jpg
-│   └── favicon.svg
-│   └── toggle-theme.js
-├── src/
-│   ├── assets/
-│   │   └── icons/
-│   │   └── images/
-│   ├── components/
-│   ├── data/
-│   │   └── blog/
-│   │       └── some-blog-posts.md
-│   ├── layouts/
-│   └── pages/
-│   └── styles/
-│   └── utils/
-│   └── config.ts
-│   └── constants.ts
-│   └── content.config.ts
-└── astro.config.ts
-```
+- [Astro](https://astro.build) 7 builds a static site, in TypeScript with strict checks.
+- [Tailwind CSS](https://tailwindcss.com) 4. Colors, type and spacing are tokens in `src/styles/global.css`.
+- Geist and Geist Mono, self-hosted through Fontsource. Korean text uses the system font.
+- [Pagefind](https://pagefind.app) indexes the built pages for search.
+- [Giscus](https://giscus.app) keeps the comments in GitHub Discussions.
+- Social cards are drawn at build time with Satori and resvg, in Geist and Pretendard.
+- Cloudflare Workers serves `dist/` as static assets, and Workers Builds deploys it.
+- pnpm 10 and Node 24, pinned by `packageManager` in `package.json` and by `.node-version`.
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Commands
 
-Any static assets, like images, can be placed in the `public/` directory.
+| Command             | What it does                                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------------------------- |
+| `pnpm install`      | Installs the dependencies.                                                                              |
+| `pnpm dev`          | Starts the dev server at `localhost:4321`.                                                              |
+| `pnpm build`        | Type-checks, builds the site into `dist/` and indexes it for search.                                    |
+| `pnpm preview`      | Serves `dist/` with `wrangler dev` at `localhost:8788`, with the headers and redirects of production.   |
+| `pnpm lint`         | Runs ESLint.                                                                                            |
+| `pnpm format`       | Formats with Prettier. `pnpm format:check` only checks.                                                 |
+| `pnpm test`         | Runs the unit tests and the checks on every post and image.                                             |
+| `pnpm test:dist`    | Checks the built site. Run `pnpm build` first.                                                          |
+| `pnpm test:e2e`     | Runs the browser tests in Chrome against `pnpm preview`, which Playwright starts.                       |
+| `pnpm test:screens` | Saves full-page screenshots of the main pages at four widths in both themes to `test-results/screens/`. |
 
-All blog posts are stored in `src/data/blog` directory.
+## Writing a post
 
-## 📖 Documentation
+A post is one Markdown file in `src/data/blog/`, and its file name is its URL: `where-vim-came-from.md` is served at `/posts/where-vim-came-from`. Name it in English, in lower case with hyphens. A file whose name starts with `_` is left out.
 
-Documentation can be read in two formats\_ _markdown_ & _blog post_.
-
-- Configuration - [markdown](src/data/blog/how-to-configure-astropaper-theme.md) | [blog post](https://astro-paper.pages.dev/posts/how-to-configure-astropaper-theme/)
-- Add Posts - [markdown](src/data/blog/adding-new-post.md) | [blog post](https://astro-paper.pages.dev/posts/adding-new-posts-in-astropaper-theme/)
-- Customize Color Schemes - [markdown](src/data/blog/customizing-astropaper-theme-color-schemes.md) | [blog post](https://astro-paper.pages.dev/posts/customizing-astropaper-theme-color-schemes/)
-- Predefined Color Schemes - [markdown](src/data/blog/predefined-color-schemes.md) | [blog post](https://astro-paper.pages.dev/posts/predefined-color-schemes/)
-
-## 💻 Tech Stack
-
-**Main Framework** - [Astro](https://astro.build/)  
-**Type Checking** - [TypeScript](https://www.typescriptlang.org/)  
-**Styling** - [TailwindCSS](https://tailwindcss.com/)  
-**UI/UX** - [Figma Design File](https://www.figma.com/community/file/1356898632249991861)  
-**Static Search** - [FuseJS](https://pagefind.app/)  
-**Icons** - [Tablers](https://tabler-icons.io/)  
-**Code Formatting** - [Prettier](https://prettier.io/)  
-**Deployment** - [Cloudflare Pages](https://pages.cloudflare.com/)  
-**Illustration in About Page** - [https://freesvgillustration.com](https://freesvgillustration.com/)  
-**Linting** - [ESLint](https://eslint.org)
-
-## 👨🏻‍💻 Running Locally
-
-You can start using this project locally by running the following command in your desired directory:
-
-```bash
-# pnpm
-pnpm create astro@latest --template satnaing/astro-paper
-
-# npm
-npm create astro@latest -- --template satnaing/astro-paper
-
-# yarn
-yarn create astro --template satnaing/astro-paper
-
-# bun
-bun create astro@latest -- --template satnaing/astro-paper
-```
-
-Then start the project by running the following commands:
-
-```bash
-# install dependencies if you haven't done so in the previous step.
-pnpm install
-
-# start running the project
-pnpm run dev
-```
-
-As an alternative approach, if you have Docker installed, you can use Docker to run this project locally. Here's how:
-
-```bash
-# Build the Docker image
-docker build -t astropaper .
-
-# Run the Docker container
-docker run -p 4321:80 astropaper
-```
-
-## Google Site Verification (optional)
-
-You can easily add your [Google Site Verification HTML tag](https://support.google.com/webmasters/answer/9008080#meta_tag_verification&zippy=%2Chtml-tag) in AstroPaper using an environment variable. This step is optional. If you don't add the following environment variable, the google-site-verification tag won't appear in the HTML `<head>` section.
-
-```bash
-# in your environment variable file (.env)
-PUBLIC_GOOGLE_SITE_VERIFICATION=your-google-site-verification-value
-```
-
-> See [this discussion](https://github.com/satnaing/astro-paper/discussions/334#discussioncomment-10139247) for adding AstroPaper to the Google Search Console.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-> **_Note!_** For `Docker` commands we must have it [installed](https://docs.docker.com/engine/install/) in your machine.
-
-| Command                              | Action                                                                                                                           |
-| :----------------------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm install`                       | Installs dependencies                                                                                                            |
-| `pnpm run dev`                       | Starts local dev server at `localhost:4321`                                                                                      |
-| `pnpm run build`                     | Build your production site to `./dist/`                                                                                          |
-| `pnpm run preview`                   | Preview your build locally, before deploying                                                                                     |
-| `pnpm run format:check`              | Check code format with Prettier                                                                                                  |
-| `pnpm run format`                    | Format codes with Prettier                                                                                                       |
-| `pnpm run sync`                      | Generates TypeScript types for all Astro modules. [Learn more](https://docs.astro.build/en/reference/cli-reference/#astro-sync). |
-| `pnpm run lint`                      | Lint with ESLint                                                                                                                 |
-| `docker compose up -d`               | Run AstroPaper on docker, You can access with the same hostname and port informed on `dev` command.                              |
-| `docker compose run app npm install` | You can run any command above into the docker container.                                                                         |
-| `docker build -t astropaper .`       | Build Docker image for AstroPaper.                                                                                               |
-| `docker run -p 4321:80 astropaper`   | Run AstroPaper on Docker. The website will be accessible at `http://localhost:4321`.                                             |
-
-> **_Warning!_** Windows PowerShell users may need to install the [concurrently package](https://www.npmjs.com/package/concurrently) if they want to [run diagnostics](https://docs.astro.build/en/reference/cli-reference/#astro-check) during development (`astro check --watch & astro dev`). For more info, see [this issue](https://github.com/satnaing/astro-paper/issues/113).
-
-## ✨ Feedback & Suggestions
-
-If you have any suggestions/feedback, you can contact me via [my email](mailto:contact@satnaing.dev). Alternatively, feel free to open an issue if you find bugs or want to request new features.
-
-## 📜 License
-
-Licensed under the MIT License, Copyright © 2025
-
+```yaml
 ---
+title: "Post title"
+pubDatetime: 2026-12-16T05:20:31Z
+description: "One or two sentences for lists, search results and social cards."
+tags:
+  - kubernetes
+  - devops
+---
+```
 
-Made with 🤍 by [Sat Naing](https://satnaing.dev) 👨🏻‍💻 and [contributors](https://github.com/satnaing/astro-paper/graphs/contributors).
+Optional fields:
+
+| Field          | Default          | What it does                                                                                                                                              |
+| -------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `modDatetime`  | none             | The time of the last real update. The post shows "Updated" when it is a day or more after `pubDatetime`.                                                  |
+| `lang`         | `ko`             | `en` for a post in English.                                                                                                                               |
+| `featured`     | `false`          | Puts the post among the featured posts on the home page, at most three, newest first.                                                                     |
+| `draft`        | `false`          | Leaves the post out of every build, the dev server's included.                                                                                            |
+| `ogImage`      | a generated card | A social card of your own: a file in `public/`, at most 1200 px wide, given by its path (`/images/blog/name.webp`) or its full address on blog.koriel.kr. |
+| `hideEditPost` | `false`          | Hides the link that opens the post for editing on GitHub.                                                                                                 |
+| `timezone`     | `Asia/Seoul`     | The time zone the post's dates are shown in.                                                                                                              |
+| `author`       | `Jinsoo Heo`     | Accepted, but nothing shows it: the pages, the feed and the structured data name `SITE.author`.                                                           |
+
+The rules, most of which `pnpm test` checks:
+
+- `pubDatetime` is the real time you write the post, in UTC. A build leaves out a post dated more than 15 minutes ahead (`SITE.scheduledPostMargin`), so a time in the future, or one rounded up, keeps the post off the site until a build after that time.
+- `description` is a plain summary of 30 to 160 characters.
+- The title is the only H1, so the body starts at `##`, and every heading has something under it.
+- Every code block names its language.
+- Images are WebP in `public/images/blog/`, at most 720 px wide, at quality 70 to 75. Resize them with sharp before committing: Astro does not process files in `public/`. Every image there is used by a post.
+- Every image has alt text that says what it shows: `![A dashboard of charging sessions](/images/blog/teslamate-charging.webp)`. The first image of a post loads at once with high priority and the rest load lazily, so leave out `loading`.
+- An image with a title, alone in its paragraph, becomes a figure with the title as its caption: `![Alt text](/images/blog/name.webp "The caption")`.
+- A URL that a Korean particle follows goes in angle brackets, `<https://example.com>에서`, or the particle ends up in the link.
+
+Callouts use GitHub's alert syntax, in five kinds: `NOTE`, `TIP`, `IMPORTANT`, `WARNING` and `CAUTION`.
+
+```markdown
+> [!TIP]
+> The text of the callout.
+```
+
+A code block takes a file label with `file="..."` after its language, and Shiki's notation comments mark lines and words: `// [!code highlight]`, `// [!code word:name]`, `// [!code ++]` and `// [!code --]`.
+
+````markdown
+```ts file="src/config.ts"
+export const SITE = {
+  postPerPage: 6, // [!code highlight]
+};
+```
+````
+
+Reuse a tag that exists where one fits; `/tags` lists them. A tag's URL is its slug: lower case, with `+` spelled `p`, so `c++` is `/tags/cpp`. `src/data/tag-groups.ts` sorts the tags into the sections of the tags page. A tag that no section lists lands in a last section, so a new tag needs no entry there.
+
+## URLs and redirects
+
+- Page URLs have no trailing slash, as in `/posts/where-vim-came-from`. Only the home page keeps its slash. A URL written with the slash gets one redirect to the form without it (`html_handling` in `wrangler.toml`).
+- `public/_redirects` sends the URLs of older versions of the site (Ghost slugs, merged tags, the old social card) to their pages with a 301. Cloudflare matches each rule exactly, so a rule is written twice, with and without the trailing slash, and its target has none.
+- `tests/fixtures/legacy-urls.txt` lists the URLs the site has served. `pnpm test:e2e` checks that each one answers 200, or a single 301 to a page that does.
+- The feed gives each post the guid it has always had: its URL with the old trailing slash, marked as not a permalink. Feed readers tell posts apart by the guid, so a new one would show every post as unread again. `tests/fixtures/legacy-feed-guids.txt` holds the guids readers already have.
+
+To retire a URL, for example when a post or a tag gets a new name:
+
+1. Add a 301 from the old URL to the new one in `public/_redirects`, with and without the trailing slash.
+2. Keep the old URL's line in `tests/fixtures/legacy-urls.txt`, or add it. That line is what tests the redirect.
+
+A URL leaves the fixture only when it is meant to stop working, and that is the author's call. `node scripts/list-site-urls.mjs` prints every URL of the current build and the sources of the redirects, which is how the fixture was made.
+
+## Deploys
+
+Cloudflare Workers Builds, the Git integration set up in the Cloudflare dashboard, builds `main` and deploys it to blog.koriel.kr. For every pull request it uploads a preview version and posts its URL in a comment. GitHub Actions does not deploy, and the repository holds no Cloudflare token.
+
+`wrangler.toml` serves `dist/` as static assets. The custom domain is set in the dashboard. `workers_dev = false` turns off the copy at workers.dev, and `preview_urls = true` keeps the previews.
+
+`.github/workflows/ci.yml` checks every pull request and every push to `main`. One job runs lint, format, `astro check` and the unit tests. The other builds the site and runs the dist and e2e tests. To run the e2e tests against a preview or production instead of a local build, set `PLAYWRIGHT_BASE_URL`: `PLAYWRIGHT_BASE_URL=https://blog.koriel.kr pnpm test:e2e`.
+
+## Content Security Policy
+
+Astro writes the policy into each page as a `<meta http-equiv="content-security-policy">` element (`security.csp` in `astro.config.ts`). Scripts may come from this site, from Giscus and from Cloudflare's analytics beacon, and an inline script runs only if its hash is listed. Pagefind may compile WebAssembly. The rules a meta element cannot carry, such as `frame-ancestors`, are in `public/_headers`, with the frame, referrer, permissions and cache headers.
+
+To allow a new third-party script or service:
+
+1. Add its origin in `astro.config.ts`: to `scriptDirective.resources` for a script, to `styleDirective.resources` for a stylesheet, or to `frame-src` or `connect-src` in `directives` for a frame or a request.
+2. Add the same directive and source to `REQUIRED_SOURCES` in `tests/dist/csp.test.ts`. The e2e tests stub third parties, so this list is what notices a source going missing.
+3. A script written with `is:inline` needs its hash in `scriptDirective.hashes`, the way `themeInitHash` is done. Astro hashes the scripts it bundles by itself.
+4. `pnpm dev` does not apply the policy. Check with `pnpm build`, `pnpm preview` and the browser console, then `pnpm test:dist` and `pnpm test:e2e`.
+
+## Lighthouse CI
+
+`.github/workflows/lighthouse.yml` serves `dist/` and runs Lighthouse three times per URL, on desktop and on mobile. A pull request tests eight pages that stand for the rest and gets the scores in a comment. A push to `main` tests every page, which takes about 70 minutes, and updates `lighthouse-badges.json` for the badges above. The run fails when the median score is under 95 for performance or under 100 for accessibility, best practices or SEO (`lighthouserc.cjs`).
+
+## Renovate
+
+Renovate (`renovate.json`) merges stable updates within a major version, digest updates and lockfile refreshes once the checks pass, and pins the GitHub Actions by digest. It holds back three updates on purpose:
+
+- TypeScript stays below 7, because `@astrojs/check` 0.9 accepts TypeScript 5 and 6 only.
+- pnpm stays below 11, because pnpm 11 changes how dependency build scripts are approved.
+- Node stays below 25, on the Node 24 LTS line that CI and Workers Builds use.
+
+It also updates the `@lhci/cli` and `serve` versions that the Lighthouse workflow installs.
+
+## License
+
+The code is under the MIT License (`LICENSE`). It started as the [AstroPaper](https://github.com/satnaing/astro-paper) theme by Sat Naing. The posts in `src/data/blog/` and their images are all rights reserved. Geist, Geist Mono and Pretendard are under the SIL Open Font License 1.1, and their license texts are in `src/assets/og-fonts/`.

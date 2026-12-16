@@ -7,8 +7,7 @@ draft: false
 tags:
   - c++
   - c++11
-ogImage: "https://images.unsplash.com/photo-1539627831859-a911cf04d3cd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwxMTc3M3wwfDF8c2VhcmNofDJ8fHNtYXJ0fGVufDB8fHx8MTY1OTAyMDk4MQ&ixlib=rb-1.2.1&q=80&w=2000"
-description: "지금은 더 이상 사용하지 않는 스마트 포인터 std::auto_ptr가 C++11 이전에도 있었다. 하지만 몇가지 문제점이 있었는데, 배열의 포인터를 해제할 때 배열 객체가 모두 제대로 해제되지 않는다는 것과 복사 대입 연산시 실제로는 복사가 되지 않는 다는 것이었다. 후자는 상식..."
+description: "auto_ptr의 문제점에서 시작해 C++11의 unique_ptr, shared_ptr, weak_ptr를 예제 코드로 살펴본다. 이동 시맨틱과 순환 참조 문제까지."
 lang: ko
 ---
 
@@ -19,9 +18,9 @@ lang: ko
 
 int main() {
     std::auto_ptr<int> foo(new int(3));
-    
+
     std::auto_ptr<int> bar = foo; // 이때 foo는 null_ptr가 되어버린다.
-    
+
     return 0;
 }
 
@@ -30,8 +29,6 @@ int main() {
 `std::auto_ptr`의 복사 대입 연산자 함수 구현를 보았다면 이렇게 될 걸 예견할 수 있지만, 그렇지 않다면 그걸 미리 알기는 쉽지 않다.
 
 이러한 문제점들을 보완하기 위해 C++11 표준에서는 새로운 스마트 포인터들이 포함됐다. 그리고 이동 시맨틱이 추가되었다. 이동 시맨틱은 객체를 복사하지 않고 이동시킨다. 이동 후에 객체의 소유권은 당연히 대입된 쪽이 가진다. 복사 시맨틱일 경우, STL 컨테이너 중 리스트나 벡터는 동적 배열이기 때문에 상황에 따라 그 메모리 크기가 두배까지 늘어난다. 그러고 나선 정작 원본은 해제시켜버린다. 이런 일련의 동작들이 메모리를 낭비하고 성능을 저하시키기 때문에 이동 시맨틱은 꼭 필요한 것이었다.
-
-  
 
 ## 1. unique_ptr
 
@@ -43,16 +40,16 @@ C++11에선 `std::unique_ptr`라는 새로운 고유 포인터 타입을 도입�
 
 int main() {
     std::unique_ptr<int> foo(new int(3));
-    
+
     // auto baz = foo; // 복사할 수 없다.
     auto bar = std::move(foo); // bar로 이동
-    
+
     std::cout << foo.get() << std::endl; // null_ptr기 때문에 0 출력
     std::cout << bar.get() << std::endl;
-    
+
     foo.reset(); // 이미 이동되었기 때문에 아무 동작도 수행되지 않는다.
     bar.reset(); // 메모리 해제
-    
+
     return 0;
 }
 
@@ -66,20 +63,20 @@ int main() {
 
 int main() {
     std::unique_ptr<int> foo(new int(3));
-    
+
     auto bar = *foo;
     auto& baz = foo;
-    
+
     // 포인터 출력
     std::cout << foo.get() << std::endl;
     std::cout << &bar << std::endl; // 컴파일러가 bar의 데이터 타입을 int로 추정
     std::cout << baz.get() << std::endl; // 참조자로 선언하고 정의했기 때문에 별 문제없이 출력된다.
-    
+
     // 객체 출력
     std::cout << *foo << std::endl; // 3
     std::cout << bar << std::endl; // 3
     std::cout << *baz << std::endl; // 3
-    
+
     return 0;
 }
 
@@ -92,15 +89,13 @@ int main() {
 
 int main() {
     const std::unique_ptr<int> foo(new int(3));
-    
+
     auto bar = std::move(foo); // error: use of deleted function 'std::unique_ptr<_Tp, _Dp>::unique_ptr(const std::unique_ptr<_Tp, _Dp>&) [with _Tp = int; _Dp = std::default_delete<int>]'
-    
+
     return 0;
 }
 
 ```
-
-  
 
 ## 2. shared_ptr
 
@@ -115,15 +110,15 @@ int main() {
 int main() {
     std::shared_ptr<int> foo(new int(3)); // reference count = 1
     auto bar = foo; // reference count = 2
-    
+
     std::cout << "reference count: " << bar.use_count() << std::endl;
-    
+
     foo.reset(); // reference count = 1
-    
+
     std::cout << "reference count: " << bar.use_count() << std::endl;
-    
+
     bar.reset(); // reference count = 0, 이떄 객체가 완전히 해제된다.
-    
+
     return 0;
 }
 
@@ -137,12 +132,12 @@ int main() {
 
 int main() {
     std::shared_ptr<int> foo(new int[1024]); // 이렇게 배열의 포인터를 선언하지 말고
-    
+
     foo.reset();
-    
+
     std::vector<std::shared_ptr<int>> bars; // 포인터 벡터를 만들면 해결된다.
     bars.push_back(std::shared_ptr<int>(new int(3)));
-    
+
     for(auto& bar : bars) {
         bar.reset();
     }
@@ -185,9 +180,9 @@ struct ArrayDeleter {
 
 int main() {
     std::shared_ptr<int> foo(new int[1024], ArrayDeleter<int>());
-    
+
     foo.reset(); // 이제 배열도 제대로 해제될 것이다.
-    
+
     return 0;
 }
 
@@ -207,17 +202,15 @@ std::function<void (T*)> array_deleter() {
 int main()
 {
     std::shared_ptr<int> foo(new int[1024], array_deleter<int>());
-    
+
     foo.reset();
-    
+
     return 0;
 }
 
 ```
 
 C++11 lambda는 template을 지원하지 않기 때문에 lambda를 반환하는 템플릿 함수를 정의하는 트릭을 썼다.
-
-  
 
 ### 참조 객체의 형변환
 
@@ -253,19 +246,15 @@ int main() {
 
 ```
 
-  
-
 ### shared_ptr의 문제점
 
--   순환 참조
+- 순환 참조
 
 순환 참조는 보통 그룹 객체와 소속 객체 사이에 발생한다. 서로가 서로를 참조하고 있는 상황이기 때문에 메모리 해제가 제대로 안되는 상황이 발생한다.
 
--   멀티쓰레드 안정성
+- 멀티쓰레드 안정성
 
 다수의 쓰레드에서 같은 각체를 참조하는 경우가 있을 수 있다. 이때 읽기는 안전하지만 쓰기는 안전하지 않다.
-
-  
 
 ## 3. weak_ptr
 
@@ -314,13 +303,13 @@ weak_ptr& operator=( weak_ptr<Y>&& r ) noexcept;
 int main() {
     std::shared_ptr<int> foo(new int(3)); // reference count = 1
     std::weak_ptr<int> bar = foo; // reference count = 1
-    
+
     {
         auto baz = bar.lock(); // reference count = 2
     } // 이 closure를 벗어나면서 baz는 해제된다. reference count = 1
-    
+
     foo.reset(); // reference count = 0
-    
+
     return 0;
 }
 

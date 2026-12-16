@@ -1,0 +1,59 @@
+---
+import IconSearch from "@/assets/icons/IconSearch.svg";
+
+type Props = {
+  /** The start of the ids of the input and the list of results. */
+  id: string;
+  /** In the dialog the results scroll inside it, on the page with the page. */
+  variant: "dialog" | "page";
+};
+
+const { id, variant } = Astro.props;
+const resultsId = `${id}-results`;
+const inDialog = variant === "dialog";
+const ICON_SIZE = 18;
+---
+
+{/* A script makes it work: see src/scripts/search/controller.ts. */}
+<div
+  class:list={[
+    "flex items-center gap-2 px-3 focus-within:border-accent",
+    inDialog ? "border-b" : "rounded-box border",
+  ]}
+>
+  <IconSearch
+    width={ICON_SIZE}
+    height={ICON_SIZE}
+    aria-hidden="true"
+    class="shrink-0 text-muted"
+  />
+  <input
+    id={`${id}-input`}
+    type="search"
+    role="combobox"
+    aria-label="Search posts"
+    aria-controls={resultsId}
+    aria-expanded="false"
+    aria-autocomplete="list"
+    autocomplete="off"
+    spellcheck="false"
+    enterkeyhint="go"
+    placeholder="Search posts"
+    class="h-12 min-w-0 flex-1 bg-transparent text-base text-ink outline-hidden placeholder:text-muted"
+  />
+  <slot name="end" />
+</div>
+<p
+  role="status"
+  class:list={["text-meta text-muted", inDialog ? "px-3 py-2" : "mt-3"]}
+>
+  Type to search.
+</p>
+<ul
+  id={resultsId}
+  role="listbox"
+  aria-label="Results"
+  class:list={[
+    inDialog && "min-h-0 overflow-y-auto overscroll-contain px-1.5 pb-1.5",
+  ]}
+></ul>

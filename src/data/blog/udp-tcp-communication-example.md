@@ -2,13 +2,12 @@
 title: UDP, TCP 통신 예제
 author: Jinsoo Heo
 pubDatetime: 2016-10-15T21:03:00.000Z
-modDatetime: 2018-08-22T08:32:55.000Z
 draft: false
 tags:
   - linux
   - tcp
   - udp
-description: Introduction  --------------------------------------------------------------------------------  우리는 지금도 인터넷을 사용하고 있고 그 인터넷이라는 건 끊임없는 Client와 Server 사이의 통신으로 ...
+description: "프로토콜과 계층을 공항 수속에 비유해서 설명하고, C로 작성한 UDP와 TCP 서버, 클라이언트 예제와 socket(), bind(), listen() 같은 함수들을 정리했다."
 lang: ko
 ---
 
@@ -24,19 +23,17 @@ lang: ko
 
 이렇게 어떤 정보가 프로토콜과 계층을 통해 목적지까지 도달하는 일련의 과정을 **공항 수속 과정**에 비유하면 이해하기가 쉽다. 사람이 비행기를 타고 미국에 가기 위해선 다음의 과정을 꼭 거쳐야 한다.
 
-| 출발 | 방향 | 방향 | 도착 | 단계 |
-|------|------|------|------|------|
-| 티켓 (구입) | ↓ | ↑ | 티켓 (확인) | 티켓 |
-| 수하물 (체크인) | ↓ | ↑ | 수하물 (찾기) | 수하물 |
-| 게이트 (짐 싣기) | ↓ | ↑ | 게이트 (짐 내리기) | 게이트 |
-| 이륙 | ↘ | ↗ | 착륙 | 이착륙 |
-| 비행 | | | 비행 | 비행 |
+| 출발             | 방향 | 방향 | 도착               | 단계   |
+| ---------------- | ---- | ---- | ------------------ | ------ |
+| 티켓 (구입)      | ↓    | ↑    | 티켓 (확인)        | 티켓   |
+| 수하물 (체크인)  | ↓    | ↑    | 수하물 (찾기)      | 수하물 |
+| 게이트 (짐 싣기) | ↓    | ↑    | 게이트 (짐 내리기) | 게이트 |
+| 이륙             | ↘    | ↗    | 착륙               | 이착륙 |
+| 비행             |      |      | 비행               | 비행   |
 
 사람은 정보(패킷)에, 각 단계는 계층에 비유할 수 있다. 그리고 이때 각 단계의 직원들이 서로 소통하는 방식을 프로토콜이라 할 수 있다. 여기서 중요한 것은, 수하물을 담당하는 직원이 게이트에서 짐을 싣고 내리는 직원이나 비행기를 조종하는 파일럿과는 서로 소통하지 않는다는 것이다. 수하물 담당 직원은 문제가 생기면 상대 공항의 수하물 담당 직원과 이야기를 한다. 다른 단계의 직원들도 마찬가지이다. 이렇게 단계를 분리해놓고 각 단계의 역할을 명확히 함으로써 일의 진행을 원활하게 하고 승객을 안전하게 목적지까지 운송할 수 있는 것이다. 실제 컴퓨터 네트워크에서도 이런 과정을 통해 패킷을 주고 받게 된다. 그 중 우리가 살펴볼 예제의 **UDP**, **TCP**는 **Transport Layer**의 프로토콜이다.
 
 이번 포스트에서는 UDP, TCP에 대한 자세한 설명은 생략하고 C로 Server와 Client를 직접 구현하여 귀여운 강아지 사진을 실제로 전송해보는 작업을 할 것이다.
-
-  
 
 ## Source
 
@@ -51,10 +48,8 @@ $ cd socket.udp-tcp.test/
 ```
 
 > git이 설치되어 있지 않다면?
-> 
+>
 > git이 설치되어 있지 않다면, $ sudo apt-get install git 명령어로 설치하자.
-
-  
 
 ## UDP
 
@@ -62,15 +57,206 @@ $ cd socket.udp-tcp.test/
 
 ### 1. server.c
 
-  
+```c
+#include "server.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <netdb.h>
+#include <signal.h>
+#include <fcntl.h>
+#include <errno.h>
+#include <sys/time.h>
+#include <memory.h>
+#include <ifaddrs.h>
+#include <net/if.h>
+#include <stdarg.h>
+
+#include <unistd.h>
+#include <assert.h>
+
+struct packet {
+        char data[BUFSIZE];
+        int dataSize;
+        int dataSeq;
+        bool isFinish;
+};
+
+void serverOpen(const char* port) {
+        int serv_sock;
+        struct sockaddr_in servAddr;
+
+        assert(-1 != (serv_sock = socket(PF_INET, SOCK_DGRAM, 0)));
+        printf("Socket has been created.\n");
+
+        usleep(500000);
+        memset(&servAddr, 0, sizeof(servAddr));
+        servAddr.sin_family = AF_INET;
+        servAddr.sin_addr.s_addr = htonl(INADDR_ANY);
+        servAddr.sin_port = htons(atoi(port));
+
+        assert(-1 != bind(serv_sock, (const struct sockaddr*)&servAddr, sizeof(servAddr)));
+        printf("The server address information (ANYIP.%s) is bound.\n\n\n", port);
+
+        usleep(500000);
+
+        rcvPacket(serv_sock);
+
+        close(serv_sock);
+}
+
+void rcvPacket(int sock) {
+        struct sockaddr_in fromAddr;
+        socklen_t fromAddrSize;
+
+        Packet rcvPkt;
+        rcvPkt.dataSeq = 0;
+        rcvPkt.isFinish = false;
+
+        int rcvedSize = 0;
+
+        const char eof = 0x1A;
+
+        while(1) {
+                fromAddrSize = sizeof(fromAddr);
+                assert(-1 != (rcvPkt.dataSize = recvfrom(sock, rcvPkt.data, BUFSIZE, 0, (struct sockaddr*)&fromAddr, &fromAddrSize)));
+
+                if(*(rcvPkt.data) == eof) {
+                        break;
+                }
+
+                usleep(250000);
+
+                printf("%i Bytes data (seq: %i) received.\n", rcvPkt.dataSize, rcvPkt.dataSeq);
+                rcvedSize += rcvPkt.dataSize;
+
+                toApp(rcvPkt);
+                rcvPkt.dataSeq++;
+        }
+
+        usleep(500000);
+        printf("The file (%i Bytes) has been received.\n", rcvedSize);
+}
+
+void toApp(Packet pkt) {
+        FILE* fp = NULL;
+        static bool isFirst = true;
+        long int offset;
+
+        if(isFirst == true) {
+                assert(fp = fopen(FILENAME, "w+"));
+                isFirst = false;
+        } else
+        assert(fp = fopen(FILENAME, "a"));
+
+        offset = BUFSIZE * pkt.dataSeq;
+
+        fseek(fp, offset, SEEK_SET);
+
+        fwrite(pkt.data, pkt.dataSize, 1, fp);
+
+        fclose(fp);
+}
+```
 
 ### 2. client.c
 
-> 전체 소스를 다운로드 받으세요
-> 
-> 전체 소스는 server.c와 client.c, **그 이외**의 파일로 이루어져 있습니다. 다운로드 받은 소스의 경우 따로 코딩할 부분은 없습니다.
+```c
+#include "client.h"
 
-  
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <netdb.h>
+#include <signal.h>
+#include <fcntl.h>
+#include <errno.h>
+#include <sys/time.h>
+#include <memory.h>
+#include <ifaddrs.h>
+#include <net/if.h>
+#include <stdarg.h>
+
+#include <unistd.h>
+#include <assert.h>
+
+struct packet {
+  char data[BUFSIZE];
+  int dataSize;
+  int dataSeq;
+  bool isFinish;
+};
+
+void clientOpen(const char* ip, const char* port) {
+  int clnt_sock;
+  struct sockaddr_in servAddr;
+
+  FILE* fp = NULL;
+  size_t fSize;
+
+  Packet sndPkt;
+  int sentSize = 0;
+
+  const char eof = 0x1A;
+
+  assert(-1 != (clnt_sock = socket(PF_INET, SOCK_DGRAM, 0)));
+  printf("Socket has been created.\n\n\n");
+
+  usleep(500000);
+  memset(&servAddr, 0, sizeof(servAddr));
+  servAddr.sin_family = AF_INET;
+  servAddr.sin_addr.s_addr = inet_addr(ip);
+  servAddr.sin_port = htons(atoi(port));
+
+  usleep(500000);
+
+  assert(fp = fopen(FILENAME, "r"));
+
+  fseek(fp, 0, SEEK_END);
+  fSize = ftell(fp);
+  fseek(fp, 0, SEEK_SET);
+
+  sndPkt.dataSeq = 0;
+  sndPkt.isFinish = false;
+
+  while(fSize > 0) {
+    sndPkt.dataSize = fSize > BUFSIZE ? BUFSIZE : fSize;
+
+    sndPkt.isFinish = fSize > BUFSIZE ? false : true;
+
+    fread(sndPkt.data, sndPkt.dataSize, 1, fp);
+
+    sendto(clnt_sock, sndPkt.data, sndPkt.dataSize, 0, (const struct sockaddr*)&servAddr, sizeof(servAddr));
+    printf("%i Bytes data (seq: %i) sent.\n", sndPkt.dataSize, sndPkt.dataSeq);
+
+    fSize -= sndPkt.dataSize;
+    sentSize += sndPkt.dataSize;
+    sndPkt.dataSeq++;
+    usleep(500000);
+  }
+
+  sendto(clnt_sock, &eof, sizeof(eof), 0, (const struct sockaddr*)&servAddr, sizeof(servAddr));
+  printf("The file (%i Bytes) has been sent.\n", sentSize);
+  fclose(fp);
+
+  close(clnt_sock);
+}
+```
+
+> 전체 소스를 다운로드 받으세요
+>
+> 전체 소스는 server.c와 client.c, **그 이외**의 파일로 이루어져 있습니다. 다운로드 받은 소스의 경우 따로 코딩할 부분은 없습니다.
 
 ### 3. Application
 
@@ -98,23 +284,240 @@ $ ./c 127.0.0.1 9999 # localhost ip, 포트 넘버
 
 디렉토리에 있던 귀여운 강아지 사진 `src.jpg`가 전송되어 `dst.jpg`가 생성된 것을 볼 수 있다.
 
-  
-
 ## TCP
 
 ---
 
 ### 1. server.c
 
-  
+```c
+#include "server.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <netdb.h>
+#include <signal.h>
+#include <fcntl.h>
+#include <errno.h>
+#include <sys/time.h>
+#include <memory.h>
+#include <ifaddrs.h>
+#include <net/if.h>
+#include <stdarg.h>
+
+#include <unistd.h>
+#include <assert.h>
+
+struct packet {
+        char data[BUFSIZE];
+        int dataSize;
+        int dataSeq;
+        bool isFinish;
+};
+
+void serverOpen(const char* port) {
+        int serv_sock, clnt_sock;
+        struct sockaddr_in servAddr, clntAddr;
+        socklen_t clntAddrSize;
+
+        assert(-1 != (serv_sock = socket(PF_INET, SOCK_STREAM, 0)));
+        printf("Socket has been created.\n");
+
+        usleep(500000);
+        memset(&servAddr, 0, sizeof(servAddr));
+        servAddr.sin_family = AF_INET;
+        servAddr.sin_addr.s_addr = htonl(INADDR_ANY);
+        servAddr.sin_port = htons(atoi(port));
+
+        assert(-1 != bind(serv_sock, (const struct sockaddr*)&servAddr, sizeof(servAddr)));
+        printf("The server address information (ANYIP.%s) is bound.\n\n\n", port);
+
+        usleep(500000);
+
+        assert(-1 != listen(serv_sock, 5));
+        printf("The listen queue has been created.\n");
+
+        usleep(500000);
+
+        printf("Ready to receive TCP connection request\n");
+
+        clntAddrSize = sizeof(clntAddr);
+        assert(-1 != (clnt_sock = accept(serv_sock, (struct sockaddr*)&clntAddr, &clntAddrSize)));
+
+        printf("a client (%s:%i) has been connected...\n\n\n", inet_ntoa(clntAddr.sin_addr), ntohs(clntAddr.sin_port));
+
+        rcvPacket(clnt_sock);
+
+        close(clnt_sock);
+        close(serv_sock);
+}
+
+void rcvPacket(int sock) {
+        Packet rcvPkt;
+        rcvPkt.dataSeq = 0;
+        rcvPkt.isFinish = false;
+
+        int rcvedSize = 0;
+
+        const char eof = 0x1A;
+
+        while(1) {
+                assert(-1 != (rcvPkt.dataSize = read(sock, rcvPkt.data, BUFSIZE)));
+                if(*(rcvPkt.data) == eof) {
+                        break;
+                }
+
+                usleep(250000);
+
+                printf("%i Bytes data (seq: %i) received.\n", rcvPkt.dataSize, rcvPkt.dataSeq);
+                rcvedSize += rcvPkt.dataSize;
+
+                toApp(rcvPkt);
+                rcvPkt.dataSeq++;
+        }
+
+        usleep(500000);
+        printf("The file (%i Bytes) has been received.\n", rcvedSize);
+}
+
+void toApp(Packet pkt) {
+        FILE* fp = NULL;
+        static bool isFirst = true;
+        long int offset;
+
+        if(isFirst == true) {
+                assert(fp = fopen(FILENAME, "w+"));
+                isFirst = false;
+        } else
+        assert(fp = fopen(FILENAME, "a"));
+
+        offset = BUFSIZE * pkt.dataSeq;
+
+        fseek(fp, offset, SEEK_SET);
+
+        fwrite(pkt.data, pkt.dataSize, 1, fp);
+
+        fclose(fp);
+}
+```
 
 ### 2. client.c
 
-> 전체 소스를 다운로드 받으세요
-> 
-> 전체 소스는 server.c와 client.c, **그 이외**의 파일로 이루어져 있습니다. 다운로드 받은 소스의 경우 따로 코딩할 부분은 없습니다.
+```c
+#include "client.h"
 
-  
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <netdb.h>
+#include <signal.h>
+#include <fcntl.h>
+#include <errno.h>
+#include <sys/time.h>
+#include <memory.h>
+#include <ifaddrs.h>
+#include <net/if.h>
+#include <stdarg.h>
+
+#include <unistd.h>
+#include <assert.h>
+
+struct packet {
+        char data[BUFSIZE];
+        int dataSize;
+        int dataSeq;
+        bool isFinish;
+};
+
+void clientOpen(const char* ip, const char* port) {
+        int clnt_sock;
+        struct sockaddr_in servAddr;
+
+        FILE* fp = NULL;
+        size_t fSize;
+
+        Packet sndPkt;
+        int sentSize = 0;
+
+        const char eof = 0x1A;
+
+        assert(-1 != (clnt_sock = socket(PF_INET, SOCK_STREAM, 0)));
+        printf("Socket has been created.\n\n\n");
+
+        usleep(500000);
+        memset(&servAddr, 0, sizeof(servAddr));
+        servAddr.sin_family = AF_INET;
+        servAddr.sin_addr.s_addr = inet_addr(ip);
+        servAddr.sin_port = htons(atoi(port));
+
+        assert(-1 != connect(clnt_sock, (struct sockaddr*)&servAddr, sizeof(servAddr)));
+        printf("TCP connection has been constructed.\n");
+
+        assert(askSending(ip, port));
+        printf("\n\n");
+
+        assert(fp = fopen(FILENAME, "r"));
+
+        fseek(fp, 0, SEEK_END);
+        fSize = ftell(fp);
+        fseek(fp, 0, SEEK_SET);
+
+        sndPkt.dataSeq = 0;
+        sndPkt.isFinish = false;
+
+        while(fSize > 0) {
+                sndPkt.dataSize = fSize > BUFSIZE ? BUFSIZE : fSize;
+
+                sndPkt.isFinish = fSize > BUFSIZE ? false : true;
+
+                fread(sndPkt.data, sndPkt.dataSize, 1, fp);
+
+                write(clnt_sock, sndPkt.data, sndPkt.dataSize);
+                printf("%i Bytes data (seq: %i) sent.\n", sndPkt.dataSize, sndPkt.dataSeq);
+
+                fSize -= sndPkt.dataSize;
+                sentSize += sndPkt.dataSize;
+                sndPkt.dataSeq++;
+                usleep(500000);
+        }
+
+        write(clnt_sock, &eof, sizeof(eof));
+        printf("The file (%i Bytes) has been sent.\n", sentSize);
+        fclose(fp);
+
+        close(clnt_sock);
+}
+
+bool askSending(const char* ip, const char* port) {
+        char c;
+
+        printf("Send file to (%s:%s)? [Y/n]", ip, port);
+
+        do {
+                c = getchar();
+                while(getchar() != '\n') ;
+                if (('n' == c) || ('N' == c))
+                        return false;
+        } while(('y' != c) && ('Y' != c));
+
+        return true;
+}
+```
+
+> 전체 소스를 다운로드 받으세요
+>
+> 전체 소스는 server.c와 client.c, **그 이외**의 파일로 이루어져 있습니다. 다운로드 받은 소스의 경우 따로 코딩할 부분은 없습니다.
 
 ### 3. Application
 
@@ -141,8 +544,6 @@ $ ./c 127.0.0.1 9999 # localhost ip, 포트 넘버
 <!-- 이미지 유실: TCP Client 실행 스크린샷 -->
 
 디렉토리에 있던 귀여운 강아지 사진 `src.jpg`가 전송되어 `dst.jpg`가 생성된 것을 볼 수 있다.
-
-  
 
 ## 함수 설명
 

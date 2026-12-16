@@ -1,32 +1,34 @@
 ---
 import type { GetStaticPaths } from "astro";
-import { getCollection } from "astro:content";
-import Main from "@/layouts/Main.astro";
-import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
-import Card from "@/components/Card.astro";
+import PageHeader from "@/components/PageHeader.astro";
 import Pagination from "@/components/Pagination.astro";
-import getSortedPosts from "@/utils/getSortedPosts";
+import PostRow from "@/components/PostRow.astro";
 import { SITE } from "@/config";
+import Layout from "@/layouts/Layout.astro";
+import { getPublishedPosts } from "@/utils/collection";
+import { withReadingMinutes } from "@/utils/reading";
 
 export const getStaticPaths = (async ({ paginate }) => {
-  const posts = await getCollection("blog", ({ data }) => !data.draft);
-  return paginate(getSortedPosts(posts), { pageSize: SITE.postPerPage });
+  return paginate(await getPublishedPosts(), { pageSize: SITE.postPerPage });
 }) satisfies GetStaticPaths;
 
 const { page } = Astro.props;
+const rows = await withReadingMinutes(page.data);
 ---
 
-<Layout title={`Posts | ${SITE.title}`}>
-  <Header />
-  <Main pageTitle="Posts" pageDesc="All the articles I've posted.">
-    <ul>
-      {page.data.map(data => <Card {...data} />)}
-    </ul>
-  </Main>
-
-  <Pagination {page} />
-
-  <Footer noMarginTop={page.lastPage > 1} />
+<Layout title="Posts" pageNumber={page.currentPage}>
+  <PageHeader
+    title="Posts"
+    description={`${page.total} posts, newest first.`}
+  />
+  <ul>
+    {rows.map(({ post, minutes }) => (
+      <PostRow post={post} minutes={minutes} dateStyle="full" heading="h2" />
+    ))}
+  </ul>
+  <Pagination
+    current={page.currentPage}
+    last={page.lastPage}
+    basePath="/posts"
+  />
 </Layout>

@@ -1,0 +1,19 @@
+---
+interface Props {
+  /** The id of the heading, for the section it labels. */
+  id: string;
+  /** A short note at the far end of the rule, such as a count. */
+  note?: string;
+}
+
+const { id, note } = Astro.props;
+---
+
+{/* A small label, then a hairline that runs to the end of the line. */}
+<div class="flex items-center gap-4 font-mono text-meta text-muted">
+  <h2 id={id}>
+    <slot />
+  </h2>
+  <span aria-hidden="true" class="h-px flex-1 bg-line"></span>
+  {note && <p>{note}</p>}
+</div>

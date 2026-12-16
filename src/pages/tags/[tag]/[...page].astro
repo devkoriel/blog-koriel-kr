@@ -1,50 +1,50 @@
 ---
-import { getCollection } from "astro:content";
 import type { GetStaticPathsOptions } from "astro";
-import Main from "@/layouts/Main.astro";
-import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
-import Card from "@/components/Card.astro";
+import PageHeader from "@/components/PageHeader.astro";
 import Pagination from "@/components/Pagination.astro";
-import getUniqueTags from "@/utils/getUniqueTags";
-import getPostsByTag from "@/utils/getPostsByTag";
+import PostRow from "@/components/PostRow.astro";
 import { SITE } from "@/config";
+import Layout from "@/layouts/Layout.astro";
+import { getPublishedPosts } from "@/utils/collection";
+import { labelLang } from "@/utils/lang";
+import { counted } from "@/utils/plural";
+import { withReadingMinutes } from "@/utils/reading";
+import { getPostsByTag, getUniqueTags } from "@/utils/tags";
+import { tagPath } from "@/utils/url";
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
-  const posts = await getCollection("blog");
-  const tags = getUniqueTags(posts);
+  const posts = await getPublishedPosts();
 
-  return tags.flatMap(({ tag, tagName }) => {
-    const tagPosts = getPostsByTag(posts, tag);
-
-    return paginate(tagPosts, {
-      params: { tag },
-      props: { tagName },
+  return getUniqueTags(posts).flatMap(({ slug, name }) =>
+    paginate(getPostsByTag(posts, slug), {
+      params: { tag: slug },
+      props: { tagName: name, basePath: tagPath(slug) },
       pageSize: SITE.postPerPage,
-    });
-  });
+    })
+  );
 }
 
-const params = Astro.params;
-const { tag } = params;
-const { page, tagName } = Astro.props;
+const { page, tagName, basePath } = Astro.props;
+const rows = await withReadingMinutes(page.data);
+// The order is worth a word only when there is more than one post.
+const summary = `${counted(page.total, "post")}${page.total > 1 ? ", newest first" : ""}.`;
 ---
 
-<Layout title={`Tag: ${tagName} | ${SITE.title}`}>
-  <Header />
-  <Main
-    pageTitle={[`Tag:`, `${tagName}`]}
-    titleTransition={tag}
-    pageDesc={`All the articles with the tag "${tagName}".`}
-  >
-    <h1 slot="title" transition:name={tag}>{`Tag:${tag}`}</h1>
-    <ul>
-      {page.data.map(data => <Card {...data} />)}
-    </ul>
-  </Main>
-
-  <Pagination {page} />
-
-  <Footer noMarginTop={page.lastPage > 1} />
+<Layout title={`Tag: ${tagName}`} pageNumber={page.currentPage}>
+  <PageHeader
+    kicker="Tag"
+    title={`#${tagName}`}
+    titleLang={labelLang(tagName)}
+    description={summary}
+  />
+  <ul>
+    {rows.map(({ post, minutes }) => (
+      <PostRow post={post} minutes={minutes} dateStyle="full" heading="h2" />
+    ))}
+  </ul>
+  <Pagination
+    current={page.currentPage}
+    last={page.lastPage}
+    basePath={basePath}
+  />
 </Layout>

@@ -2,11 +2,10 @@
 title: fork() 함수를 이용하여 피보나치 수열을 출력해보자
 author: Jinsoo Heo
 pubDatetime: 2016-10-16T21:26:00.000Z
-modDatetime: 2018-08-22T08:32:55.000Z
 draft: false
 tags:
   - c
-description: Introduction  --------------------------------------------------------------------------------  언어를 공부할 때 항상 보는 예제들이 있는데, 그 중 하나가 피보나치 수열 출력 예제이다. 로직이 간단하고 반...
+description: "fork()와 wait() 함수가 어떻게 동작하는지 알아보고, 자식 프로세스를 만들어 피보나치 수열을 출력하는 예제를 컴파일하고 실행해본다."
 lang: ko
 ---
 
@@ -32,8 +31,6 @@ for(register int i = 1; i < arg - 1; i++) {
 
 ```
 
-  
-
 ## fork()
 
 ---
@@ -43,8 +40,6 @@ for(register int i = 1; i < arg - 1; i++) {
 - **Header:** `unistd.h`
 - **Format:** `pid_t fork(void);`
 - **Return:** 프로세스 생성에 실패하면 -1을, 성공 시 부모 프로세스엔 자식 프로세스 ID, 자식 프로세스엔 0을 반환
-
-  
 
 `fork()` 함수에 대한 설명은 [Wikipedia](https://en.wikipedia.org/ "Wikipedia")에도 잘 나와있다. Wikipedia에 올라와있는 `Hello World` 예제를 한번 살펴보자.
 
@@ -63,13 +58,11 @@ int main(void)
       int status;
       (void)waitpid(pid, &status, 0);
    }
-   
+
    return EXIT_SUCCESS;
 }
 
 ```
-
-  
 
 예제를 분석해보자.
 
@@ -112,10 +105,8 @@ else {
 부모 프로세스의 `waitpid()` 함수는 자식 프로세스가 종료될 때까지 기다리는 함수이다. 첫번째 인자 `pid`는 기다릴 자식 프로세스의 ID이고 두번째 인자 `status`는 기다린 자식 프로세스의 종료 상태를 받을 정수형 포인터이다. 호출이 끝나면 종료된 자식 프로세스의 ID를 반환한다.
 
 > 자식 프로세스는 주의해서 종료하자
-> 
+>
 > 자식 프로세스는 표준 C 라이브러리의 exit() 함수가 아니라 반드시 POSIX의 _exit() 함수로 종료해야 한다.
-
-  
 
 ## wait()
 
@@ -130,13 +121,70 @@ Wikipedia의 예제에서 본 `waitpid()` 함수와는 다른 함수지만, 물�
 - **Parameters:** `int status`: 종료된 자식 프로세스의 상태
 - **Return:** `pid_t`: 종료된 자식 프로세스의 ID
 
-  
-
 ## 피보나치 출력 예제
 
 ---
 
 다음은 시스템 인자로부터 출력하고 싶은 피보나치 수의 개수를 입력받아 그 만큼의 피보나치 수열을 출력하는 예제이다. 설명은 코드의 주석을 참고.
+
+```c
+#include <stdio.h>
+#include <sys/types.h>
+#include <wait.h>
+#include <unistd.h>
+#include <stdlib.h>
+#include <errno.h>
+
+int main(int argc, char* argv[])
+{
+  int arg = atoi(argv[1]); // 시스템 인자를 정수형으로 변환
+
+  long long fib_0 = 0, fib_1 = 1, fib_n;
+  pid_t pid, pid_child;
+  int status;
+
+  if (argc == 1) { // 시스템 인자가 없을 경우
+    printf("%s\n", "Please provide the number of sequence.");
+  } else if (arg < 0) { // 시스템 인자가 음수일 경우
+    printf("%s\n", "Please provide the positive number of sequence.");
+  } else {
+    pid = fork(); // fork system call 호출. 프로세스를 생성한다.
+
+    if (pid == -1) { // 프로세스 생성에 실패한 경우
+      perror("Fork failed");
+      exit(EXIT_FAILURE); // 프로세스 종료
+    } else if (pid == 0) { // 프로세스가 성공적으로 생성된 경우
+      // 자식 프로세스
+      printf("%s\n", "Child forked.");
+      printf("%lld, %lld", fib_0, fib_1);
+
+      // 피보나치 수열 출력
+      for(register int i = 1; i < arg - 1; i++) {
+        fib_n = fib_0 + fib_1;
+        fib_0 = fib_1;
+        fib_1 = fib_n;
+        printf(", %lld", fib_n);
+      }
+
+      printf("\n%s\n", "Child ended.");
+      _exit(EXIT_SUCCESS); // 자식 프로세스 종료
+    } else {
+      // 부모 프로세스
+      printf("%s\n", "Parent is waiting for the child to complete.");
+      pid_child = wait(&status); // 자식 프로세스가 종료될 때까지 대기
+
+      printf("Ended child process id is %d\n", pid_child); // 종료된 자식 프로세스의 ID 출력
+
+      if ((status & 0xFF) == 0) { // 자식 프로세스가 성공적으로 종료된 경우
+        printf("Child process ended successfully. Status: %d\n", status >> 8);
+      } else { // 자식 프로세스가 성공적으로 종료되지 않은 경우
+        printf("Child process ended unsuccessfully. Status: %d\n", status);
+      }
+    }
+  }
+  return EXIT_SUCCESS;
+}
+```
 
 ### 1. 컴파일
 
@@ -147,8 +195,6 @@ $ gcc fibonacci.c -o fibonacci
 
 ```
 
-  
-
 ### 2. 실행
 
 ---
@@ -157,8 +203,6 @@ $ gcc fibonacci.c -o fibonacci
 $ ./fibonacci 5 # 최초 5개의 피보나치 수 출력
 
 ```
-
-  
 
 ### 3. 실행 결과
 

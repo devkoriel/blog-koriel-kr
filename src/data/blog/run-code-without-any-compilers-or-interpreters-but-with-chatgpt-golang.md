@@ -6,11 +6,9 @@ modDatetime: 2023-03-09T17:48:37.000Z
 draft: false
 tags:
   - chatgpt
-  - golang
   - go
   - prompt-engineering
-ogImage: "https://images.unsplash.com/photo-1675865254433-6ba341f0f00b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwxMTc3M3wwfDF8c2VhcmNofDEzfHxjaGF0Z3B0fGVufDB8fHx8MTY3ODM4MDMxNg&ixlib=rb-4.0.3&q=80&w=2000"
-description: "Prompt  I asked my ChatGPT Slack Bot to analyze and explain some golang code like below.  @ChatGPT Please analyze and explain following code:  package main  ..."
+description: "The same experiment in Go: my ChatGPT Slack bot explains a pointer example from Go by Example and predicts its output without running it."
 lang: en
 ---
 
@@ -74,6 +72,6 @@ pointer: 0xVALUE
 
 ## Full Evidence
 
-![](/images/blog/Screenshot-2023-03-10-at-2.46.07-AM.webp)
+![Slack thread where ChatGPT analyzes a Go program and explains that zeroval gets a copy while zeroptr changes the value through a pointer](/images/blog/Screenshot-2023-03-10-at-2.46.07-AM.webp)
 
-![](/images/blog/Screenshot-2023-03-10-at-2.46.32-AM.webp)
+![Follow-up in the thread: asked for the execution result, ChatGPT answers initial: 1, zeroval: 1, zeroptr: 0, pointer: 0xVALUE](/images/blog/Screenshot-2023-03-10-at-2.46.32-AM.webp)

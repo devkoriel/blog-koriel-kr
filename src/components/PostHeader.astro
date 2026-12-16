@@ -1,0 +1,47 @@
+---
+import type { CollectionEntry } from "astro:content";
+import PostMeta from "@/components/PostMeta.astro";
+import { labelLang } from "@/utils/lang";
+import { tagSlug } from "@/utils/tags";
+import { tagPath } from "@/utils/url";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  /** The reading time in minutes. */
+  minutes: number;
+}
+
+const { post, minutes } = Astro.props;
+const { title, description, tags } = post.data;
+---
+
+<header class="pt-10 pb-8 sm:pt-14 sm:pb-10">
+  {/* The tags as a kicker. Each link is tall enough to hit with a finger. */}
+  <ul
+    lang="en"
+    aria-label="Tags"
+    class="-mt-1 mb-2 flex flex-wrap gap-x-4 font-mono text-meta tracking-[0.08em] text-muted uppercase"
+  >
+    {tags.map(tag => (
+      <li>
+        <a
+          href={tagPath(tagSlug(tag))}
+          lang={labelLang(tag)}
+          class="inline-block py-1 underline-offset-[0.25em] hover:text-ink hover:underline"
+        >
+          {tag}
+        </a>
+      </li>
+    ))}
+  </ul>
+  {/* The name is the one the title has in a list, so it moves into place
+      when the reader comes from one. */}
+  <h1
+    style={`view-transition-name: post-${post.id}`}
+    class="text-title leading-[1.15] font-title tracking-tight"
+  >
+    {title}
+  </h1>
+  <p class="mt-4 text-h3 leading-[1.6] text-ink-2">{description}</p>
+  <PostMeta post={post} minutes={minutes} class="mt-5" />
+</header>

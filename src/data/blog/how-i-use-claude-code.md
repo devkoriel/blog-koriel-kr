@@ -2,6 +2,7 @@
 title: "나는 Claude Code를 어떻게 쓰고 있을까?"
 author: Jinsoo Heo
 pubDatetime: 2026-02-21T11:35:00.000Z
+featured: true
 draft: false
 tags:
   - devops
@@ -25,7 +26,7 @@ lang: ko
 
 Claude Code의 핵심은 `.claude/` 디렉토리 구조입니다. 저는 이걸 개인용과 업무용으로 완전히 분리해서 씁니다.
 
-```
+```text
 ~/.claude/                          # 글로벌 설정 (개인 기본값)
 ├── CLAUDE.md                       # 482줄, 기본 페르소나 + 언어 표준
 ├── agents/                         # 커스텀 에이전트 30개
@@ -57,18 +58,18 @@ Claude Code의 핵심은 `.claude/` 디렉토리 구조입니다. 저는 이걸 
 
 현재 연결된 MCP 서버 목록입니다.
 
-| 서버 | 용도 |
-|------|------|
-| GitHub | PR 생성, 이슈 관리, 코드 검색 |
-| Notion | 문서 작성, 페이지 관리 |
-| Grafana | 대시보드 조회, 메트릭 쿼리, 알럿 관리 |
-| Shortcut | 티켓 조회, 상태 업데이트 |
-| Playwright | E2E 테스트, 브라우저 자동화 |
-| Serena | 시맨틱 코드 분석, 프로젝트 메모리 |
-| Context7 | 라이브러리 문서 조회 |
-| Sequential Thinking | 다단계 추론 |
-| Tavily | 웹 검색 |
-| 그 외 7개 | 이미지 생성, 문서 처리 등 |
+| 서버                | 용도                                  |
+| ------------------- | ------------------------------------- |
+| GitHub              | PR 생성, 이슈 관리, 코드 검색         |
+| Notion              | 문서 작성, 페이지 관리                |
+| Grafana             | 대시보드 조회, 메트릭 쿼리, 알럿 관리 |
+| Shortcut            | 티켓 조회, 상태 업데이트              |
+| Playwright          | E2E 테스트, 브라우저 자동화           |
+| Serena              | 시맨틱 코드 분석, 프로젝트 메모리     |
+| Context7            | 라이브러리 문서 조회                  |
+| Sequential Thinking | 다단계 추론                           |
+| Tavily              | 웹 검색                               |
+| 그 외 7개           | 이미지 생성, 문서 처리 등             |
 
 이걸 다 쓰는 건 아닙니다. 상황에 따라 필요한 것만 활성화합니다. 중요한 건 Claude Code가 단순 코드 생성기가 아니라 **외부 시스템과 직접 소통하는 인터페이스**가 된다는 점입니다.
 

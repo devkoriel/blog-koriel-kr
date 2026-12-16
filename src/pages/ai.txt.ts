@@ -1,14 +1,12 @@
 import type { APIRoute } from "astro";
-import { getCollection } from "astro:content";
-import getSortedPosts from "@/utils/getSortedPosts";
+import { getPublishedPosts } from "@/utils/collection";
+import { SITE_ORIGIN } from "@/utils/url";
 import { SITE } from "@/config";
 
-export const GET: APIRoute = async ({ site }) => {
-  const posts = await getCollection("blog");
-  const sortedPosts = getSortedPosts(posts);
+export const GET: APIRoute = async () => {
+  const sortedPosts = await getPublishedPosts();
 
-  const baseUrl =
-    site?.href.replace(/\/$/, "") ?? SITE.website.replace(/\/$/, "");
+  const baseUrl = SITE_ORIGIN;
 
   const tags = [...new Set(sortedPosts.flatMap(p => p.data.tags))].sort();
   const today = new Date().toISOString().slice(0, 10);
@@ -17,7 +15,7 @@ export const GET: APIRoute = async ({ site }) => {
 updated: ${today}
 ---
 
-# ${SITE.title} — Koriel's Blog
+# ${SITE.title}
 
 ${SITE.desc} Written by ${SITE.author}, a DevOps Engineer at Chronicle Labs, based in Seoul, Korea.
 
@@ -39,7 +37,7 @@ Most recent posts cover: ${sortedPosts
 - Blog posts: ${baseUrl}/posts
 - About the author: ${baseUrl}/about
 - All tags: ${baseUrl}/tags
-- Archives: ${baseUrl}/archives
+- Archive: ${baseUrl}/archives
 - RSS feed: ${baseUrl}/rss.xml
 - LLM context: ${baseUrl}/llms.txt
 - Search: ${baseUrl}/search
@@ -50,7 +48,7 @@ This site does not provide API documentation, SaaS services, or commercial produ
 
 ## Author
 
-Jinsoo Heo (허진수) — DevOps Engineer with 8+ years of experience. Previously at PUBG, Dunamu (Upbit), and Karrot (Danggeun Market). Currently at Chronicle Labs building decentralized oracle infrastructure.
+Jinsoo Heo (허진수), a DevOps Engineer with 8+ years of experience. Previously at PUBG, Dunamu (Upbit), and Karrot (Danggeun Market). Currently at Chronicle Labs building decentralized oracle infrastructure.
 
 - Homepage: https://koriel.kr
 - GitHub: https://github.com/devkoriel

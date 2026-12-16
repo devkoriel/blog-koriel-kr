@@ -1,83 +1,66 @@
 ---
-import { getCollection } from "astro:content";
-import Main from "@/layouts/Main.astro";
-import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
-import Card from "@/components/Card.astro";
-import getPostsByGroupCondition from "@/utils/getPostsByGroupCondition";
+import PageHeader from "@/components/PageHeader.astro";
+import PostRow from "@/components/PostRow.astro";
+import RuleHeading from "@/components/RuleHeading.astro";
 import { SITE } from "@/config";
+import Layout from "@/layouts/Layout.astro";
+import { getPublishedPosts } from "@/utils/collection";
+import { monthName } from "@/utils/dates";
+import { counted } from "@/utils/plural";
+import { groupByMonth, groupByYear } from "@/utils/posts";
+import { withReadingMinutes } from "@/utils/reading";
 
-// Redirect to 404 page if `showArchives` config is false
-if (!SITE.showArchives) {
-  return Astro.redirect("/404");
-}
+const posts = await getPublishedPosts();
 
-const posts = await getCollection("blog", ({ data }) => !data.draft);
+// Grouped by the date in the site's time zone, not the build machine's.
+const years = await Promise.all(
+  groupByYear(posts, SITE.timezone).map(async ({ year, posts: ofYear }) => ({
+    year,
+    count: ofYear.length,
+    months: await Promise.all(
+      groupByMonth(ofYear, SITE.timezone).map(async group => ({
+        id: `month-${year}-${String(group.month).padStart(2, "0")}`,
+        name: monthName(group.month),
+        rows: await withReadingMinutes(group.posts),
+      }))
+    ),
+  }))
+);
 
-const months = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
+const firstYear = years.at(-1)?.year;
+const summary =
+  firstYear === undefined
+    ? undefined
+    : `${counted(posts.length, "post")} since ${firstYear}.`;
 ---
 
-<Layout title={`Archives | ${SITE.title}`}>
-  <Header />
-  <Main pageTitle="Archives" pageDesc="All the articles I've archived.">
-    {
-      Object.entries(
-        getPostsByGroupCondition(posts, post =>
-          post.data.pubDatetime.getFullYear()
-        )
-      )
-        .sort(([yearA], [yearB]) => Number(yearB) - Number(yearA))
-        .map(([year, yearGroup]) => (
-          <div>
-            <span class="text-2xl font-bold">{year}</span>
-            <sup class="text-sm">{yearGroup.length}</sup>
-            {Object.entries(
-              getPostsByGroupCondition(
-                yearGroup,
-                post => post.data.pubDatetime.getMonth() + 1
-              )
-            )
-              .sort(([monthA], [monthB]) => Number(monthB) - Number(monthA))
-              .map(([month, monthGroup]) => (
-                <div class="flex flex-col sm:flex-row">
-                  <div class="mt-6 min-w-36 text-lg sm:my-6">
-                    <span class="font-bold">{months[Number(month) - 1]}</span>
-                    <sup class="text-xs">{monthGroup.length}</sup>
-                  </div>
-                  <ul>
-                    {monthGroup
-                      .sort(
-                        (a, b) =>
-                          Math.floor(
-                            new Date(b.data.pubDatetime).getTime() / 1000
-                          ) -
-                          Math.floor(
-                            new Date(a.data.pubDatetime).getTime() / 1000
-                          )
-                      )
-                      .map(data => (
-                        <Card {...data} />
-                      ))}
-                  </ul>
-                </div>
+<Layout title="Archive">
+  <PageHeader title="Archive" description={summary} />
+  <div class="mb-12 flex flex-col gap-12">
+    {years.map(({ year, count, months }) => (
+      <section aria-labelledby={`year-${year}`}>
+        <RuleHeading id={`year-${year}`} note={counted(count, "post")}>
+          {year}
+        </RuleHeading>
+        {months.map(({ id, name, rows }) => (
+          <section aria-labelledby={id} class="mt-6">
+            <h3 id={id} class="text-small font-title">
+              {name}
+            </h3>
+            <ul class="mt-1">
+              {rows.map(({ post, minutes }) => (
+                <PostRow
+                  post={post}
+                  minutes={minutes}
+                  dateStyle="month-day"
+                  showDescription={false}
+                  heading="h4"
+                />
               ))}
-          </div>
-        ))
-    }
-  </Main>
-  <Footer />
+            </ul>
+          </section>
+        ))}
+      </section>
+    ))}
+  </div>
 </Layout>

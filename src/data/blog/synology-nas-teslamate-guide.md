@@ -3,17 +3,16 @@ title: "Synology NAS로 TeslaMate 운영하고 전기차 라이프 만렙 찍기
 author: Jinsoo Heo
 pubDatetime: 2024-10-09T04:38:09.000Z
 modDatetime: 2024-10-23T13:51:25.000Z
+featured: true
 draft: false
 tags:
   - tesla
   - synology
-  - synology-nas
   - teslamate
   - grafana
   - automation
   - visualization
-ogImage: "https://images.unsplash.com/photo-1491921125492-f0b9c835b699?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc3M3wwfDF8c2VhcmNofDd8fHRlc2xhfGVufDB8fHx8MTcyODQ0ODM0MXww&ixlib=rb-4.0.3&q=80&w=2000"
-description: 안녕하세요, 테슬라 오너 여러분!  테슬라를 더욱 스마트하게 활용하고 싶으신가요? 주행 기록 분석부터 배터리 관리, 위치별 충전 요금 기록까지, TeslaMate 하나면 전기차 라이프가 더욱 편리해집니다. 😊  이 글에서는 Synology NAS의 Container Manager...
+description: "Synology NAS의 Container Manager로 TeslaMate를 설치하는 가이드. 테슬라 토큰 설정, GeoFence로 원화 충전 요금 기록, Web Station으로 외부 접속까지."
 lang: ko
 ---
 
@@ -187,7 +186,7 @@ ALTER TABLE geofences ALTER COLUMN session_fee TYPE numeric(8,2);
 
 - TeslaMate는 테슬라 API를 통해 차량 데이터를 수집합니다. 따라서 TeslaMate가 데이터를 수집하려면 테슬라 인증 토큰이 필요합니다.
 
-**(1) https://github.com/adriankumpf/tesla_auth에 접속해서 다운로드하고 설치합니다.**
+**(1) <https://github.com/adriankumpf/tesla_auth>에 접속해서 다운로드하고 설치합니다.**
 
 **(2) tesla_auth를 통해 tesla.com에 로그인한 다음 토큰들을 생성합니다.**
 

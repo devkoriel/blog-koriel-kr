@@ -1,0 +1,34 @@
+---
+import { labelLang } from "@/utils/lang";
+import { nounFor } from "@/utils/plural";
+import { tagPath } from "@/utils/url";
+
+interface Props {
+  /** The tag as the posts spell it. */
+  name: string;
+  /** The tag in a URL, as `tagSlug` makes it. */
+  slug: string;
+  /** How many posts have the tag. Left out, the chip shows the tag alone. */
+  count?: number;
+}
+
+const { name, slug, count } = Astro.props;
+const lang = labelLang(name);
+---
+
+{/* Reads "#name 3 posts". The noun is there for a screen reader alone. */}
+<a
+  href={tagPath(slug)}
+  class="inline-block rounded-box border px-2 py-1 font-mono text-meta text-ink-2 hover:border-muted hover:text-ink"
+>
+  #{lang ? <span lang={lang}>{name}</span> : name}
+  {count !== undefined && (
+    <>
+      {" "}
+      <span class="text-muted">
+        {count}
+        <span class="sr-only">{` ${nounFor(count, "post")}`}</span>
+      </span>
+    </>
+  )}
+</a>

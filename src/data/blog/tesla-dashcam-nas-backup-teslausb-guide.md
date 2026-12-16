@@ -8,18 +8,15 @@ tags:
   - tesla
   - teslausb
   - synology
-  - nas
-  - synology-nas
   - backup
   - automation
-ogImage: "https://images.unsplash.com/photo-1560591199-cb0edbb6f491?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc3M3wwfDF8c2VhcmNofDJ8fHRlc2xhfGVufDB8fHx8MTcyODQ0ODM0MXww&ixlib=rb-4.0.3&q=80&w=2000"
-description: "테슬라 대시 캠, 센트리 캠 영상, NAS로 실시간 백업하기: TeslaUSB 완벽 가이드 (무선 연결 & SSH 키 설정)  안녕하세요, 테슬라 오너 여러분! 😊  주차 중 테슬라를 안전하게 지켜주는 센트리 모드, 정말 든든하죠? 하지만 녹화된 영상을 확인하려면 매번 USB 메..."
+description: "Raspberry Pi 4B에 TeslaUSB를 설치하고 SCR01 라우터로 연결해서, 테슬라 대시캠과 센트리 모드 영상을 Synology NAS에 자동으로 백업하는 방법."
 lang: ko
 ---
 
 **테슬라 대시 캠, 센트리 캠 영상, NAS로 실시간 백업하기: TeslaUSB 완벽 가이드 (무선 연결 & SSH 키 설정)**
 
-![](https://camo.githubusercontent.com/cee967bbaff1e80764794ab0fffd3b648669e246a0ee0947755757debb11ca7b/687474703a2f2f696d672e796f75747562652e636f6d2f76692f455473367231764b544f382f302e6a7067)
+[영상: TeslaUSB - Automatic Dashcam Backups with Raspberry Pi (YouTube)](https://www.youtube.com/watch?v=ETs6r1vKTO8)
 
 안녕하세요, 테슬라 오너 여러분! 😊
 

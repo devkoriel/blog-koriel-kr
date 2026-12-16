@@ -2,10 +2,8 @@
 title: AWS Lightsail로 Ghost 블로그 운영하기 - 3
 author: Jinsoo Heo
 pubDatetime: 2018-06-14T18:48:35.000Z
-modDatetime: 2023-03-18T18:38:23.000Z
 draft: false
-ogImage: "https://images.unsplash.com/photo-1452065656801-6c60b6e7cbc5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwxMTc3M3wwfDF8c2VhcmNofDJ8fHNhaWx8ZW58MHx8fHwxNjc5MTY0Njg3&ixlib=rb-4.0.3&q=80&w=2000"
-description: 1. ghost-storage-adapter-s3 설치 Ghost 블로그는 기본적으로 이미지나 첨부 파일을 업로드 하면 인스턴스의 볼륨에 그것들을 저장한다. 우리가 생성한 Lightsail 인스턴스의 볼륨은 20G로 아주 작은 건 아니지만 첨부 파일의 용량에 따라서는 금방 차버릴 ...
+description: "Ghost 블로그의 이미지와 첨부 파일을 S3 버킷에 저장하는 storage adapter 설정, 그리고 Ghostium 테마 적용과 커스터마이징."
 lang: ko
 ---
 
@@ -96,14 +94,14 @@ Casper라는 기본 테마도 굉장히 잘 만들어진 테마이다. 많은 �
 
 오른쪽 위 **Clone or downlad > Download ZIP**를 눌러 다운로드 받거나 [https://github.com/devkoriel/ghostium/archive/master.zip](https://github.com/devkoriel/ghostium/archive/master.zip) 이 링크를 눌러 직접 다운로드 받을 수 있다. 다운로드 받은 .zip 압축 파일을 **관리자 페이지 > Design > Upload a theme**으로 업로드하면 바로 적용할 수 있다.
 
-![Screen-Shot-2018-06-15-at-3.47.16-AM](/images/blog/Screen-Shot-2018-06-15-at-3.47.16-AM.webp)
+![Ghost 관리자 페이지의 Design 화면. Themes 목록에 ACTIVE로 표시된 Ghostium과 Upload a theme 버튼](/images/blog/Screen-Shot-2018-06-15-at-3.47.16-AM.webp)
 
 소셜 계정과 메타 태그, 왼쪽 네비게이션 바를 커스터마이징하려면 아래 4개의 파일들을 본인의 정보에 맞게 수정해야 한다.
 
--   `partials/custom/config.hbs`
--   `partials/custom/featured.hbs`
--   `partials/custom/meta.hbs`
--   `partials/custom/navigation.hbs`
+- `partials/custom/config.hbs`
+- `partials/custom/featured.hbs`
+- `partials/custom/meta.hbs`
+- `partials/custom/navigation.hbs`
 
 수정한 후 다시 최상위 폴더를 압축하여 업로드하면 적용할 수 있다.
 

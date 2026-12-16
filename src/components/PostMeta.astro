@@ -1,0 +1,51 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { SITE } from "@/config";
+import { formatDate, formatDateAfter } from "@/utils/dates";
+import { isUpdated } from "@/utils/posts";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  /** The reading time in minutes. */
+  minutes: number;
+  class?: string;
+}
+
+/** Each language a post can be in, by its own name. */
+const LANGUAGE_NAMES = { ko: "한국어", en: "English" } as const;
+
+const { post, minutes, class: className } = Astro.props;
+const { pubDatetime, modDatetime, lang } = post.data;
+
+const timeZone = post.data.timezone ?? SITE.timezone;
+const updated = isUpdated(pubDatetime, modDatetime) ? modDatetime : undefined;
+---
+
+{/* `2026-02-22 · updated 03-01 · 12 min · 한국어`. A line breaks between
+    the parts, never inside one. A search leaves the row out. */}
+<p
+  lang="en"
+  data-pagefind-ignore
+  class:list={["font-mono text-meta text-muted", className]}
+>
+  <time datetime={pubDatetime.toISOString()} class="whitespace-nowrap">
+    {formatDate(pubDatetime, timeZone)}
+  </time>
+  {updated && (
+    <>
+      {" · "}
+      <span class="whitespace-nowrap">
+        updated{" "}
+        <time datetime={updated.toISOString()}>
+          {formatDateAfter(updated, pubDatetime, timeZone)}
+        </time>
+      </span>
+    </>
+  )}
+  {" · "}
+  <span class="whitespace-nowrap">{`${minutes} min`}</span>
+  {" · "}
+  <span lang={lang} class="whitespace-nowrap">
+    {LANGUAGE_NAMES[lang]}
+  </span>
+</p>

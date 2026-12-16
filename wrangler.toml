@@ -1,6 +1,11 @@
 name = "blog-koriel-kr"
-compatibility_date = "2025-01-01"
-workers_dev = true
+compatibility_date = "2026-12-01"
+# The site is served only at blog.koriel.kr, a custom domain set in the
+# Cloudflare dashboard, which is why no routes are listed here.
+workers_dev = false
+# Pull requests get preview URLs on workers.dev. Turning workers.dev off does
+# not turn them off, and Wrangler changes them only when this is set.
+preview_urls = true
 
 [assets]
 directory = "./dist"

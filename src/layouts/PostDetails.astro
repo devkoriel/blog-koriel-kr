@@ -1,303 +1,112 @@
 ---
 import { render, type CollectionEntry } from "astro:content";
-import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
-import Tag from "@/components/Tag.astro";
-import Datetime from "@/components/Datetime.astro";
 import EditPost from "@/components/EditPost.astro";
-import ShareLinks from "@/components/ShareLinks.astro";
-import BackButton from "@/components/BackButton.astro";
-import BackToTopButton from "@/components/BackToTopButton.astro";
 import Giscus from "@/components/Giscus.astro";
-import { getPath } from "@/utils/getPath";
-import { slugifyStr } from "@/utils/slugify";
-import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
-import IconChevronRight from "@/assets/icons/IconChevronRight.svg";
+import PostHeader from "@/components/PostHeader.astro";
+import PostNav from "@/components/PostNav.astro";
+import ReadingProgress from "@/components/ReadingProgress.astro";
+import RelatedPosts from "@/components/RelatedPosts.astro";
+import ShareLinks from "@/components/ShareLinks.astro";
+import Toc from "@/components/Toc.astro";
 import { SITE } from "@/config";
+import Layout from "@/layouts/Layout.astro";
+import { readingMinutesOf } from "@/markdown/remark-reading-time";
+import { leadImage } from "@/utils/lead-image";
+import { getAdjacentPosts } from "@/utils/posts";
+import { withReadingMinutes } from "@/utils/reading";
+import { getRelatedPosts } from "@/utils/related";
+import { buildToc } from "@/utils/toc";
+import { absoluteUrl, postPath } from "@/utils/url";
 
-type Props = {
+interface Props {
   post: CollectionEntry<"blog">;
+  /** Every post the site shows, newest first. */
   posts: CollectionEntry<"blog">[];
-};
+}
 
 const { post, posts } = Astro.props;
-
 const {
   title,
-  author,
   description,
-  ogImage: initOgImage,
-  canonicalURL,
+  ogImage: ownOgImage,
   pubDatetime,
   modDatetime,
-  timezone,
   tags,
-  hideEditPost,
+  lang,
 } = post.data;
 
-const { Content, remarkPluginFrontmatter } = await render(post);
-const readingTime = remarkPluginFrontmatter.readingTime as string;
+const { Content, headings, remarkPluginFrontmatter } = await render(post);
+const minutes = readingMinutesOf(remarkPluginFrontmatter);
+const sections = buildToc(headings);
+const { older, newer } = getAdjacentPosts(posts, post.id);
+const related = await withReadingMinutes(getRelatedPosts(post, posts));
 
-// Extract first image from markdown for LCP preloading, only if it appears
-// near the top of the content (within first 100 chars after frontmatter)
-const bodyStart = post.body?.slice(0, 100) ?? "";
-const firstImageMatch = bodyStart.match(/!\[.*?\]\((\/[^\s)]+)\)/);
-const lcpImage = firstImageMatch?.[1];
-
-let ogImageUrl: string | undefined;
-
-// Determine OG image source
-if (typeof initOgImage === "string") {
-  ogImageUrl = initOgImage; // Remote OG image (absolute URL)
-} else if (initOgImage?.src) {
-  ogImageUrl = initOgImage.src; // Local asset
-}
-
-// Use dynamic OG image if enabled and no remote|local ogImage
-if (!ogImageUrl && SITE.dynamicOgImage) {
-  ogImageUrl = `${getPath(post.id, post.filePath)}/index.png`;
-}
-
-// Resolve OG image URL (or fallback to SITE.ogImage / default `og.png`)
-const ogImage = ogImageUrl
-  ? new URL(ogImageUrl, Astro.url.origin).href
-  : undefined;
+// The card of the post: the image its frontmatter names, a remote address or
+// a local file, or else the one that is drawn for it.
+const ownImage = typeof ownOgImage === "string" ? ownOgImage : ownOgImage?.src;
+const ogImage =
+  ownImage ||
+  (SITE.dynamicOgImage ? `${postPath(post.id)}/index.png` : undefined);
 
 const layoutProps = {
-  title: `${title} | ${SITE.title}`,
-  author,
+  title,
   description,
-  pubDatetime,
-  modDatetime,
-  canonicalURL,
   ogImage,
-  scrollSmooth: true,
-  lang: post.data.lang,
-  tags,
-  lcpImage,
+  lang,
+  article: { published: pubDatetime, modified: modDatetime, tags },
+  lcpImage: leadImage(post.body ?? ""),
 };
 
-/* ========== Prev/Next Posts ========== */
-
-const allPosts = posts.map(({ data: { title }, id, filePath }) => ({
-  id,
-  title,
-  filePath,
-}));
-
-const currentPostIndex = allPosts.findIndex(a => a.id === post.id);
-
-const prevPost =
-  currentPostIndex !== allPosts.length - 1
-    ? allPosts[currentPostIndex + 1]
-    : null;
-const nextPost = currentPostIndex !== 0 ? allPosts[currentPostIndex - 1] : null;
+const firstTag = tags.at(0);
+// A search result shows the first tag, and marks its words with the
+// language of the post. Pagefind reads the language from the article's lang
+// attribute, and takes an inline key:value only at the end of the list.
+const searchMeta = ["lang[lang]", firstTag && `tag:${firstTag}`]
+  .filter(Boolean)
+  .join(", ");
 ---
 
 <Layout {...layoutProps}>
-  <Header />
-  <BackButton />
-  <main
-    id="main-content"
-    class:list={["app-layout pb-12", { "mt-8": !SITE.showBackButton }]}
-    data-pagefind-body
-  >
-    <h1
-      transition:name={slugifyStr(title)}
-      class="inline-block text-2xl font-bold text-accent sm:text-3xl"
-    >
-      {title}
-    </h1>
-    <div class="my-2 flex items-center gap-2">
-      <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
-      <span aria-hidden="true" class="opacity-80">|</span>
-      <span class="text-sm opacity-80 sm:text-base">{readingTime}</span>
-      <span
-        aria-hidden="true"
-        class:list={[
-          "max-sm:hidden",
-          { hidden: !SITE.editPost.enabled || hideEditPost },
-        ]}>|</span
-      >
-      <EditPost {hideEditPost} {post} class="max-sm:hidden" />
+  {/* A search reads the article and nothing else on the page. */}
+  <article lang={lang} data-pagefind-body data-pagefind-meta={searchMeta}>
+    <ReadingProgress />
+    <PostHeader post={post} minutes={minutes} />
+    {/* Positioned, for the table of contents that hangs in the margin. */}
+    <div class="relative">
+      <Toc sections={sections} lang={lang} />
+      <div class="app-prose">
+        <Content />
+      </div>
     </div>
-    <article
-      id="article"
-      class="app-prose mt-8 w-full max-w-app"
+  </article>
+
+  <div class="mb-12">
+    {/* A copy button says here how the copy went, for a screen reader. */}
+    <p id="copy-status" class="sr-only" aria-live="polite" lang="en"></p>
+    <PostNav older={older} newer={newer} />
+    <RelatedPosts posts={related} />
+    <div
+      lang="en"
+      class="mt-10 flex flex-wrap items-baseline justify-between gap-x-6 border-t pt-3 font-mono text-meta text-muted"
     >
-      <Content />
-    </article>
-
-    <hr class="my-8 border-dashed" />
-
-    <EditPost class="sm:hidden" {hideEditPost} {post} />
-
-    <ul class="mt-4 mb-8 flex flex-wrap gap-4 sm:my-8">
-      {tags.map(tag => <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />)}
-    </ul>
-
-    <BackToTopButton />
-
-    <ShareLinks />
-
+      <ShareLinks url={absoluteUrl(postPath(post.id))} />
+      <EditPost post={post} />
+    </div>
     <Giscus />
-
-    <hr class="my-6 border-dashed" />
-
-    <!-- Previous/Next Post Buttons -->
-    <div data-pagefind-ignore class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-      {
-        prevPost && (
-          <a
-            href={getPath(prevPost.id, prevPost.filePath)}
-            class="flex w-full gap-1 hover:opacity-75"
-          >
-            <IconChevronLeft class="inline-block flex-none rtl:rotate-180" />
-            <div>
-              <span>Previous Post</span>
-              <div class="text-sm text-accent">{prevPost.title}</div>
-            </div>
-          </a>
-        )
-      }
-      {
-        nextPost && (
-          <a
-            href={getPath(nextPost.id, nextPost.filePath)}
-            class="flex w-full justify-end gap-1 text-end hover:opacity-75 sm:col-start-2"
-          >
-            <div>
-              <span>Next Post</span>
-              <div class="text-sm text-accent">{nextPost.title}</div>
-            </div>
-            <IconChevronRight class="inline-block flex-none rtl:rotate-180" />
-          </a>
-        )
-      }
-    </div>
-  </main>
-  <Footer />
+  </div>
 </Layout>
 
-<script is:inline data-astro-rerun>
-  /** Create a progress indicator
-   *  at the top */
-  function createProgressBar() {
-    // Create the main container div
-    const progressContainer = document.createElement("div");
-    progressContainer.className =
-      "progress-container fixed top-0 z-10 h-1 w-full bg-background";
+<script>
+  import { initCopyButtons, initToc } from "@/scripts/post";
 
-    // Create the progress bar div
-    const progressBar = document.createElement("div");
-    progressBar.className = "progress-bar h-1 w-0 bg-accent";
-    progressBar.id = "myBar";
-
-    // Append the progress bar to the progress container
-    progressContainer.appendChild(progressBar);
-
-    // Append the progress container to the document body or any other desired parent element
-    document.body.appendChild(progressContainer);
-  }
-  createProgressBar();
-
-  /** Update the progress bar
-   *  when user scrolls */
-  function updateScrollProgress() {
-    document.addEventListener("scroll", () => {
-      const winScroll =
-        document.body.scrollTop || document.documentElement.scrollTop;
-      const height =
-        document.documentElement.scrollHeight -
-        document.documentElement.clientHeight;
-      const scrolled = (winScroll / height) * 100;
-      if (document) {
-        const myBar = document.getElementById("myBar");
-        if (myBar) {
-          myBar.style.width = scrolled + "%";
-        }
-      }
-    });
-  }
-  updateScrollProgress();
-
-  /** Attaches links to headings in the document,
-   *  allowing sharing of sections easily */
-  function addHeadingLinks() {
-    const headings = Array.from(
-      document.querySelectorAll("h2, h3, h4, h5, h6")
-    );
-    for (const heading of headings) {
-      heading.classList.add("group");
-      const link = document.createElement("a");
-      link.className =
-        "heading-link ms-2 no-underline opacity-75 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
-      link.href = "#" + heading.id;
-      link.setAttribute("aria-label", "Link to section: " + heading.textContent.replace(/#$/, "").trim());
-
-      const span = document.createElement("span");
-      span.ariaHidden = "true";
-      span.innerText = "#";
-      link.appendChild(span);
-      heading.appendChild(link);
-    }
-  }
-  addHeadingLinks();
-
-  /** Attaches copy buttons to code blocks in the document,
-   * allowing users to copy code easily. */
-  function attachCopyButtons() {
-    const copyButtonLabel = "Copy";
-    const codeBlocks = Array.from(document.querySelectorAll("pre"));
-
-    for (const codeBlock of codeBlocks) {
-      const wrapper = document.createElement("div");
-      wrapper.style.position = "relative";
-
-      // Check if --file-name-offset custom property exists
-      const computedStyle = getComputedStyle(codeBlock);
-      const hasFileNameOffset =
-        computedStyle.getPropertyValue("--file-name-offset").trim() !== "";
-
-      // Determine the top positioning class
-      const topClass = hasFileNameOffset
-        ? "top-(--file-name-offset)"
-        : "-top-3";
-
-      const copyButton = document.createElement("button");
-      copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-muted border border-muted px-2 py-1 text-xs leading-4 text-foreground font-medium`;
-      copyButton.innerHTML = copyButtonLabel;
-      codeBlock.setAttribute("tabindex", "0");
-      codeBlock.appendChild(copyButton);
-
-      // wrap codebock with relative parent element
-      codeBlock?.parentNode?.insertBefore(wrapper, codeBlock);
-      wrapper.appendChild(codeBlock);
-
-      copyButton.addEventListener("click", async () => {
-        await copyCode(codeBlock, copyButton);
-      });
-    }
-
-    async function copyCode(block, button) {
-      const code = block.querySelector("code");
-      const text = code?.innerText;
-
-      await navigator.clipboard.writeText(text ?? "");
-
-      // visual feedback that task is completed
-      button.innerText = "Copied";
-
-      setTimeout(() => {
-        button.innerText = copyButtonLabel;
-      }, 700);
-    }
-  }
-  attachCopyButtons();
-
-  /* Go to page start after page swap */
-  document.addEventListener("astro:after-swap", () =>
-    window.scrollTo({ left: 0, top: 0, behavior: "instant" })
-  );
+  initCopyButtons(document);
+  initToc();
 </script>
+
+<style>
+  /* How far the article has come up through the window. The reading
+     progress bar runs on this. */
+  article {
+    view-timeline: --article block;
+  }
+</style>

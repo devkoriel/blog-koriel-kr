@@ -1,0 +1,46 @@
+---
+import type { TocSection } from "@/utils/toc";
+
+interface Props {
+  sections: TocSection[];
+  /** The language of the headings. */
+  lang: string;
+}
+
+const { sections, lang } = Astro.props;
+
+/** "01" for the first section, so one-digit and two-digit numbers line up. */
+const numberOf = (index: number): string => String(index + 1).padStart(2, "0");
+
+// The bar at the start of a link shows for the section the reader is in. It
+// is always there, so nothing moves when it takes its color.
+const linkClass =
+  "flex items-baseline gap-3 border-s-2 border-transparent py-1 pe-1 text-muted hover:text-ink focus-visible:-outline-offset-2 aria-[current=true]:border-accent aria-[current=true]:text-ink";
+---
+
+{/* The numbers are for the eye. The list itself tells a screen reader which
+    entry it is on. */}
+<ol lang={lang} class="text-small leading-snug">
+  {sections.map(({ slug, text, children }, index) => (
+    <li>
+      <a href={`#${slug}`} class:list={[linkClass, "ps-3"]}>
+        <span aria-hidden="true" class="w-6 flex-none font-mono text-meta">
+          {numberOf(index)}
+        </span>
+        <span>{text}</span>
+      </a>
+      {children.length > 0 && (
+        <ol>
+          {children.map(child => (
+            <li>
+              {/* Under the text of its section: past the number. */}
+              <a href={`#${child.slug}`} class:list={[linkClass, "ps-12"]}>
+                <span>{child.text}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      )}
+    </li>
+  ))}
+</ol>

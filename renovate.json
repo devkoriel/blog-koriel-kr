@@ -13,9 +13,30 @@
   },
   "packageRules": [
     {
-      "description": "Astro 5 bundles shiki 3, and transformers from shiki 4 fail astro check (#66). Lift this with the Astro major that moves to shiki 4.",
-      "matchPackageNames": ["@shikijs/transformers"],
-      "allowedVersions": "<4"
+      "description": "@astrojs/check 0.9 supports TypeScript ^5 || ^6 only",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
+    },
+    {
+      "description": "pnpm 11 and later change how dependency build scripts are approved; move deliberately",
+      "matchPackageNames": ["pnpm"],
+      "allowedVersions": "<11"
+    },
+    {
+      "description": "stay on the Node 24 LTS line used by CI and Workers Builds",
+      "matchPackageNames": ["node"],
+      "allowedVersions": "<25"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The tools that the Lighthouse workflow installs with npm",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.yml$/"],
+      "matchStrings": [
+        "(?<depName>@lhci/cli|serve)@(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "datasourceTemplate": "npm"
     }
   ]
 }
