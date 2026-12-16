@@ -168,10 +168,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-
+  /* The opt-in to the transition itself is inline in Layout.astro. */
   html {
     scroll-behavior: smooth;
   }
