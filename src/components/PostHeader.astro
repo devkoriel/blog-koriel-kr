@@ -16,23 +16,30 @@ const { title, description, tags } = post.data;
 ---
 
 <header class="pt-10 pb-8 sm:pt-14 sm:pb-10">
-  {/* The tags as a kicker. Each link is tall enough to hit with a finger. */}
+  {/* The tags as a kicker. Each link is tall enough to hit with a finger. It
+      shows the tag alone and reads "Posts tagged go", so that a link is not
+      just "go" to a screen reader or to Lighthouse. */}
   <ul
     lang="en"
     aria-label="Tags"
     class="-mt-1 mb-2 flex flex-wrap gap-x-4 font-mono text-meta tracking-[0.08em] text-muted uppercase"
   >
-    {tags.map(tag => (
-      <li>
-        <a
-          href={tagPath(tagSlug(tag))}
-          lang={labelLang(tag)}
-          class="inline-block py-1 underline-offset-[0.25em] hover:text-ink hover:underline"
-        >
-          {tag}
-        </a>
-      </li>
-    ))}
+    {tags.map(tag => {
+      const lang = labelLang(tag);
+      return (
+        <li>
+          <a
+            href={tagPath(tagSlug(tag))}
+            class="inline-block py-1 underline-offset-[0.25em] hover:text-ink hover:underline"
+          >
+            <span class="sr-only" data-pagefind-ignore>
+              Posts tagged{" "}
+            </span>
+            {lang ? <span lang={lang}>{tag}</span> : tag}
+          </a>
+        </li>
+      );
+    })}
   </ul>
   {/* The name is the one the title has in a list, so it moves into place
       when the reader comes from one. */}

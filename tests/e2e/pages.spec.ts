@@ -328,3 +328,50 @@ test.describe("when the web fonts arrive late", () => {
     }
   }
 });
+
+/** Long enough that the next page resolves its styles before its sheet is in. */
+const STYLE_DELAY_MS = 500;
+
+// Chrome decides whether the next page takes part in the view transition
+// from the styles it has when it first resolves style, which can be before
+// its style sheet has arrived. Without the opt-in then, Chrome skips the
+// morph and logs "Transition was aborted because of invalid state".
+test.describe("when the style sheet arrives late", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  test("a post opens with the title morph", async ({ page }) => {
+    await page.goto("/");
+    await page.addInitScript(() => {
+      const state = window as unknown as { reveal?: string };
+      addEventListener("pagereveal", event => {
+        const transition = event.viewTransition;
+        if (!transition) {
+          state.reveal = "no transition";
+          return;
+        }
+        state.reveal = "waiting";
+        transition.ready.then(
+          () => (state.reveal = "ready"),
+          (error: unknown) => (state.reveal = `skipped: ${String(error)}`)
+        );
+      });
+    });
+    await page.route(/\/_astro\/[^/]+\.css$/, async route => {
+      await new Promise(resolve => setTimeout(resolve, STYLE_DELAY_MS));
+      await route.continue();
+    });
+
+    const title = page.locator('main a[style*="view-transition-name"]').first();
+    const href = await title.getAttribute("href");
+    await title.click();
+
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => (window as unknown as { reveal?: string }).reveal ?? "no event"
+        )
+      )
+      .toBe("ready");
+  });
+});

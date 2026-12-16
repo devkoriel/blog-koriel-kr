@@ -27,6 +27,16 @@ const { lcpImage, ...seo } = Astro.props;
         script, with the file's text unchanged: the CSP allows it by hash. */}
     <script is:inline set:html={themeInit} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* The opt-in to the transition between pages. Chrome reads it from the
+        styles a page has when it first resolves them, which can be before the
+        style sheet arrives, so it is here and not in global.css. */}
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
     <link
       rel="preload"
       href={geistFontUrl}
