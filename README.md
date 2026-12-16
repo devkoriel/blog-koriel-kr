@@ -130,7 +130,7 @@ To allow a new third-party script or service:
 
 ## Lighthouse CI
 
-`.github/workflows/lighthouse.yml` serves `dist/` and runs Lighthouse three times per URL, on desktop and on mobile. A pull request tests eight pages that stand for the rest and gets the scores in a comment. A push to `main` tests every page, which takes about 70 minutes, and updates `lighthouse-badges.json` for the badges above. The run fails when the median score is under 95 for performance or under 100 for accessibility, best practices or SEO (`lighthouserc.cjs`).
+`.github/workflows/lighthouse.yml` serves `dist/` and runs Lighthouse three times per URL, on desktop and on mobile. A pull request tests eight pages that stand for the rest and gets the scores in a comment. A push to `main` tests every page, which takes about 42 minutes, and updates `lighthouse-badges.json` for the badges above. The run fails when the median score is under 95 for performance or under 100 for accessibility, best practices or SEO (`lighthouserc.cjs`).
 
 ## Renovate
 

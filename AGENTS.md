@@ -92,6 +92,6 @@ Before calling a change done: `pnpm lint && pnpm format:check && pnpm build && p
 - `packageManager` in `package.json` sets the pnpm version for CI and Workers Builds. `pnpm/action-setup` reads it, and giving the action a `version` input as well is an error.
 - `lhci collect` writes no `manifest.json`. `lhci upload` with the filesystem target does, and the report script and the badges read it.
 - `actions/upload-artifact` skips dot directories such as `.lighthouseci` unless `include-hidden-files: true` is set.
-- The Lighthouse run on `main` scans every page and takes about 70 minutes. A later push to `main` cancels it, so after several merges watch only the last run.
+- The Lighthouse run on `main` scans every page and takes about 42 minutes. A later push to `main` cancels it, so after several merges watch only the last run.
 - A pull request's Lighthouse run tests eight URLs, listed in `lighthouse.yml`: the home page, about, search, tags, the post list, and an image-heavy, a text-heavy and a code-heavy post. The list is a heredoc whose lines `sed` trims, and `serve` takes its port with `-l`, not `-p`.
 - `lighthouserc.cjs` simulates throttling, which keeps scores steady between runs, and skips `uses-http2` and `redirects-http`, which a local server cannot pass.
