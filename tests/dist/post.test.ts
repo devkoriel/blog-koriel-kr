@@ -72,12 +72,20 @@ const GISCUS_SETTINGS: Record<string, string> = {
   "data-lang": "en",
 };
 
+/**
+ * The words before a tag in the links of a post's header. A screen reader and
+ * a search engine read them; the page shows the tag alone.
+ */
+const TAG_LINK_PREFIX = "Posts tagged";
+const HANGUL = /\p{Script=Hangul}/u;
+
 /** Words of the page around a post. A search must not find a post by them. */
 const PAGE_LABELS = [
   TOC_TITLE,
   "Related posts",
   "Edit on GitHub",
   "GitHub Discussions",
+  TAG_LINK_PREFIX,
 ];
 
 const posts = loadPublishedPosts();
@@ -444,11 +452,38 @@ describe("post pages in the built site", () => {
       if (!header) return [`${post.id}: no header in the article`];
 
       const problems: string[] = [];
+      const tags = postTags(post);
       const tagLinks = header.querySelectorAll('a[href^="/tags/"]');
-      const shown = tagLinks.map(textOf);
-      if (shown.join(", ") !== postTags(post).join(", ")) {
-        problems.push(`the tags read "${shown.join(", ")}"`);
+      const read = tagLinks.map(textOf);
+      const expected = tags.map(tag => `${TAG_LINK_PREFIX} ${tag}`);
+      if (read.join(", ") !== expected.join(", ")) {
+        problems.push(`the tags read "${read.join(", ")}"`);
       }
+      tagLinks.forEach((link, index) => {
+        // The words before the tag are out of sight and in English, and only
+        // a tag in Hangul is marked as Korean.
+        const hidden = link.querySelectorAll(".sr-only");
+        const prefix = hidden.length === 1 ? hidden[0] : undefined;
+        if (
+          !prefix ||
+          textOf(prefix) !== TAG_LINK_PREFIX ||
+          prefix.closest("[lang]")?.getAttribute("lang") !== "en"
+        ) {
+          problems.push(
+            `"${read[index]}" shows its first words or not in English`
+          );
+        }
+        const tag = tags[index] ?? "";
+        const marked = link
+          .querySelectorAll("[lang]")
+          .map(
+            element => `${element.getAttribute("lang")}: ${textOf(element)}`
+          );
+        const korean = HANGUL.test(tag) ? [`ko: ${tag}`] : [];
+        if (marked.join() !== korean.join()) {
+          problems.push(`"${read[index]}" marks [${marked.join()}]`);
+        }
+      });
       const unbuilt = tagLinks
         .map(link => link.getAttribute("href") ?? "")
         .filter(href => !existsInDist(href));

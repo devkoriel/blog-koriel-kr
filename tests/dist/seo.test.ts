@@ -28,6 +28,36 @@ const FIRST_PAGE = /^\/(?:posts|tags\/[^/]+)$/;
 const DRAWN_CARD =
   /^https:\/\/blog\.koriel\.kr\/(?:og\.png|posts\/[^/]+\/index\.png)$/;
 const TEXT_FILE = /\.(html|svg|js|css|xml|txt|json|webmanifest)$/;
+/**
+ * Link texts that say nothing about where a link goes, as the link-text
+ * audit of Lighthouse 13 lists them for English and Korean. A page with a
+ * link that reads as one of them alone scores below 100 for SEO.
+ */
+const VAGUE_LINK_TEXTS = new Set([
+  "click here",
+  "click this",
+  "go",
+  "here",
+  "information",
+  "learn more",
+  "more",
+  "more info",
+  "more information",
+  "right here",
+  "read more",
+  "see more",
+  "start",
+  "this",
+  "여기",
+  "여기를 클릭",
+  "클릭",
+  "링크",
+  "자세히",
+  "자세히 보기",
+  "계속",
+  "이동",
+  "전체 보기",
+]);
 
 const posts = loadPublishedPosts();
 const postsByPath = new Map(posts.map(post => [`/posts/${post.id}`, post]));
@@ -292,6 +322,22 @@ describe("the head of every page", () => {
         ? []
         : [`${path}: ${image} at ${JSON.stringify(size)}`];
     });
+
+    expect(failures).toEqual([]);
+  });
+});
+
+describe("the links of every page", () => {
+  it("no link reads as a word that says nothing about where it goes", () => {
+    const failures = listPages().flatMap(({ path }) =>
+      loadPage(path)
+        .querySelectorAll("a[href]")
+        // Lighthouse leaves out links within the page, such as the contents.
+        .filter(link => !link.getAttribute("href")?.startsWith("#"))
+        .map(link => link.text.replace(/\s+/g, " ").trim().toLowerCase())
+        .filter(text => VAGUE_LINK_TEXTS.has(text))
+        .map(text => `${path}: a link reads "${text}"`)
+    );
 
     expect(failures).toEqual([]);
   });
