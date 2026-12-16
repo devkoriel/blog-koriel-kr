@@ -7,6 +7,15 @@ import { parseRedirectRules, type RedirectRule } from "../redirects";
 const THIRD_PARTY =
   /^https:\/\/(giscus\.app|static\.cloudflareinsights\.com|cloudflareinsights\.com)\//;
 
+/**
+ * Errors the stubs cause on the live site. There the zone adds Cloudflare's
+ * beacon with an integrity hash, which the empty stub cannot match: Chrome
+ * blocks the stub and logs the mismatch, so the beacon never runs.
+ */
+const STUB_ERRORS = [
+  /^console: Failed to find a valid digest in the 'integrity' attribute for resource 'https:\/\/static\.cloudflareinsights\.com\//,
+];
+
 const STUB_CONTENT_TYPES: Record<string, string> = {
   document: "text/html",
   script: "text/javascript",
@@ -65,8 +74,9 @@ export const test = base.extend<Options>({
 
     await use(page);
 
+    const expected = [...STUB_ERRORS, ...allowConsoleErrors];
     const unexpected = problems.filter(
-      problem => !allowConsoleErrors.some(pattern => pattern.test(problem))
+      problem => !expected.some(pattern => pattern.test(problem))
     );
     expect(
       unexpected,
