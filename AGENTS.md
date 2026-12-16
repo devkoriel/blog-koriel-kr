@@ -87,10 +87,11 @@ Before calling a change done: `pnpm lint && pnpm format:check && pnpm build && p
 - While `pnpm preview` runs, wrangler keeps a bundle in `.wrangler/tmp`, and ESLint reads it. Stop the server before `pnpm lint`; wrangler deletes the bundle when it stops.
 - `pnpm format:check` covers only the paths that `.prettierignore` lets through. Check the others, such as `tests/`, `scripts/` and this file, with `pnpm exec prettier --check --ignore-path /dev/null <paths>`.
 - Every build prints Astro's warning that Shiki's inline styles do not suit a CSP. That is expected: `style-src` allows `'unsafe-inline'` for them.
+- The `@view-transition` opt-in is an inline style in the head of `Layout.astro`, not a rule in `global.css`. Chrome reads it from the styles a page has when it first resolves them, and that can be before the style sheet arrives. When the opt-in was in the sheet, a slow load skipped the title morph and threw "Transition was aborted because of invalid state. ViewTransition opt-in disabled", which failed e2e on CI. The test "when the style sheet arrives late" in `tests/e2e/pages.spec.ts` holds the sheet back to catch that.
 - Pagefind searches in a Web Worker, which the page's policy does not govern. When the worker cannot start, Pagefind searches on the page, and that needs `'wasm-unsafe-eval'`.
 - `packageManager` in `package.json` sets the pnpm version for CI and Workers Builds. `pnpm/action-setup` reads it, and giving the action a `version` input as well is an error.
 - `lhci collect` writes no `manifest.json`. `lhci upload` with the filesystem target does, and the report script and the badges read it.
 - `actions/upload-artifact` skips dot directories such as `.lighthouseci` unless `include-hidden-files: true` is set.
-- The Lighthouse run on `main` scans every page and takes about 70 minutes. A later push to `main` cancels it, so after several merges watch only the last run.
+- The Lighthouse run on `main` scans every page and takes about 42 minutes. A later push to `main` cancels it, so after several merges watch only the last run.
 - A pull request's Lighthouse run tests eight URLs, listed in `lighthouse.yml`: the home page, about, search, tags, the post list, and an image-heavy, a text-heavy and a code-heavy post. The list is a heredoc whose lines `sed` trims, and `serve` takes its port with `-l`, not `-p`.
 - `lighthouserc.cjs` simulates throttling, which keeps scores steady between runs, and skips `uses-http2` and `redirects-http`, which a local server cannot pass.
