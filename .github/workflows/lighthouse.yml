@@ -71,7 +71,7 @@ jobs:
 
       # Renovate updates these versions (renovate.json, customManagers).
       - name: Install tools
-        run: npm install -g @lhci/cli@0.17.0 serve@14.2.8
+        run: npm install -g @lhci/cli@0.18.0 serve@14.2.8
 
       - name: Start server
         run: |
