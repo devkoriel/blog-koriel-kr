@@ -1,8 +1,8 @@
 ---
 title: 상하이에서 마운자로 처방받고 산 기록
 author: Jinsoo Heo
-pubDatetime: 2026-12-25T14:41:47.000Z
-draft: true
+pubDatetime: 2026-12-25T15:03:29.000Z
+draft: false
 tags:
   - travel
   - life
